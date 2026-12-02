@@ -1,1 +1,184 @@
-<p>learning</p>
+<html>
+
+<head>
+    <title>Learning - ε-δ definition</title>
+    <link rel="stylesheet" href="CSS/learning.css">
+</head>
+
+<body>
+    <div class="learning-layout">
+        <main class="learning-page">
+            <section class="stage" id="stage-1">
+                <div class="graph-card">
+                    <div class="learning-heading">
+                        <h1>Intuitive Limit</h1>
+
+                        <div class="video-buttons">
+                            <button type="button" id="backwardButton" title="Back 5 seconds">
+                                −5s
+                            </button>
+
+                            <button type="button" id="playPauseButton" title="Play / Pause">
+                                Play
+                            </button>
+
+                            <button type="button" id="forwardButton" title="Forward 5 seconds">
+                                +5s
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="video-section">
+
+                        <!-- Subtitle -->
+                        <div class="subtitle-area" id="subtitleArea">
+                            <p id="subtitleMain" class="subtitle-main"></p>
+                            <p id="subtitleSupplementary" class="subtitle-supplementary"></p>
+                        </div>
+
+                        <!-- Video -->
+                        <div class="video-container">
+                            <video id="learningVideo" preload="metadata">
+                                <source src="Videos/limit-intuition.mp4" type="video/mp4">
+                                Your browser does not support HTML video.
+                            </video>
+                        </div>
+
+                        <!-- Checkpoint Area -->
+                        <div class="checkpoint-area" id="checkpointArea" hidden>
+
+                            <!-- Q1 -->
+                            <div class="checkpoint-content" id="q1Content" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Question 1</span>
+                                        <span class="question-type">Multiple Choice</span>
+                                    </div>
+
+                                    <p>As x gets closer to 2, what happens to f(x)?</p>
+
+                                    <div class="options">
+                                        <label class="option">
+                                            <input type="radio" name="q1" value="A">
+                                            <span>A. It gets closer to 1.</span>
+                                        </label>
+
+                                        <label class="option">
+                                            <input type="radio" name="q1" value="B">
+                                            <span>B. It gets closer to 2.</span>
+                                        </label>
+
+                                        <label class="option">
+                                            <input type="radio" name="q1" value="C">
+                                            <span>C. It keeps increasing.</span>
+                                        </label>
+
+                                        <label class="option">
+                                            <input type="radio" name="q1" value="D">
+                                            <span>D. It moves further away from 1.</span>
+                                        </label>
+                                    </div>
+
+                                    <div id="q1Feedback" class="answer-feedback" hidden></div>
+
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="q1CheckButton">Check Answer</button>
+                                        <button type="button" id="q1NextButton" disabled>Next</button>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Stage 8 -->
+                            <div class="checkpoint-content" id="stage8Content" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Understanding the Notation</span>
+                                        <span class="question-type">Explanation</span>
+                                    </div>
+
+                                    <p>Let's connect the symbols to their meanings.</p>
+
+                                    <p><strong>x → a</strong> : x approaches a</p>
+                                    <p><strong>f(x)</strong> : the function value</p>
+                                    <p><strong>L</strong> : the value that f(x) approaches</p>
+
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="stage8NextButton">Next</button>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Q2 -->
+                            <div class="checkpoint-content" id="q2Content" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Question 2</span>
+                                        <span class="question-type">Fill in the Blanks</span>
+                                    </div>
+
+                                    <p>Complete the limit notation for the point (2, 1).</p>
+
+                                    <div class="q2-formula">
+
+                                        <div class="limit-expression">
+                                            <span class="limit-symbol">lim</span>
+
+                                            <div class="limit-subscript">
+                                                <span>x →</span>
+                                                <input type="text" id="q2A" aria-label="Value of a">
+                                            </div>
+                                        </div>
+
+                                        <span class="function-expression">f(x) =</span>
+
+                                        <input type="text" id="q2L" class="limit-answer" aria-label="Value of L">
+
+                                    </div>
+
+                                    <div id="q2Feedback" class="answer-feedback" hidden></div>
+
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="q2CheckButton">Check Answer</button>
+                                        <button type="button" id="q2NextButton" disabled>Next</button>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Stage 10 End -->
+                            <div class="checkpoint-content" id="stage10Content" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Part 1 Completed</span>
+                                        <span class="question-type">Intuitive Limit</span>
+                                    </div>
+
+                                    <p>You have completed Part 1. Let's move on to Part 2.</p>
+
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="part2Button">Next: Part 2</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+            </section>
+        </main>
+
+        <aside class="timer-sidebar">
+            <span>Timer</span>
+
+            <div class="vertical-progress">
+                <div id="timerProgressFill"></div>
+            </div>
+
+            <strong id="learningTimerDisplay">20:00</strong>
+        </aside>
+    </div>
+    <script src="JS/learning.js" defer></script>
+</body>
+
+</html>

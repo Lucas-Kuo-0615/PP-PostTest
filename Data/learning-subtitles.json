@@ -1,0 +1,74 @@
+{
+    "part1": [
+        {
+            "id": 1,
+            "start": 0,
+            "end": 6,
+            "mainText": "Observe the curve.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 2,
+            "start": 7,
+            "end": 10,
+            "mainText": "What does a limit mean? ",
+            "supplementaryText": ""
+        },
+        {
+            "id": 3,
+            "start": 10,
+            "end": 13,
+            "mainText": "Zooming in",
+            "supplementaryText": "Take a closer look at f(x) near x = 2."
+        },
+        {
+            "id": 4,
+            "start": 13,
+            "end": 15,
+            "mainText": "Approaching from both sides. ",
+            "supplementaryText": "Notice that we can approach the point from both the left and right sides."
+        },
+        {
+            "id": 5,
+            "start": 15,
+            "end": 16,
+            "mainText": "As x gets closer to 2, what happens to f(x)?",
+            "supplementaryText": ""
+        },
+        {
+            "id": 6,
+            "start": 16,
+            "end": 19,
+            "mainText": "What is a limit notation? ",
+            "supplementaryText": "We can describe this behavior using limit notation."
+        },
+        {
+            "id": 7,
+            "start": 20,
+            "end": 30,
+            "mainText": "As x approaches a, f(x) approaches L.",
+            "supplementaryText": "Notice how each part of the notation represents an idea."
+        },
+        {
+            "id": 8,
+            "start": 30,
+            "end": 36,
+            "mainText": "Let's connect the symbols to their meanings.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 9,
+            "start": 36,
+            "end": 38,
+            "mainText": "Complete the limit notation for the point (2, 1).",
+            "supplementaryText": ""
+        },
+        {
+            "id": 10,
+            "start": 38,
+            "end": 47,
+            "mainText": "To approach means to get closer and closer to a value.",
+            "supplementaryText": "The value does not have to be reached. We can get arbitrarily close to it."
+        }
+    ]
+}
