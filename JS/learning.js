@@ -6,18 +6,28 @@ const forwardButton = document.getElementById("forwardButton");
 
 const checkpointArea = document.getElementById("checkpointArea");
 
-const checkpoints = [
-    { id: "q1", time: 15 },
-    { id: "stage8", time: 35 },
-    { id: "q2", time: 37 }
-];
+const checkpointSets = {
+    part1: [
+        { id: "q1", time: 15 },
+        { id: "stage8", time: 35 },
+        { id: "q2", time: 37 }
+    ],
+    part2: [
+        { id: "p2Q1", time: 30 },
+        { id: "p2Q2", time: 62 },
+        { id: "p2Q3", time: 84 }
+    ]
+};
+
+let currentPart = "part1";
+let checkpoints = checkpointSets.part1;
 
 let playerMode = "normal";
 let activeCheckpoint = null;
 
 let subtitleData = [];
 
-async function loadSubtitles() {
+async function loadSubtitles(part) {
     try {
         const response = await fetch("Data/learning-subtitles.json");
 
@@ -26,14 +36,17 @@ async function loadSubtitles() {
         }
 
         const data = await response.json();
-        subtitleData = data.part1;
+
+        subtitleData = data[part] || [];
+
+        updateSubtitle(video.currentTime);
+
     } catch (error) {
         console.error("Subtitle loading error:", error);
     }
-
 }
 
-loadSubtitles();
+loadSubtitles("part1");
 
 // Record checkpoints already passed during this playback
 const passedCheckpoints = new Set();
@@ -76,11 +89,20 @@ function enterCheckpoint(id) {
     updatePlayerMode("checkpoint");
     showCheckpointContent(id);
 
-    if (id === "q1") showQ1();
-    if (id === "stage8") showStage8();
-    if (id === "q2") showQ2();
+    if (currentPart === "part1") {
 
-    // Automatically scroll to the checkpoint
+        if (id === "q1") showQ1();
+        if (id === "stage8") showStage8();
+        if (id === "q2") showQ2();
+
+    } else if (currentPart === "part2") {
+
+        if (id === "p2Q1") showPart2Question(1);
+        if (id === "p2Q2") showPart2Question(2);
+        if (id === "p2Q3") showPart2Question(3);
+
+    }
+    // Automatically scroll to the checkpoint. 
     scrollToCheckpoint();
 }
 
@@ -355,6 +377,155 @@ document.getElementById("q2CheckButton").addEventListener("click", () => {
     document.getElementById("q2NextButton").disabled = false;
 });
 
+// PART 2 QUESTIONS
+const part2Questions = {
+    1: {
+        name: "p2q1",
+        correctAnswer: "B",
+        feedbackCorrect:
+            "Correct! Player A chooses ε, and Player B chooses δ.",
+        feedbackIncorrect:
+            "Incorrect. Remember that Player A chooses ε, while Player B must find δ."
+    },
+
+    2: {
+        name: "p2q2",
+        correctAnswer: "B",
+        feedbackCorrect:
+            "Correct! ε represents the allowed tolerance between f(x) and L.",
+        feedbackIncorrect:
+            "Incorrect. ε describes how close f(x) must be to L."
+    },
+
+    3: {
+        name: "p2q3",
+        correctAnswer: "C",
+        feedbackCorrect:
+            "Correct! δ determines how close x must stay to a.",
+        feedbackIncorrect:
+            "Incorrect. δ describes the allowed distance between x and a."
+    }
+};
+
+
+function showPart2Question(questionNumber) {
+
+    const question = part2Questions[questionNumber];
+
+    const saved = sessionStorage.getItem(
+        `learning_p2q${questionNumber}`
+    );
+
+    const checkButton = document.getElementById(
+        `p2q${questionNumber}CheckButton`
+    );
+
+    const nextButton = document.getElementById(
+        `p2q${questionNumber}NextButton`
+    );
+
+    const feedback = document.getElementById(
+        `p2q${questionNumber}Feedback`
+    );
+
+    const inputs = document.querySelectorAll(
+        `input[name="${question.name}"]`
+    );
+
+    if (saved) {
+
+        const result = JSON.parse(saved);
+
+        const selectedInput = document.querySelector(
+            `input[name="${question.name}"][value="${result.answer}"]`
+        );
+
+        if (selectedInput) {
+            selectedInput.checked = true;
+        }
+
+        inputs.forEach(input => {
+            input.disabled = true;
+        });
+
+        displayFeedback(
+            `p2q${questionNumber}Feedback`,
+            result
+        );
+
+        checkButton.hidden = true;
+        nextButton.disabled = false;
+
+    } else {
+
+        inputs.forEach(input => {
+            input.disabled = false;
+            input.checked = false;
+        });
+
+        feedback.hidden = true;
+
+        checkButton.hidden = false;
+        nextButton.disabled = true;
+
+    }
+}
+
+
+// Check answers for all Part 2 questions
+[1, 2, 3].forEach(questionNumber => {
+
+    const question = part2Questions[questionNumber];
+
+    document.getElementById(
+        `p2q${questionNumber}CheckButton`
+    ).addEventListener("click", () => {
+
+        const selected = document.querySelector(
+            `input[name="${question.name}"]:checked`
+        );
+
+        if (!selected) return;
+
+        const correct =
+            selected.value === question.correctAnswer;
+
+        const result = {
+            answer: selected.value,
+            correct: correct,
+            feedback: correct
+                ? question.feedbackCorrect
+                : question.feedbackIncorrect
+        };
+
+        sessionStorage.setItem(
+            `learning_p2q${questionNumber}`,
+            JSON.stringify(result)
+        );
+
+        document.querySelectorAll(
+            `input[name="${question.name}"]`
+        ).forEach(input => {
+            input.disabled = true;
+        });
+
+        displayFeedback(
+            `p2q${questionNumber}Feedback`,
+            result
+        );
+
+        document.getElementById(
+            `p2q${questionNumber}CheckButton`
+        ).hidden = true;
+
+        document.getElementById(
+            `p2q${questionNumber}NextButton`
+        ).disabled = false;
+
+    });
+
+});
+
 function displayFeedback(elementId, result) {
 
     const feedback = document.getElementById(elementId);
@@ -396,21 +567,63 @@ document.getElementById("stage8NextButton").addEventListener("click", continueVi
 // Q2 Next
 document.getElementById("q2NextButton").addEventListener("click", continueVideo);
 
+// Part 2 Next buttons
+document.getElementById("p2q1NextButton").addEventListener("click", continueVideo);
+
+document.getElementById("p2q2NextButton").addEventListener("click", continueVideo);
+
+document.getElementById("p2q3NextButton").addEventListener("click", continueVideo);
+
 video.addEventListener("ended", () => {
 
     activeCheckpoint = {
-        id: "stage10",
+        id: currentPart === "part1" ? "stage10" : "p2End",
         time: video.duration
     };
 
     updatePlayerMode("checkpoint");
-    showCheckpointContent("stage10");
+
+    showCheckpointContent(activeCheckpoint.id);
 
     scrollToCheckpoint();
+
 });
 
 document.getElementById("part2Button").addEventListener("click", () => {
-
     document.dispatchEvent(new CustomEvent("part2requested"));
+});
 
+// Switch to Part 2
+document.addEventListener("part2requested", async () => {
+    currentPart = "part2";
+
+    checkpoints = checkpointSets.part2;
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+
+    updatePlayerMode("normal");
+
+    // Load Part 2 subtitles
+    await loadSubtitles("part2");
+
+    // Load Part 2 video
+    const part2Video = "Videos/from-intuitive-to-rigorous.mp4";
+
+    if (!part2Video) {
+        console.error("Part 2 video source is missing.");
+        return;
+    }
+
+    video.pause();
+
+    video.src = part2Video;
+    video.load();
+
+    video.currentTime = 0;
+
+    video.play().catch(error => {
+        console.error("Part 2 video playback error:", error);
+    });
+
+    document.getElementById("section-title").textContent = "From Intuitive to Rigorous"
 });

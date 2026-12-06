@@ -11,7 +11,7 @@
             <section class="stage" id="stage-1">
                 <div class="graph-card">
                     <div class="learning-heading">
-                        <h1>Intuitive Limit</h1>
+                        <h1 id="section-title">Intuitive Limit</h1>
 
                         <div class="video-buttons">
                             <button type="button" id="backwardButton" title="Back 5 seconds">
@@ -47,7 +47,7 @@
                         <!-- Checkpoint Area -->
                         <div class="checkpoint-area" id="checkpointArea" hidden>
 
-                            <!-- Q1 -->
+                            <!-- S1Q1 -->
                             <div class="checkpoint-content" id="q1Content" hidden>
                                 <div class="question-card">
                                     <div class="question-header">
@@ -89,7 +89,7 @@
                             </div>
 
 
-                            <!-- Stage 8 -->
+                            <!-- S1 Stage 8 -->
                             <div class="checkpoint-content" id="stage8Content" hidden>
                                 <div class="question-card">
                                     <div class="question-header">
@@ -110,7 +110,7 @@
                             </div>
 
 
-                            <!-- Q2 -->
+                            <!-- S1Q2 -->
                             <div class="checkpoint-content" id="q2Content" hidden>
                                 <div class="question-card">
                                     <div class="question-header">
@@ -147,7 +147,7 @@
                             </div>
 
 
-                            <!-- Stage 10 End -->
+                            <!-- S1 Stage 10 End -->
                             <div class="checkpoint-content" id="stage10Content" hidden>
                                 <div class="question-card">
                                     <div class="question-header">
@@ -159,6 +159,99 @@
 
                                     <div class="checkpoint-actions">
                                         <button type="button" id="part2Button">Next: Part 2</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- S2Q1 -->
+                            <div class="checkpoint-content" id="p2Q1Content" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Question 1</span>
+                                        <span class="question-type">Multiple Choice</span>
+                                    </div>
+                                    <p>What is the role of each player?</p>
+                                    <div class="options">
+                                        <label class="option"><input type="radio" name="p2q1" value="A"><span>A. Player
+                                                A chooses δ, and Player B chooses ε.</span></label>
+                                        <label class="option"><input type="radio" name="p2q1" value="B"><span>B. Player
+                                                A chooses ε, and Player B chooses δ.</span></label>
+                                        <label class="option"><input type="radio" name="p2q1" value="C"><span>C. Both
+                                                players choose ε.</span></label>
+                                        <label class="option"><input type="radio" name="p2q1" value="D"><span>D. Both
+                                                players choose δ.</span></label>
+                                    </div>
+                                    <div id="p2q1Feedback" class="answer-feedback" hidden></div>
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="p2q1CheckButton">Check Answer</button>
+                                        <button type="button" id="p2q1NextButton" disabled>Next</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- S2Q2 -->
+                            <div class="checkpoint-content" id="p2Q2Content" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Question 2</span>
+                                        <span class="question-type">Multiple Choice</span>
+                                    </div>
+                                    <p>What does ε represent in this game?</p>
+                                    <div class="options">
+                                        <label class="option"><input type="radio" name="p2q2" value="A"><span>A. The
+                                                distance between x and a.</span></label>
+                                        <label class="option"><input type="radio" name="p2q2" value="B"><span>B. The
+                                                allowed tolerance between f(x) and L.</span></label>
+                                        <label class="option"><input type="radio" name="p2q2" value="C"><span>C. The
+                                                value of x.</span></label>
+                                        <label class="option"><input type="radio" name="p2q2" value="D"><span>D. The
+                                                width of the interval around a.</span></label>
+                                    </div>
+                                    <div id="p2q2Feedback" class="answer-feedback" hidden></div>
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="p2q2CheckButton">Check Answer</button>
+                                        <button type="button" id="p2q2NextButton" disabled>Next</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- S2Q3 -->
+                            <div class="checkpoint-content" id="p2Q3Content" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Question 3</span>
+                                        <span class="question-type">Multiple Choice</span>
+                                    </div>
+                                    <p>What does δ represent in this game?</p>
+                                    <div class="options">
+                                        <label class="option"><input type="radio" name="p2q3" value="A"><span>A. The
+                                                allowed tolerance between f(x) and L.</span></label>
+                                        <label class="option"><input type="radio" name="p2q3" value="B"><span>B. The
+                                                distance between L and the x-axis.</span></label>
+                                        <label class="option"><input type="radio" name="p2q3" value="C"><span>C. The
+                                                distance that x must stay within from a.</span></label>
+                                        <label class="option"><input type="radio" name="p2q3" value="D"><span>D. The
+                                                value of the limit.</span></label>
+                                    </div>
+                                    <div id="p2q3Feedback" class="answer-feedback" hidden></div>
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="p2q3CheckButton">Check Answer</button>
+                                        <button type="button" id="p2q3NextButton" disabled>Next</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- S2 Stage 18-->
+                            <div class="checkpoint-content" id="p2EndContent" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Part 2 Completed</span>
+                                        <span class="question-type">From Intuitive to Rigorous</span>
+                                    </div>
+                                    <p>You have learned the rules of the ε-δ game and how they express the definition of
+                                        a limit.</p>
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="part3Button">Next: Part 3</button>
                                     </div>
                                 </div>
                             </div>

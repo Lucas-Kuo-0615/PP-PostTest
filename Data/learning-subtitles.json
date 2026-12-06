@@ -70,5 +70,126 @@
             "mainText": "To approach means to get closer and closer to a value.",
             "supplementaryText": "The value does not have to be reached. We can get arbitrarily close to it."
         }
+    ],
+    "part2": [
+        {
+            "id": 1,
+            "start": 0,
+            "end": 8,
+            "mainText": "As x approaches a, f(x) approaches L.",
+            "supplementaryText": "But how can we describe this idea precisely? How close is close enough?"
+        },
+        {
+            "id": 2,
+            "start": 8,
+            "end": 12,
+            "mainText": "Let's turn the idea of a limit into a game.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 3,
+            "start": 13,
+            "end": 21,
+            "mainText": "Player A is the challenger.",
+            "supplementaryText": "They choose how small the error tolerance, ε, should be."
+        },
+        {
+            "id": 4,
+            "start": 21,
+            "end": 29,
+            "mainText": "Player B is the responder.",
+            "supplementaryText": "They must find an interval, δ, around x = a that satisfies Player A's requirement."
+        },
+        {
+            "id": 6,
+            "start": 31,
+            "end": 38,
+            "mainText": "Consider this function.",
+            "supplementaryText": "We want to understand how f(x) behaves as x approaches a."
+        },
+        {
+            "id": 7,
+            "start": 39,
+            "end": 41,
+            "mainText": "First, let's focus on the value that f(x) approaches. This value is L.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 8,
+            "start": 42,
+            "end": 54,
+            "mainText": "Player A sets an error tolerance, ε.",
+            "supplementaryText": "The error tolerance creates an acceptable range around L, from L − ε to L + ε."
+        },
+        {
+            "id": 9,
+            "start": 56,
+            "end": 60,
+            "mainText": "Player A can give any positive error tolerance, ε.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 11,
+            "start": 62,
+            "end": 68,
+            "mainText": "Now, let's focus on how close x must be to a.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 12,
+            "start": 69,
+            "end": 79,
+            "mainText": "Player B will choose a δ.",
+            "supplementaryText": "It determines how close x must be to a."
+        },
+        {
+            "id": 13,
+            "start": 80,
+            "end": 84,
+            "mainText": "Player B must choose a positive δ.",
+            "supplementaryText": "This defines an interval around x = a, excluding the point x = a itself."
+        },
+        {
+            "id": 15,
+            "start": 85,
+            "end": 90,
+            "mainText": "Now, consider every x within this interval.",
+            "supplementaryText": "If x is within δ of a."
+        },
+        {
+            "id": 16,
+            "start": 94,
+            "end": 100,
+            "mainText": "If 0 < |x - a| < δ",
+            "supplementaryText": "Remember that absolute value represents distance."
+        },
+        {
+            "id": 17,
+            "start": 101,
+            "end": 108,
+            "mainText": "If Player B chooses δ successfully, all corresponding function values must stay within the ε-range around L.",
+            "supplementaryText": "Then f(x) must be within ε of L."
+        },
+        {
+            "id": 18,
+            "start": 109,
+            "end": 114,
+            "mainText": "Then |f(x) - L| < ε",
+            "supplementaryText": "Remember that absolute value represents distance. This means the distane between f(x) and L (error) is less than ε."
+        },
+        {
+            "id": 19,
+            "start": 115,
+            "end": 118,
+            "mainText": "This is how we define a limit.",
+            "supplementaryText": "We show that we can arbitrarily close to L."
+        },
+        {
+            "id": 20,
+            "start": 118,
+            "end": 130,
+            "mainText": "For every positve ε, there must exist a positive δ. If x ≠ a and the distance between x and a is less than δ, the distance between the output and the limit will less than ε.",
+            "supplementaryText": "This is the rigorous definition of a limit. You will need to be familiar with this definition. "
+        }
     ]
 }
