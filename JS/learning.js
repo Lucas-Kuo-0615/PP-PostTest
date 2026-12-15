@@ -833,9 +833,14 @@ function initializeDesmos(A, B, C) {
 
     const limitValue = A + B + C;
 
-    // Round 1: maximum delta = 1
+    // Round 1 uses epsilon = 1, measured from L = f(1).
+    const epsilon = 1;
     const targetDelta = 1;
     const initialDelta = 0.5;
+    const minDelta = 0.001;
+    const maxDelta = 5;
+    const minLeftX = 1 - maxDelta;       // -4
+    const maxLeftX = 1 - minDelta;       // 0.999
     let currentLeftX = 1 - initialDelta;
 
     desmosCalculator = Desmos.GraphingCalculator(calculatorElement, {
@@ -866,11 +871,21 @@ function initializeDesmos(A, B, C) {
         showLabel: false
     });
 
+    // Shade the horizontal epsilon-band around the actual limit value L.
+    // Since L = f(1), the band is L - epsilon <= y <= L + epsilon.
+    desmosCalculator.setExpression({
+        id: "epsilonBand",
+        latex: `${limitValue - epsilon}<=y<=${limitValue + epsilon}`,
+        color: "#E08A45",
+        fillOpacity: 0.16,
+        lineOpacity: 0
+    });
+
     // Hidden variable controls the left boundary; the right boundary mirrors it.
     desmosCalculator.setExpression({
         id: "deltaPosition",
         latex: `p=${currentLeftX}`,
-        sliderBounds: { min: "0", max: "1" },
+        sliderBounds: { min: String(minLeftX), max: String(maxLeftX) },
         secret: true
     });
 
@@ -891,8 +906,8 @@ function initializeDesmos(A, B, C) {
     });
 
     desmosCalculator.setMathBounds({
-        left: -2,
-        right: 4,
+        left: -4.5,
+        right: 6.5,
         bottom: limitValue - 5,
         top: limitValue + 5
     });
@@ -904,8 +919,8 @@ function initializeDesmos(A, B, C) {
     dragRail.className = "delta-line-drag-rail";
     dragRail.setAttribute("aria-label", "Drag the left dashed line to adjust delta");
     dragRail.setAttribute("role", "slider");
-    dragRail.setAttribute("aria-valuemin", "0");
-    dragRail.setAttribute("aria-valuemax", "1");
+    dragRail.setAttribute("aria-valuemin", String(minDelta));
+    dragRail.setAttribute("aria-valuemax", String(maxDelta));
     dragRail.setAttribute("aria-valuenow", String(initialDelta));
     calculatorElement.appendChild(dragRail);
 
@@ -936,13 +951,13 @@ function initializeDesmos(A, B, C) {
             y: event.clientY - rect.top
         });
 
-        // Keep delta between 0 and 1, so the left boundary stays at or left of x = 1.
-        currentLeftX = Math.max(0, Math.min(1, mathPoint.x));
+        // Allow delta from 0.001 to 5 while keeping the boundaries symmetric.
+        currentLeftX = Math.max(minLeftX, Math.min(maxLeftX, mathPoint.x));
 
         desmosCalculator.setExpression({
             id: "deltaPosition",
             latex: `p=${currentLeftX}`,
-            sliderBounds: { min: "0", max: "1" },
+            sliderBounds: { min: String(minLeftX), max: String(maxLeftX) },
             secret: true
         });
 
@@ -980,6 +995,8 @@ function initializeDesmos(A, B, C) {
         `f(x) = ${A}x² + (${B})x + (${C})`;
     document.getElementById("challengeLimit").textContent =
         `L = ${limitValue}`;
+    document.getElementById("challengeEpsilon").textContent =
+        `ε = ${epsilon}`;
 
     window.currentChallengeDelta = initialDelta;
     window.currentChallengeTargetDelta = targetDelta;
