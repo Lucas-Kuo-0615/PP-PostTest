@@ -978,6 +978,7 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
     calculatorElement.appendChild(dragRail);
 
     function updateDeltaDisplay() {
+        nextRoundButton.hidden = true;
         const delta = 1 - currentLeftX;
         document.getElementById("challengeDelta").textContent =
             `δ = ${delta.toFixed(3)}`;
