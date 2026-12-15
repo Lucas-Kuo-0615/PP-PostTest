@@ -836,6 +836,7 @@ function initializeDesmos(A, B, C) {
     // Round 1 uses epsilon = 1, measured from L = f(1).
     const epsilon = 1;
     const targetDelta = 1;
+    const targetDeltaTolerance = 0.25;
     const initialDelta = 0.5;
     const minDelta = 0.001;
     const maxDelta = 5;
@@ -940,6 +941,28 @@ function initializeDesmos(A, B, C) {
             `δ = ${delta.toFixed(3)}`;
         window.currentChallengeDelta = delta;
         dragRail.setAttribute("aria-valuenow", String(delta));
+
+        // Give immediate guidance while the student adjusts delta.
+        const feedback = document.getElementById("challengeFeedback");
+        const lowerAcceptableDelta = targetDelta - targetDeltaTolerance;
+        const upperAcceptableDelta = targetDelta + targetDeltaTolerance;
+
+        if (delta < lowerAcceptableDelta) {
+            feedback.textContent =
+                `δ is too small. Increase δ. Aim for about ${targetDelta.toFixed(2)} (acceptable: ${lowerAcceptableDelta.toFixed(2)}–${upperAcceptableDelta.toFixed(2)}).`;
+            feedback.classList.remove("is-success");
+            feedback.classList.add("is-error");
+        } else if (delta > upperAcceptableDelta) {
+            feedback.textContent =
+                `δ is too large. Decrease δ. Aim for about ${targetDelta.toFixed(2)} (acceptable: ${lowerAcceptableDelta.toFixed(2)}–${upperAcceptableDelta.toFixed(2)}).`;
+            feedback.classList.remove("is-success");
+            feedback.classList.add("is-error");
+        } else {
+            feedback.textContent =
+                `Great! δ is within the acceptable range (${lowerAcceptableDelta.toFixed(2)}–${upperAcceptableDelta.toFixed(2)}).`;
+            feedback.classList.remove("is-error");
+            feedback.classList.add("is-success");
+        }
     }
 
     function updateDragRailPosition() {
