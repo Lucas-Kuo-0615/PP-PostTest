@@ -191,5 +191,42 @@
             "mainText": "For every positve ε, there must exist a positive δ. If x ≠ a and the distance between x and a is less than δ, the distance between the output and the limit will less than ε.",
             "supplementaryText": "This is the rigorous definition of a limit. You will need to be familiar with this definition. "
         }
+    ],
+    "part3": [
+        {
+            "id": 1,
+            "start": 0,
+            "end": 7,
+            "mainText": "We have learned how ε and δ work together.",
+            "supplementaryText": "Let's put that knowledge into practice."
+        },
+        {
+            "id": 2,
+            "start": 7,
+            "end": 14,
+            "mainText": "Remember the game?",
+            "supplementaryText": "Player A chooses ε, and Player B must find a suitable δ."
+        },
+        {
+            "id": 3,
+            "start": 14,
+            "end": 21,
+            "mainText": "This time, you are Player B.",
+            "supplementaryText": "Player A will assign a specific ε. Your job is to find a δ that satisfies the requirement."
+        },
+        {
+            "id": 4,
+            "start": 21,
+            "end": 28,
+            "mainText": "But there is one more challenge.",
+            "supplementaryText": "Can you find the maximum δ that still works?"
+        },
+        {
+            "id": 5,
+            "start": 28,
+            "end": 35,
+            "mainText": "Now, the game starts!",
+            "supplementaryText": "You will create your own quadratic function and adjust δ."
+        }
     ]
 }

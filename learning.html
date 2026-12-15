@@ -3,12 +3,14 @@
 <head>
     <title>Learning - ε-δ definition</title>
     <link rel="stylesheet" href="CSS/learning.css">
+    <script defer src="https://www.desmos.com/api/v1.11/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6">
+    </script>
 </head>
 
 <body>
     <div class="learning-layout">
         <main class="learning-page">
-            <section class="stage" id="stage-1">
+            <section class="stage" id="learningVideoSection">
                 <div class="graph-card">
                     <div class="learning-heading">
                         <h1 id="section-title">Intuitive Limit</h1>
@@ -256,8 +258,142 @@
                                 </div>
                             </div>
 
+                            <!-- S3 Stage 5-->
+                            <div class="checkpoint-content" id="p3IntroEndContent" hidden>
+                                <div class="question-card">
+                                    <div class="question-header">
+                                        <span class="question-number">Part 3 Introduction Completed</span>
+                                        <span class="question-type">The ε-δ Challenge</span>
+                                    </div>
+                                    <p>You are now ready to create your own quadratic function and find the largest δ
+                                        that works.</p>
+                                    <p>The interactive challenge will begin here.</p>
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="startFunctionButton">
+                                            Create My Function
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- S3 Adjust f(x)-->
+                            <div class="checkpoint-content" id="p3FunctionContent" hidden>
+                                <div class="question-card">
+
+                                    <div class="question-header">
+                                        <span class="question-number">Part 3</span>
+                                        <span class="question-type">Create Your Own Function</span>
+                                    </div>
+
+                                    <h3>Create Your Own Quadratic Function</h3>
+
+                                    <p>
+                                        Adjust the sliders to create your own quadratic function.
+                                        Each coefficient must be an integer between -5 and 5.
+                                    </p>
+
+                                    <div class="function-display">
+                                        <p>Your function:</p>
+                                        <div id="quadraticFunction">
+                                            \(f(x)=Ax^2+Bx+C\)
+                                        </div>
+                                    </div>
+
+                                    <div class="coefficient-controls">
+
+                                        <div class="coefficient-control">
+                                            <label for="sliderA">A</label>
+                                            <input type="range" id="sliderA" min="-5" max="5" step="1" value="1">
+                                            <span id="valueA">1</span>
+                                        </div>
+
+                                        <div class="coefficient-control">
+                                            <label for="sliderB">B</label>
+                                            <input type="range" id="sliderB" min="-5" max="5" step="1" value="0">
+                                            <span id="valueB">0</span>
+                                        </div>
+
+                                        <div class="coefficient-control">
+                                            <label for="sliderC">C</label>
+                                            <input type="range" id="sliderC" min="-5" max="5" step="1" value="0">
+                                            <span id="valueC">0</span>
+                                        </div>
+
+                                    </div>
+                                    <div class="checkpoint-actions">
+                                        <button type="button" id="submitFunctionButton">
+                                            Submit This Quadratic Function
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
+            </section>
+            <section class="stage" id="part3GraphSection" hidden>
+                <div class="graph-card">
+                    <div class="learning-heading">
+                        <h1>The ε-δ Challenge</h1>
+                    </div>
+
+                    <!-- Function and limit information -->
+                    <div class="challenge-summary">
+
+                        <div class="summary-item">
+                            <span class="summary-label">Your function</span>
+                            <strong id="challengeFunction">f(x)</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label">Limit</span>
+                            <strong id="challengeLimit">L = f(1)</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label">Current ε</span>
+                            <strong id="challengeEpsilon">ε = 1</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label">Your δ</span>
+                            <strong id="challengeDelta">δ = 1</strong>
+                        </div>
+
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="challenge-instructions">
+                        <p id="challengeInstruction">
+                            Drag the orange point on the left vertical line to adjust δ.
+                            The right line will move with it.
+                        </p>
+
+                        <p id="challengeRoundLabel">
+                            Round 1 of 3
+                        </p>
+                    </div>
+
+                    <!-- Feedback -->
+                    <div class="challenge-feedback" id="challengeFeedback" aria-live="polite">
+                        Adjust δ on the graph.
+                    </div>
+
+                    <!-- Challenge buttons -->
+                    <div class="challenge-actions">
+
+                        <button type="button" id="checkDeltaButton" hidden>
+                            Check
+                        </button>
+
+                        <button type="button" id="nextDeltaRoundButton" hidden>
+                            Next ε
+                        </button>
+
+                    </div>
+                    <!-- Desmos graph -->
+                    <div class="desmos-container" id="desmosCalculator"></div>
+                </div>
+
             </section>
         </main>
 
@@ -271,6 +407,18 @@
             <strong id="learningTimerDisplay">20:00</strong>
         </aside>
     </div>
+    <!--MathJax-->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']]
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     <script src="JS/learning.js" defer></script>
 </body>
 

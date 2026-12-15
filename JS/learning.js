@@ -1,3 +1,30 @@
+/*
+Part 3 testing
+(async () => {
+    currentPart = "part3";
+    checkpoints = checkpointSets.part3;
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+
+    updatePlayerMode("normal");
+    checkpointArea.hidden = true;
+
+    await loadSubtitles("part3");
+
+    video.pause();
+    video.src = "Videos/game-intro.mp4";
+    video.load();
+
+    document.getElementById("section-title").textContent = "The ε-δ Challenge";
+
+    video.addEventListener("loadedmetadata", () => {
+        video.currentTime = 0;
+        video.play();
+    }, { once: true });
+})(); 
+
+*/
+
 const video = document.getElementById("learningVideo");
 
 const playPauseButton = document.getElementById("playPauseButton");
@@ -5,6 +32,24 @@ const backwardButton = document.getElementById("backwardButton");
 const forwardButton = document.getElementById("forwardButton");
 
 const checkpointArea = document.getElementById("checkpointArea");
+
+const sliderA = document.getElementById("sliderA");
+const sliderB = document.getElementById("sliderB");
+const sliderC = document.getElementById("sliderC");
+
+const valueA = document.getElementById("valueA");
+const valueB = document.getElementById("valueB");
+const valueC = document.getElementById("valueC");
+
+const quadraticFunction = document.getElementById("quadraticFunction");
+const functionInstruction = document.getElementById("functionInstruction");
+
+const learningVideoSection = document.getElementById("learningVideoSection");
+const part3GraphSection = document.getElementById("part3GraphSection");
+
+// Initial display state
+learningVideoSection.hidden = false;
+part3GraphSection.hidden = true;
 
 const checkpointSets = {
     part1: [
@@ -16,7 +61,8 @@ const checkpointSets = {
         { id: "p2Q1", time: 30 },
         { id: "p2Q2", time: 62 },
         { id: "p2Q3", time: 84 }
-    ]
+    ],
+    part3: []
 };
 
 let currentPart = "part1";
@@ -26,6 +72,8 @@ let playerMode = "normal";
 let activeCheckpoint = null;
 
 let subtitleData = [];
+
+let desmosCalculator = null;
 
 async function loadSubtitles(part) {
     try {
@@ -577,7 +625,11 @@ document.getElementById("p2q3NextButton").addEventListener("click", continueVide
 video.addEventListener("ended", () => {
 
     activeCheckpoint = {
-        id: currentPart === "part1" ? "stage10" : "p2End",
+        id: {
+            part1: "stage10",
+            part2: "p2End",
+            part3: "p3IntroEnd"
+        }[currentPart],
         time: video.duration
     };
 
@@ -586,11 +638,14 @@ video.addEventListener("ended", () => {
     showCheckpointContent(activeCheckpoint.id);
 
     scrollToCheckpoint();
-
 });
 
 document.getElementById("part2Button").addEventListener("click", () => {
     document.dispatchEvent(new CustomEvent("part2requested"));
+});
+
+document.getElementById("part3Button").addEventListener("click", () => {
+    document.dispatchEvent(new CustomEvent("part3requested"));
 });
 
 // Switch to Part 2
@@ -627,3 +682,358 @@ document.addEventListener("part2requested", async () => {
 
     document.getElementById("section-title").textContent = "From Intuitive to Rigorous"
 });
+
+document.addEventListener("part3requested", async () => {
+    currentPart = "part3";
+
+    checkpoints = checkpointSets.part3;
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+
+    updatePlayerMode("normal");
+    checkpointArea.hidden = true;
+
+    await loadSubtitles("part3");
+
+    const part3Video = "Videos/game-intro.mp4";
+
+    video.pause();
+    video.src = part3Video;
+    video.load();
+
+    document.getElementById("section-title").textContent = "The ε-δ Challenge";
+
+    const startPart3Video = () => {
+        video.currentTime = 0;
+        video.play().catch(error => {
+            console.error("Part 3 video playback error:", error);
+        });
+    };
+
+    if (video.readyState >= 1) {
+        startPart3Video();
+    } else {
+        video.addEventListener("loadedmetadata", startPart3Video, { once: true });
+    }
+});
+
+document.getElementById("startFunctionButton").addEventListener("click", () => {
+    document.getElementById("p3IntroEndContent").hidden = true;
+    document.getElementById("p3FunctionContent").hidden = false;
+
+    updateQuadraticFunction();
+});
+
+function updateQuadraticFunction() {
+    let A = Number(sliderA.value);
+    const B = Number(sliderB.value);
+    const C = Number(sliderC.value);
+
+    // A cannot be zero
+    if (A === 0) {
+        A = 1;
+        sliderA.value = 1;
+    }
+
+    valueA.textContent = A;
+    valueB.textContent = B;
+    valueC.textContent = C;
+
+    let equation = `f(x) = ${A === 1 ? "" : A === -1 ? "-" : A}x^2`;
+
+    if (B === 1) {
+        equation += " + x";
+    } else if (B === -1) {
+        equation += " - x";
+    } else if (B > 1) {
+        equation += ` + ${B}x`;
+    } else if (B < -1) {
+        equation += ` - ${Math.abs(B)}x`;
+    }
+
+    if (C > 0) {
+        equation += ` + ${C}`;
+    } else if (C < 0) {
+        equation += ` - ${Math.abs(C)}`;
+    }
+
+    quadraticFunction.textContent = `\\(${equation}\\)`;
+
+    if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([quadraticFunction]);
+    }
+}
+
+/*
+function initializeDesmos(A, B, C) {
+
+    if (typeof Desmos === "undefined") {
+        console.error("Desmos API has not loaded.");
+        return;
+    }
+
+    const calculatorElement = document.getElementById("desmosCalculator");
+
+    console.log("Desmos container:", calculatorElement);
+    console.log("Container size:", calculatorElement.getBoundingClientRect());
+
+    if (desmosCalculator) {
+        desmosCalculator.destroy();
+    }
+
+    desmosCalculator = Desmos.GraphingCalculator(calculatorElement, {
+        expressions: false,
+        expressionsTopbar: false,
+        keypad: false,
+        settingsMenu: false,
+        zoomButtons: false,
+        showResetButtonOnGraphpaper: false,
+        projectorMode: false,
+        fontSize: 18,
+        // lockViewport: true
+    });
+
+    const functionValueAtOne = A + B + C;
+
+    // Graph the quadratic function
+    desmosCalculator.setExpression({
+        id: "quadraticFunction",
+        latex: `y=${A}x^2+(${B})x+(${C})`,
+        color: "#244A73",
+        lineWidth: 3
+    });
+
+    // Plot the point (1, f(1))
+    desmosCalculator.setExpression({
+        id: "limitPoint",
+        latex: `(1,${functionValueAtOne})`,
+        color: "#E08A45",
+        pointSize: 10,
+        showLabel: true,
+        label: "(1, f(1))",
+    });
+
+    // Center the viewport at (1, f(1))
+    desmosCalculator.setMathBounds({
+        left: -4,
+        right: 6,
+        bottom: functionValueAtOne - 5,
+        top: functionValueAtOne + 5
+    });
+}
+*/
+
+
+function initializeDesmos(A, B, C) {
+    const calculatorElement = document.getElementById("desmosCalculator");
+
+    if (desmosCalculator) {
+        desmosCalculator.destroy();
+    }
+
+    const limitValue = A + B + C;
+
+    // Round 1: maximum delta = 1
+    const targetDelta = 1;
+    const initialDelta = 0.5;
+
+    // p is the x-coordinate of the draggable left boundary.
+    // delta = 1 - p
+    const initialP = 1 - initialDelta;
+
+    desmosCalculator = Desmos.GraphingCalculator(calculatorElement, {
+        expressions: false,
+        expressionsTopbar: false,
+        keypad: false,
+        settingsMenu: false,
+        zoomButtons: false,
+        showResetButtonOnGraphpaper: false,
+        projectorMode: true,
+        fontSize: 18,
+        lockViewport: false
+    });
+
+    // Function
+    desmosCalculator.setExpression({
+        id: "quadraticFunction",
+        latex: `y=${A}x^2+(${B})x+(${C})`,
+        color: "#244A73",
+        lineWidth: 3
+    });
+
+    // Hollow limit point: (1, f(1))
+    desmosCalculator.setExpression({
+        id: "limitPoint",
+        latex: `(1,${limitValue})`,
+        color: "#E08A45",
+        pointStyle: Desmos.Styles.OPEN,
+        pointSize: 10,
+        showLabel: false
+    });
+
+    // Hidden slider controlling the left boundary
+    desmosCalculator.setExpression({
+        id: "deltaPosition",
+        latex: `p=${initialP}`,
+        sliderBounds: {
+            min: "0",
+            max: "1"
+        },
+        secret: true
+    });
+
+    // Hidden variable controlling the handle's vertical position
+    desmosCalculator.setExpression({
+        id: "handleY",
+        latex: "q=0",
+        secret: true
+    });
+
+    // Left vertical boundary
+    desmosCalculator.setExpression({
+        id: "leftDeltaLine",
+        latex: "x=p",
+        color: "#E08A45",
+        lineStyle: Desmos.Styles.DASHED,
+        lineWidth: 2
+    });
+
+    // Right vertical boundary: symmetric about x = 1
+    desmosCalculator.setExpression({
+        id: "rightDeltaLine",
+        latex: "x=2-p",
+        color: "#E08A45",
+        lineStyle: Desmos.Styles.DASHED,
+        lineWidth: 2
+    });
+
+    // Initial graph viewport
+    desmosCalculator.setMathBounds({
+        left: -2,
+        right: 4,
+        bottom: limitValue - 5,
+        top: limitValue + 5
+    });
+
+    // Keep the draggable point near the bottom of the visible graph
+    function updateHandlePosition() {
+        const bounds = desmosCalculator.graphpaperBounds;
+
+        if (!bounds) return;
+
+        const yHandle =
+            bounds.bottom + (bounds.top - bounds.bottom) * 0.06;
+
+        // Update only the y-coordinate variable.
+        // Do not recreate the draggable point.
+        desmosCalculator.setExpression({
+            id: "handleY",
+            latex: `q=${yHandle}`
+        });
+    }
+
+    desmosCalculator.observe(
+        "graphpaperBounds",
+        updateHandlePosition
+    );
+
+    // Draggable handle: x can move, y stays fixed
+    // Draggable control point
+    desmosCalculator.setExpression({
+        id: "deltaHandle",
+        latex: "P=(0.5,0)",
+        color: "#E08A45",
+        pointSize: 18,
+        dragMode: Desmos.DragModes.XY,
+        showLabel: false
+    });
+
+    updateHandlePosition();
+
+    // Read p whenever the student drags the point
+    const pHelper = desmosCalculator.HelperExpression({
+        latex: "p"
+    });
+
+    pHelper.observe("numericValue", (pValue) => {
+        if (typeof pValue !== "number" || !Number.isFinite(pValue)) {
+            return;
+        }
+
+        const delta = 1 - pValue;
+
+        document.getElementById("challengeDelta").textContent =
+            `δ = ${delta.toFixed(3)}`;
+
+        // Keep the current value available for later challenge logic
+        window.currentChallengeDelta = delta;
+    });
+
+    // Update the information above the graph
+    document.getElementById("challengeFunction").textContent =
+        `f(x) = ${A}x² + (${B})x + (${C})`;
+
+    document.getElementById("challengeLimit").textContent =
+        `L = ${limitValue}`;
+
+    document.getElementById("challengeDelta").textContent =
+        `δ = ${initialDelta.toFixed(3)}`;
+
+    window.currentChallengeDelta = initialDelta;
+    window.currentChallengeTargetDelta = targetDelta;
+
+    // Ensure Desmos measures the visible container correctly
+    requestAnimationFrame(() => {
+        desmosCalculator.resize();
+        updateHandlePosition();
+    });
+}
+
+
+sliderA.addEventListener("input", updateQuadraticFunction);
+sliderB.addEventListener("input", updateQuadraticFunction);
+sliderC.addEventListener("input", updateQuadraticFunction);
+
+let selectedQuadraticFunction = null;
+
+document.getElementById("submitFunctionButton").addEventListener("click", () => {
+    const A = Number(sliderA.value);
+    const B = Number(sliderB.value);
+    const C = Number(sliderC.value);
+
+    if (A === 0) {
+        alert("A cannot be 0. Please choose another value.");
+        return;
+    }
+
+    selectedQuadraticFunction = { A, B, C };
+
+    // Disable coefficient sliders
+    sliderA.disabled = true;
+    sliderB.disabled = true;
+    sliderC.disabled = true;
+
+    // Hide the function setup
+    document.getElementById("p3FunctionContent").hidden = true;
+
+    // Switch from video section to Desmos section
+    learningVideoSection.hidden = true;
+    part3GraphSection.hidden = false;
+
+    // Initialize Desmos
+    // Wait until the graph section is visible
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            initializeDesmos(A, B, C);
+        });
+    });
+
+    // Disable submit button
+    document.getElementById("submitFunctionButton").disabled = true;
+
+    console.log("Selected quadratic function:", selectedQuadraticFunction);
+});
+
+// Display the initial function
+updateQuadraticFunction();
+
