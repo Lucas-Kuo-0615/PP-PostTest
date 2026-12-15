@@ -836,10 +836,7 @@ function initializeDesmos(A, B, C) {
     // Round 1: maximum delta = 1
     const targetDelta = 1;
     const initialDelta = 0.5;
-
-    // p is the x-coordinate of the draggable left boundary.
-    // delta = 1 - p
-    const initialP = 1 - initialDelta;
+    let currentLeftX = 1 - initialDelta;
 
     desmosCalculator = Desmos.GraphingCalculator(calculatorElement, {
         expressions: false,
@@ -853,7 +850,6 @@ function initializeDesmos(A, B, C) {
         lockViewport: false
     });
 
-    // Function
     desmosCalculator.setExpression({
         id: "quadraticFunction",
         latex: `y=${A}x^2+(${B})x+(${C})`,
@@ -861,7 +857,6 @@ function initializeDesmos(A, B, C) {
         lineWidth: 3
     });
 
-    // Hollow limit point: (1, f(1))
     desmosCalculator.setExpression({
         id: "limitPoint",
         latex: `(1,${limitValue})`,
@@ -871,25 +866,14 @@ function initializeDesmos(A, B, C) {
         showLabel: false
     });
 
-    // Hidden slider controlling the left boundary
+    // Hidden variable controls the left boundary; the right boundary mirrors it.
     desmosCalculator.setExpression({
         id: "deltaPosition",
-        latex: `p=${initialP}`,
-        sliderBounds: {
-            min: "0",
-            max: "1"
-        },
+        latex: `p=${currentLeftX}`,
+        sliderBounds: { min: "0", max: "1" },
         secret: true
     });
 
-    // Hidden variable controlling the handle's vertical position
-    desmosCalculator.setExpression({
-        id: "handleY",
-        latex: "q=0",
-        secret: true
-    });
-
-    // Left vertical boundary
     desmosCalculator.setExpression({
         id: "leftDeltaLine",
         latex: "x=p",
@@ -898,7 +882,6 @@ function initializeDesmos(A, B, C) {
         lineWidth: 2
     });
 
-    // Right vertical boundary: symmetric about x = 1
     desmosCalculator.setExpression({
         id: "rightDeltaLine",
         latex: "x=2-p",
@@ -907,7 +890,6 @@ function initializeDesmos(A, B, C) {
         lineWidth: 2
     });
 
-    // Initial graph viewport
     desmosCalculator.setMathBounds({
         left: -2,
         right: 4,
@@ -915,80 +897,99 @@ function initializeDesmos(A, B, C) {
         top: limitValue + 5
     });
 
-    // Keep the draggable point near the bottom of the visible graph
-    function updateHandlePosition() {
-        const bounds = desmosCalculator.graphpaperBounds;
+    // A narrow, invisible hit area sits directly over the left dashed line.
+    // It captures pointer input only near that line, leaving the rest of Desmos
+    // available for normal panning and zooming.
+    const dragRail = document.createElement("div");
+    dragRail.className = "delta-line-drag-rail";
+    dragRail.setAttribute("aria-label", "Drag the left dashed line to adjust delta");
+    dragRail.setAttribute("role", "slider");
+    dragRail.setAttribute("aria-valuemin", "0");
+    dragRail.setAttribute("aria-valuemax", "1");
+    dragRail.setAttribute("aria-valuenow", String(initialDelta));
+    calculatorElement.appendChild(dragRail);
 
-        if (!bounds) return;
-
-        const yHandle =
-            bounds.bottom + (bounds.top - bounds.bottom) * 0.06;
-
-        // Update only the y-coordinate variable.
-        // Do not recreate the draggable point.
-        desmosCalculator.setExpression({
-            id: "handleY",
-            latex: `q=${yHandle}`
-        });
-    }
-
-    desmosCalculator.observe(
-        "graphpaperBounds",
-        updateHandlePosition
-    );
-
-    // Draggable handle: x can move, y stays fixed
-    // Draggable control point
-    desmosCalculator.setExpression({
-        id: "deltaHandle",
-        latex: "P=(0.5,0)",
-        color: "#E08A45",
-        pointSize: 18,
-        dragMode: Desmos.DragModes.XY,
-        showLabel: false
-    });
-
-    updateHandlePosition();
-
-    // Read p whenever the student drags the point
-    const pHelper = desmosCalculator.HelperExpression({
-        latex: "p"
-    });
-
-    pHelper.observe("numericValue", (pValue) => {
-        if (typeof pValue !== "number" || !Number.isFinite(pValue)) {
-            return;
-        }
-
-        const delta = 1 - pValue;
-
+    function updateDeltaDisplay() {
+        const delta = 1 - currentLeftX;
         document.getElementById("challengeDelta").textContent =
             `δ = ${delta.toFixed(3)}`;
-
-        // Keep the current value available for later challenge logic
         window.currentChallengeDelta = delta;
+        dragRail.setAttribute("aria-valuenow", String(delta));
+    }
+
+    function updateDragRailPosition() {
+        if (!desmosCalculator || !desmosCalculator.graphpaperBounds) return;
+
+        const bounds = desmosCalculator.graphpaperBounds.pixelCoordinates;
+        const linePixel = desmosCalculator.mathToPixels({ x: currentLeftX, y: 0 });
+        const railWidth = 28;
+
+        dragRail.style.left = `${linePixel.x - railWidth / 2}px`;
+        dragRail.style.top = `${bounds.top}px`;
+        dragRail.style.height = `${bounds.bottom - bounds.top}px`;
+    }
+
+    function setLeftBoundaryFromPointer(event) {
+        const rect = calculatorElement.getBoundingClientRect();
+        const mathPoint = desmosCalculator.pixelsToMath({
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top
+        });
+
+        // Keep delta between 0 and 1, so the left boundary stays at or left of x = 1.
+        currentLeftX = Math.max(0, Math.min(1, mathPoint.x));
+
+        desmosCalculator.setExpression({
+            id: "deltaPosition",
+            latex: `p=${currentLeftX}`,
+            sliderBounds: { min: "0", max: "1" },
+            secret: true
+        });
+
+        updateDeltaDisplay();
+        updateDragRailPosition();
+    }
+
+    dragRail.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        dragRail.setPointerCapture(event.pointerId);
+        setLeftBoundaryFromPointer(event);
     });
 
-    // Update the information above the graph
+    dragRail.addEventListener("pointermove", (event) => {
+        if (!dragRail.hasPointerCapture(event.pointerId)) return;
+        event.preventDefault();
+        setLeftBoundaryFromPointer(event);
+    });
+
+    dragRail.addEventListener("pointerup", (event) => {
+        if (dragRail.hasPointerCapture(event.pointerId)) {
+            dragRail.releasePointerCapture(event.pointerId);
+        }
+    });
+
+    dragRail.addEventListener("pointercancel", (event) => {
+        if (dragRail.hasPointerCapture(event.pointerId)) {
+            dragRail.releasePointerCapture(event.pointerId);
+        }
+    });
+
+    desmosCalculator.observe("graphpaperBounds", updateDragRailPosition);
+
     document.getElementById("challengeFunction").textContent =
         `f(x) = ${A}x² + (${B})x + (${C})`;
-
     document.getElementById("challengeLimit").textContent =
         `L = ${limitValue}`;
 
-    document.getElementById("challengeDelta").textContent =
-        `δ = ${initialDelta.toFixed(3)}`;
-
     window.currentChallengeDelta = initialDelta;
     window.currentChallengeTargetDelta = targetDelta;
+    updateDeltaDisplay();
 
-    // Ensure Desmos measures the visible container correctly
     requestAnimationFrame(() => {
         desmosCalculator.resize();
-        updateHandlePosition();
+        updateDragRailPosition();
     });
 }
-
 
 sliderA.addEventListener("input", updateQuadraticFunction);
 sliderB.addEventListener("input", updateQuadraticFunction);
