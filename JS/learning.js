@@ -824,18 +824,19 @@ function initializeDesmos(A, B, C) {
 */
 
 
-function initializeDesmos(A, B, C) {
+function initializeDesmos(A, B, C, roundIndex = 0) {
     const calculatorElement = document.getElementById("desmosCalculator");
+
+    // Remove the previous drag control before rebuilding the graph.
+    calculatorElement.querySelectorAll(".delta-line-drag-rail").forEach(rail => rail.remove());
 
     if (desmosCalculator) {
         desmosCalculator.destroy();
     }
 
     const limitValue = A + B + C;
-
-    // Round 1 uses epsilon = 1, measured from L = f(1).
-    const epsilon = 1;
-    const targetDeltaTolerance = 0.1;
+    const challengeEpsilons = [1, 0.5, 0.25];
+    const epsilon = challengeEpsilons[roundIndex];
     const initialDelta = 0.5;
 
     // Find the first x-distance from 1 where |f(x) - f(1)| reaches epsilon.
@@ -872,6 +873,13 @@ function initializeDesmos(A, B, C) {
     }
 
     const targetDelta = calculateMaximumDelta(A, B, epsilon);
+    const targetDeltaTolerance = targetDelta * 0.025;
+    const nextRoundButton = document.getElementById("nextDeltaRoundButton");
+    nextRoundButton.hidden = true;
+    document.getElementById("challengeRoundLabel").textContent =
+        `Round ${roundIndex + 1} of ${challengeEpsilons.length}`;
+    nextRoundButton.textContent = "Next Round";
+
     const minDelta = 0.001;
     const maxDelta = 5;
     const minLeftX = 1 - maxDelta;       // -4
@@ -993,6 +1001,9 @@ function initializeDesmos(A, B, C) {
             feedback.textContent = "Great! You found the maximum δ.";
             feedback.classList.remove("is-error");
             feedback.classList.add("is-success");
+
+            // Let the student advance only after reaching the accepted delta.
+            nextRoundButton.hidden = roundIndex >= 2;
         }
     }
 
@@ -1077,6 +1088,15 @@ sliderB.addEventListener("input", updateQuadraticFunction);
 sliderC.addEventListener("input", updateQuadraticFunction);
 
 let selectedQuadraticFunction = null;
+let currentChallengeRound = 0;
+
+document.getElementById("nextDeltaRoundButton").addEventListener("click", () => {
+    if (!selectedQuadraticFunction || currentChallengeRound >= 2) return;
+
+    currentChallengeRound += 1;
+    const { A, B, C } = selectedQuadraticFunction;
+    initializeDesmos(A, B, C, currentChallengeRound);
+});
 
 document.getElementById("submitFunctionButton").addEventListener("click", () => {
     const A = Number(sliderA.value);
@@ -1089,6 +1109,7 @@ document.getElementById("submitFunctionButton").addEventListener("click", () => 
     }
 
     selectedQuadraticFunction = { A, B, C };
+    currentChallengeRound = 0;
 
     // Disable coefficient sliders
     sliderA.disabled = true;
@@ -1106,7 +1127,7 @@ document.getElementById("submitFunctionButton").addEventListener("click", () => 
     // Wait until the graph section is visible
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-            initializeDesmos(A, B, C);
+            initializeDesmos(A, B, C, currentChallengeRound);
         });
     });
 
