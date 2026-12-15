@@ -835,9 +835,43 @@ function initializeDesmos(A, B, C) {
 
     // Round 1 uses epsilon = 1, measured from L = f(1).
     const epsilon = 1;
-    const targetDelta = 1;
-    const targetDeltaTolerance = 0.25;
+    const targetDeltaTolerance = 0.1;
     const initialDelta = 0.5;
+
+    // Find the first x-distance from 1 where |f(x) - f(1)| reaches epsilon.
+    // With h = x - 1, the boundary equations are:
+    // A*h^2 + (2A + B)*h = epsilon and = -epsilon.
+    function calculateMaximumDelta(a, b, eps) {
+        const linearCoefficient = 2 * a + b;
+        const boundaryDistances = [];
+
+        [eps, -eps].forEach(boundaryValue => {
+            const discriminant =
+                linearCoefficient ** 2 + 4 * a * boundaryValue;
+
+            if (discriminant < 0) return;
+
+            const squareRoot = Math.sqrt(Math.max(0, discriminant));
+            const roots = [
+                (-linearCoefficient - squareRoot) / (2 * a),
+                (-linearCoefficient + squareRoot) / (2 * a)
+            ];
+
+            roots.forEach(root => {
+                if (Number.isFinite(root) && Math.abs(root) > 1e-10) {
+                    boundaryDistances.push(Math.abs(root));
+                }
+            });
+        });
+
+        if (boundaryDistances.length === 0) {
+            throw new Error("Unable to calculate the maximum delta.");
+        }
+
+        return Math.min(...boundaryDistances);
+    }
+
+    const targetDelta = calculateMaximumDelta(A, B, epsilon);
     const minDelta = 0.001;
     const maxDelta = 5;
     const minLeftX = 1 - maxDelta;       // -4
@@ -942,24 +976,21 @@ function initializeDesmos(A, B, C) {
         window.currentChallengeDelta = delta;
         dragRail.setAttribute("aria-valuenow", String(delta));
 
-        // Give immediate guidance while the student adjusts delta.
+        // Give immediate guidance using the function's calculated maximum delta.
         const feedback = document.getElementById("challengeFeedback");
-        const lowerAcceptableDelta = targetDelta - targetDeltaTolerance;
+        const lowerAcceptableDelta = Math.max(0, targetDelta - targetDeltaTolerance);
         const upperAcceptableDelta = targetDelta + targetDeltaTolerance;
 
         if (delta < lowerAcceptableDelta) {
-            feedback.textContent =
-                `δ is too small. Increase δ. Aim for about ${targetDelta.toFixed(2)} (acceptable: ${lowerAcceptableDelta.toFixed(2)}–${upperAcceptableDelta.toFixed(2)}).`;
+            feedback.textContent = "δ is too small. Increase δ.";
             feedback.classList.remove("is-success");
             feedback.classList.add("is-error");
         } else if (delta > upperAcceptableDelta) {
-            feedback.textContent =
-                `δ is too large. Decrease δ. Aim for about ${targetDelta.toFixed(2)} (acceptable: ${lowerAcceptableDelta.toFixed(2)}–${upperAcceptableDelta.toFixed(2)}).`;
+            feedback.textContent = "δ is too large. Decrease δ.";
             feedback.classList.remove("is-success");
             feedback.classList.add("is-error");
         } else {
-            feedback.textContent =
-                `Great! δ is within the acceptable range (${lowerAcceptableDelta.toFixed(2)}–${upperAcceptableDelta.toFixed(2)}).`;
+            feedback.textContent = "Great! You found the maximum δ.";
             feedback.classList.remove("is-error");
             feedback.classList.add("is-success");
         }
