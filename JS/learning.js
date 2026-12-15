@@ -876,8 +876,18 @@ function initializeDesmos(A, B, C) {
     desmosCalculator.setExpression({
         id: "epsilonBand",
         latex: `${limitValue - epsilon}<=y<=${limitValue + epsilon}`,
-        color: "#E08A45",
-        fillOpacity: 0.16,
+        color: "#FBE1DE",
+        fillOpacity: 0.55,
+        lineOpacity: 0
+    });
+
+    // Delta interval: 1 - delta <= x <= 1 + delta.
+    // Since p is the left boundary, the right boundary is 2 - p.
+    desmosCalculator.setExpression({
+        id: "deltaBand",
+        latex: "p<=x<=2-p",
+        color: "#FEFBD4",
+        fillOpacity: 0.65,
         lineOpacity: 0
     });
 
