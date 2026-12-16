@@ -251,8 +251,13 @@ body {
 
 .challenge-actions {
     display: flex;
+    align-items: center;
     gap: 12px;
     margin: 12px 0 18px;
+}
+
+#nextDeltaRoundButton {
+    margin-left: auto;
 }
 
 .challenge-actions button {
