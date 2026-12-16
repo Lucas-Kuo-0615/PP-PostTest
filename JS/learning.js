@@ -1014,7 +1014,11 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
             feedback.classList.remove("is-success", "is-error");
         }
 
-        hasReachedMaximum = isCorrect;
+        // Later rounds require an explicit Check My Answer attempt before
+        // the Next button can become available. After two failed checks,
+        // instant feedback is enabled and can unlock it once the delta is correct.
+        hasReachedMaximum =
+            isCorrect && (isInstantFeedbackRound || instantFeedbackEnabled);
         nextRoundButton.disabled = !hasReachedMaximum;
     }
 
