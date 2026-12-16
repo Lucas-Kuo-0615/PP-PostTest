@@ -873,17 +873,29 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
     }
 
     const targetDelta = calculateMaximumDelta(A, B, epsilon);
-    const targetDeltaTolerance = targetDelta * 0.025;
+    const toleranceRate = roundIndex === 0 ? 0.025 : 0.05;
+    const targetDeltaTolerance = targetDelta * toleranceRate;
+    const lowerAcceptableDelta = Math.max(0, targetDelta - targetDeltaTolerance);
+    const upperAcceptableDelta = targetDelta + targetDeltaTolerance;
+    const isInstantFeedbackRound = roundIndex === 0;
+    const checkButton = document.getElementById("checkDeltaButton");
     const nextRoundButton = document.getElementById("nextDeltaRoundButton");
-    nextRoundButton.hidden = true;
+    let checkAttempts = 0;
+    let instantFeedbackEnabled = isInstantFeedbackRound;
+    let hasReachedMaximum = false;
+
+    checkButton.hidden = isInstantFeedbackRound;
+    checkButton.disabled = false;
+    checkButton.textContent = "Check My Answer";
+    nextRoundButton.hidden = roundIndex >= challengeEpsilons.length - 1;
+    nextRoundButton.disabled = true;
     document.getElementById("challengeRoundLabel").textContent =
         `Round ${roundIndex + 1} of ${challengeEpsilons.length}`;
-    nextRoundButton.textContent = "Next Round";
 
     const minDelta = 0.001;
     const maxDelta = 5;
-    const minLeftX = 1 - maxDelta;       // -4
-    const maxLeftX = 1 - minDelta;       // 0.999
+    const minLeftX = 1 - maxDelta;
+    const maxLeftX = 1 - minDelta;
     let currentLeftX = 1 - initialDelta;
 
     desmosCalculator = Desmos.GraphingCalculator(calculatorElement, {
@@ -914,8 +926,6 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
         showLabel: false
     });
 
-    // Shade the horizontal epsilon-band around the actual limit value L.
-    // Since L = f(1), the band is L - epsilon <= y <= L + epsilon.
     desmosCalculator.setExpression({
         id: "epsilonBand",
         latex: `${limitValue - epsilon}<=y<=${limitValue + epsilon}`,
@@ -924,8 +934,6 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
         lineOpacity: 0
     });
 
-    // Delta interval: 1 - delta <= x <= 1 + delta.
-    // Since p is the left boundary, the right boundary is 2 - p.
     desmosCalculator.setExpression({
         id: "deltaBand",
         latex: "p<=x<=2-p",
@@ -934,7 +942,6 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
         lineOpacity: 0
     });
 
-    // Hidden variable controls the left boundary; the right boundary mirrors it.
     desmosCalculator.setExpression({
         id: "deltaPosition",
         latex: `p=${currentLeftX}`,
@@ -965,9 +972,6 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
         top: limitValue + 5
     });
 
-    // A narrow, invisible hit area sits directly over the left dashed line.
-    // It captures pointer input only near that line, leaving the rest of Desmos
-    // available for normal panning and zooming.
     const dragRail = document.createElement("div");
     dragRail.className = "delta-line-drag-rail";
     dragRail.setAttribute("aria-label", "Drag the left dashed line to adjust delta");
@@ -977,35 +981,41 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
     dragRail.setAttribute("aria-valuenow", String(initialDelta));
     calculatorElement.appendChild(dragRail);
 
+    function isDeltaAtMaximum(delta) {
+        return delta >= lowerAcceptableDelta && delta <= upperAcceptableDelta;
+    }
+
     function updateDeltaDisplay() {
-        nextRoundButton.hidden = true;
         const delta = 1 - currentLeftX;
         document.getElementById("challengeDelta").textContent =
             `δ = ${delta.toFixed(3)}`;
         window.currentChallengeDelta = delta;
         dragRail.setAttribute("aria-valuenow", String(delta));
 
-        // Give immediate guidance using the function's calculated maximum delta.
         const feedback = document.getElementById("challengeFeedback");
-        const lowerAcceptableDelta = Math.max(0, targetDelta - targetDeltaTolerance);
-        const upperAcceptableDelta = targetDelta + targetDeltaTolerance;
+        const isCorrect = isDeltaAtMaximum(delta);
 
-        if (delta < lowerAcceptableDelta) {
-            feedback.textContent = "δ is too small. Increase δ.";
-            feedback.classList.remove("is-success");
-            feedback.classList.add("is-error");
-        } else if (delta > upperAcceptableDelta) {
-            feedback.textContent = "δ is too large. Decrease δ.";
-            feedback.classList.remove("is-success");
-            feedback.classList.add("is-error");
+        if (instantFeedbackEnabled) {
+            if (isCorrect) {
+                feedback.textContent = "Great! You found the maximum δ.";
+                feedback.classList.remove("is-error");
+                feedback.classList.add("is-success");
+            } else if (delta < lowerAcceptableDelta) {
+                feedback.textContent = "δ is too small. Increase δ.";
+                feedback.classList.remove("is-success");
+                feedback.classList.add("is-error");
+            } else {
+                feedback.textContent = "δ is too large. Decrease δ.";
+                feedback.classList.remove("is-success");
+                feedback.classList.add("is-error");
+            }
         } else {
-            feedback.textContent = "Great! You found the maximum δ.";
-            feedback.classList.remove("is-error");
-            feedback.classList.add("is-success");
-
-            // Let the student advance only after reaching the accepted delta.
-            nextRoundButton.hidden = roundIndex >= 2;
+            feedback.textContent = "Adjust δ, then select Check My Answer.";
+            feedback.classList.remove("is-success", "is-error");
         }
+
+        hasReachedMaximum = isCorrect;
+        nextRoundButton.disabled = !hasReachedMaximum;
     }
 
     function updateDragRailPosition() {
@@ -1027,7 +1037,6 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
             y: event.clientY - rect.top
         });
 
-        // Allow delta from 0.001 to 5 while keeping the boundaries symmetric.
         currentLeftX = Math.max(minLeftX, Math.min(maxLeftX, mathPoint.x));
 
         desmosCalculator.setExpression({
@@ -1064,6 +1073,47 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
             dragRail.releasePointerCapture(event.pointerId);
         }
     });
+
+    checkButton.onclick = () => {
+        if (instantFeedbackEnabled || checkAttempts >= 2) return;
+
+        checkAttempts += 1;
+        const delta = 1 - currentLeftX;
+
+        if (isDeltaAtMaximum(delta)) {
+            instantFeedbackEnabled = true;
+            hasReachedMaximum = true;
+            document.getElementById("challengeFeedback").textContent =
+                "Great! You found the maximum δ.";
+            document.getElementById("challengeFeedback").classList.remove("is-error");
+            document.getElementById("challengeFeedback").classList.add("is-success");
+            nextRoundButton.disabled = false;
+            checkButton.disabled = true;
+            checkButton.textContent = "Answer Checked";
+            return;
+        }
+
+        if (checkAttempts < 2) {
+            document.getElementById("challengeFeedback").textContent =
+                delta < lowerAcceptableDelta
+                    ? "Not quite. δ is too small. Try increasing it, then check again."
+                    : "Not quite. δ is too large. Try decreasing it, then check again.";
+            document.getElementById("challengeFeedback").classList.remove("is-success");
+            document.getElementById("challengeFeedback").classList.add("is-error");
+        } else {
+            instantFeedbackEnabled = true;
+            checkButton.disabled = true;
+            checkButton.textContent = "Instant Feedback";
+            document.getElementById("challengeFeedback").textContent =
+                "Instant feedback is now on. Adjust δ until you find the maximum.";
+            updateDeltaDisplay();
+        }
+    };
+
+    nextRoundButton.onclick = () => {
+        if (!hasReachedMaximum || roundIndex >= challengeEpsilons.length - 1) return;
+        initializeDesmos(A, B, C, roundIndex + 1);
+    };
 
     desmosCalculator.observe("graphpaperBounds", updateDragRailPosition);
 
