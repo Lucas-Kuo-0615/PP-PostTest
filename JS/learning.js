@@ -48,11 +48,58 @@ const learningVideoSection = document.getElementById("learningVideoSection");
 const part3GraphSection = document.getElementById("part3GraphSection");
 const part3CompletedSection = document.getElementById("part3CompletedSection");
 const part3CompletedVideo = document.getElementById("part3CompletedVideo");
+const part3CompletedPlayPauseButton = document.getElementById("part3CompletedPlayPauseButton");
+const part3CompletedBackwardButton = document.getElementById("part3CompletedBackwardButton");
+const part3CompletedForwardButton = document.getElementById("part3CompletedForwardButton");
+let part3CompletedSubtitleData = [];
 
 // Initial display state
 learningVideoSection.hidden = false;
 part3GraphSection.hidden = true;
 part3CompletedSection.hidden = true;
+
+part3CompletedVideo.addEventListener("timeupdate", () => {
+    const subtitle = part3CompletedSubtitleData.find(item =>
+        part3CompletedVideo.currentTime >= item.start &&
+        part3CompletedVideo.currentTime < item.end
+    );
+
+    document.getElementById("part3CompletedSubtitleMain").textContent =
+        subtitle?.mainText || "";
+    document.getElementById("part3CompletedSubtitleSupplementary").textContent =
+        subtitle?.supplementaryText || "";
+});
+
+part3CompletedPlayPauseButton.addEventListener("click", () => {
+    if (part3CompletedVideo.paused) {
+        part3CompletedVideo.play().catch(error =>
+            console.error("Part 3 completion video playback error:", error)
+        );
+    } else {
+        part3CompletedVideo.pause();
+    }
+});
+
+part3CompletedVideo.addEventListener("play", () => {
+    part3CompletedPlayPauseButton.textContent = "Pause";
+});
+
+part3CompletedVideo.addEventListener("pause", () => {
+    part3CompletedPlayPauseButton.textContent = "Play";
+});
+
+part3CompletedBackwardButton.addEventListener("click", () => {
+    part3CompletedVideo.currentTime = Math.max(0, part3CompletedVideo.currentTime - 5);
+});
+
+part3CompletedForwardButton.addEventListener("click", () => {
+    part3CompletedVideo.currentTime = Math.min(
+        part3CompletedVideo.duration || 0,
+        part3CompletedVideo.currentTime + 5
+    );
+});
+
+
 
 const checkpointSets = {
     part1: [
@@ -1133,6 +1180,17 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
         part3CompletedVideo.pause();
         part3CompletedVideo.currentTime = 0;
         part3CompletedVideo.load();
+        part3CompletedSubtitleData = [];
+        fetch("Data/learning-subtitles.json")
+            .then(response => {
+                if (!response.ok) throw new Error("Failed to load subtitles.");
+                return response.json();
+            })
+            .then(data => {
+                part3CompletedSubtitleData = data.part3Completed || [];
+                part3CompletedVideo.dispatchEvent(new Event("timeupdate"));
+            })
+            .catch(error => console.error("Part 3 completion subtitle loading error:", error));
         part3CompletedSection.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
