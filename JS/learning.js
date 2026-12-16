@@ -46,10 +46,13 @@ const functionInstruction = document.getElementById("functionInstruction");
 
 const learningVideoSection = document.getElementById("learningVideoSection");
 const part3GraphSection = document.getElementById("part3GraphSection");
+const part3CompletedSection = document.getElementById("part3CompletedSection");
+const part3CompletedVideo = document.getElementById("part3CompletedVideo");
 
 // Initial display state
 learningVideoSection.hidden = false;
 part3GraphSection.hidden = true;
+part3CompletedSection.hidden = true;
 
 const checkpointSets = {
     part1: [
@@ -887,7 +890,9 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
     checkButton.hidden = isInstantFeedbackRound;
     checkButton.disabled = false;
     checkButton.textContent = "Check My Answer";
-    nextRoundButton.hidden = roundIndex >= challengeEpsilons.length - 1;
+    // Round 3 uses the same Next button to open the Part 3 completion video.
+    nextRoundButton.hidden = false;
+    nextRoundButton.textContent = roundIndex === challengeEpsilons.length - 1 ? "Next" : "Next Round";
     nextRoundButton.disabled = true;
     document.getElementById("challengeRoundLabel").textContent =
         `Round ${roundIndex + 1} of ${challengeEpsilons.length}`;
@@ -1115,8 +1120,20 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
     };
 
     nextRoundButton.onclick = () => {
-        if (!hasReachedMaximum || roundIndex >= challengeEpsilons.length - 1) return;
-        initializeDesmos(A, B, C, roundIndex + 1);
+        if (!hasReachedMaximum) return;
+
+        if (roundIndex < challengeEpsilons.length - 1) {
+            initializeDesmos(A, B, C, roundIndex + 1);
+            return;
+        }
+
+        // Round 3 is complete: show the dedicated completion video section.
+        part3GraphSection.hidden = true;
+        part3CompletedSection.hidden = false;
+        part3CompletedVideo.pause();
+        part3CompletedVideo.currentTime = 0;
+        part3CompletedVideo.load();
+        part3CompletedSection.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
     desmosCalculator.observe("graphpaperBounds", updateDragRailPosition);
