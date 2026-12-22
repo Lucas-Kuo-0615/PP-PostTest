@@ -611,9 +611,10 @@ body {
 
 /* Part 5: progressive teacher-student dialogue */
 .guided-card {
-    max-width: 900px;
+    width: 100%;
+    max-width: none;
     min-height: 680px;
-    margin: 0 auto;
+    margin: 0;
     padding: 28px 30px;
     display: flex;
     flex-direction: column;
@@ -848,4 +849,34 @@ body {
         width: calc(100% - 42px);
         padding: 15px;
     }
+}
+
+.guided-background {
+    margin: 0 0 24px;
+    padding: 20px 22px;
+    border: 1px solid #DCE5EE;
+    border-radius: 15px;
+    background: #F7FAFC;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.guided-background h2 {
+    margin: 0 0 8px;
+    color: #244A73;
+    font-size: 19px;
+}
+
+.guided-background p {
+    margin: 8px 0;
+}
+
+.guided-background-equation {
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #172B4D;
+    font-size: 19px;
+    text-align: center;
 }
