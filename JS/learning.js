@@ -1414,41 +1414,37 @@ updateQuadraticFunction();
         { role: "teacher", text: "Now let’s replace f(x) with the function we were given." },
         { role: "teacher", text: "And we get:", math: "|x^2 + 1 - 2| < 0.19" },
 
-        // Part 5 continuation: simplify the absolute value inequality
-        { role: "student", text: "The +1 and −2 can be combined. Does that leave x² − 1?" },
-        { role: "teacher", text: "Exactly. Let’s simplify the expression inside the absolute value.", math: "|x^2 - 1| < 0.19" },
-        { role: "teacher", text: "An absolute value inequality tells us that the expression is less than 0.19 units away from zero." },
-        { role: "student", text: "So we can write it as a double inequality, with a negative and a positive boundary?" },
-        { role: "teacher", text: "That’s right. The expression must stay between −0.19 and 0.19.", math: "-0.19 < x^2 - 1 < 0.19" },
-        { role: "question", prompt: "Which double inequality is equivalent to |x² − 1| < 0.19?", options: [
-            { value: "A", label: "−0.19 < x² − 1 < 0.19" },
-            { value: "B", label: "0.19 < x² − 1 < 0.19" },
-            { value: "C", label: "−0.19 > x² − 1 > 0.19" }
-        ], answer: "A", feedback: "Correct! An absolute value less than 0.19 means the expression lies between −0.19 and 0.19." },
-        { role: "student", text: "Great. Now x² − 1 is in the middle. How do we get x² by itself?" },
-        { role: "teacher", text: "We need to undo the subtraction of 1. What operation would do that?" },
-        { role: "student", text: "Add 1?" },
-        { role: "teacher", text: "Exactly. And because this is a compound inequality, we must add 1 to all three parts." },
-        { role: "question", prompt: "What should we do to −0.19 < x² − 1 < 0.19 to isolate x²?", options: [
-            { value: "A", label: "Subtract 1 from all three parts" },
-            { value: "B", label: "Add 1 to all three parts" },
-            { value: "C", label: "Multiply all three parts by 1" }
-        ], answer: "B", feedback: "Exactly. Adding 1 to every part keeps the inequality balanced and isolates x² in the middle." },
-        { role: "teacher", text: "Let’s add 1 to the left side, the middle, and the right side.", math: "-0.19 + 1 < x^2 - 1 + 1 < 0.19 + 1" },
-        { role: "student", text: "The −1 and +1 cancel in the middle!" },
-        { role: "teacher", text: "Right. The middle simplifies to x².", math: "-0.19 + 1 < x^2 < 0.19 + 1" },
-        { role: "teacher", text: "Now calculate the left boundary: −0.19 + 1 equals 0.81." },
-        { role: "teacher", text: "And the right boundary: 0.19 + 1 equals 1.19." },
-        { role: "student", text: "So x² has to stay between 0.81 and 1.19?" },
-        { role: "teacher", text: "Exactly. We have reached the interval we need.", math: "0.81 < x^2 < 1.19", final: true }
+        // Steps 17–28: simplify and isolate x squared
+        { role: "student", text: "Can we simplify the expression inside the absolute value to x² − 1?" },
+        { role: "teacher", text: "Exactly!", math: "|x^2 - 1| < 0.19" },
+        { role: "teacher", text: "An absolute value less than 0.19 means the expression is between −0.19 and 0.19." },
+        { role: "student", text: "So we need to put those two boundary values on either side of x² − 1?" },
+        { role: "teacher", text: "That’s right. Let’s write the double inequality." },
+        { role: "fill", prompt: "Complete the inequality. Choose the correct signs and enter the two boundary values.", leftPlaceholder: "Left value", rightPlaceholder: "Right value", leftSign: "<", rightSign: "<", leftAnswer: "-0.19", rightAnswer: "0.19" },
+        { role: "student", text: "Now how can we get x² by itself in the middle?" },
+        { role: "teacher", text: "We need to undo the subtraction of 1. Which operation should we use?" },
+        { role: "question", prompt: "What operation should we apply to all three parts?", options: [
+            { value: "A", label: "Add 1" },
+            { value: "B", label: "Multiply by 1" }
+        ], answer: "A", feedback: "Exactly! Adding 1 to all three parts cancels the −1 in the middle." },
+        { role: "teacher", text: "Correct. Add 1 to the left side, the middle, and the right side." },
+        { role: "fill", prompt: "Find the range of x² after adding 1 to all three parts.", leftPlaceholder: "Lower bound", rightPlaceholder: "Upper bound", leftSign: "<", rightSign: "<", leftAnswer: "0.81", rightAnswer: "1.19" },
+        { role: "teacher", text: "Exactly. This tells us that x² must be greater than 0.81 and less than 1.19.", math: "0.81 < x^2 < 1.19", final: true }
     ];
 
     let currentStep = 0;
     let waitingForAnswer = false;
 
+    function scrollToLatest() {
+        requestAnimationFrame(() => {
+            chat.scrollTop = chat.scrollHeight;
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        });
+    }
+
     function addDialogue(step) {
         const row = document.createElement("div");
-        row.className = `guided-chat-row ${step.role}`;
+        row.className = \`guided-chat-row \${step.role}\`;
 
         const avatar = document.createElement("div");
         avatar.className = "guided-chat-avatar";
@@ -1470,16 +1466,26 @@ updateQuadraticFunction();
         if (step.math) {
             const equation = document.createElement("div");
             equation.className = "guided-chat-math";
-            equation.textContent = `\\(${step.math}\\)`;
+            equation.textContent = \`\\(\${step.math}\\)\`;
             bubble.appendChild(equation);
         }
 
         row.append(avatar, bubble);
         chat.appendChild(row);
-        if (window.MathJax?.typesetPromise) {
-            window.MathJax.typesetPromise([bubble]);
-        }
-        row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([bubble]);
+        scrollToLatest();
+    }
+
+    function showCorrectAnswer(card, feedback, check, message) {
+        feedback.hidden = false;
+        feedback.className = "guided-feedback correct";
+        feedback.textContent = message || "That’s correct!";
+        card.querySelectorAll("input, select").forEach(control => control.disabled = true);
+        check.hidden = true;
+        waitingForAnswer = false;
+        nextButton.hidden = false;
+        nextButton.textContent = "Next";
+        scrollToLatest();
     }
 
     function addQuestion(step) {
@@ -1491,7 +1497,7 @@ updateQuadraticFunction();
         prompt.textContent = step.prompt;
         card.append(heading, prompt);
 
-        const questionName = `guidedQ${currentStep + 1}`;
+        const questionName = \`guidedQ\${currentStep + 1}\`;
         step.options.forEach(option => {
             const label = document.createElement("label");
             label.className = "guided-option";
@@ -1499,7 +1505,7 @@ updateQuadraticFunction();
             input.type = "radio";
             input.name = questionName;
             input.value = option.value;
-            label.append(input, document.createTextNode(` ${option.value}. ${option.label}`));
+            label.append(input, document.createTextNode(\` \${option.value}. \${option.label}\`));
             card.appendChild(label);
         });
 
@@ -1510,54 +1516,123 @@ updateQuadraticFunction();
         check.type = "button";
         check.textContent = "Check answer";
         check.addEventListener("click", () => {
-            const selected = card.querySelector(`input[name="${questionName}"]:checked`);
+            const selected = card.querySelector(\`input[name="\${questionName}"]:checked\`);
             if (!selected) {
                 feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
                 feedback.textContent = "Choose an answer first.";
                 return;
             }
             if (selected.value !== step.answer) {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback incorrect";
-                feedback.textContent = step.hint || "Not quite. Review the inequality and try again.";
+                feedback.textContent = step.hint || "Not quite. Review the idea and try again.";
                 return;
             }
-
-            feedback.hidden = false;
-            feedback.className = "guided-feedback correct";
-            feedback.textContent = step.feedback || "That’s correct!";
-            card.querySelectorAll("input").forEach(input => input.disabled = true);
-            check.hidden = true;
-            waitingForAnswer = false;
-            nextButton.hidden = false;
-            nextButton.textContent = "Next";
+            showCorrectAnswer(card, feedback, check, step.feedback);
         });
         card.append(feedback, check);
         chat.appendChild(card);
-        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        card.scrollIntoView({ behavior: "smooth", block: "end" });
         nextButton.hidden = true;
         waitingForAnswer = true;
+        scrollToLatest();
+    }
+
+    function addFillQuestion(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-fill-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Fill in the blanks";
+        const prompt = document.createElement("p");
+        prompt.textContent = step.prompt;
+
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+
+        const leftInput = document.createElement("input");
+        leftInput.type = "text";
+        leftInput.inputMode = "decimal";
+        leftInput.placeholder = step.leftPlaceholder;
+        leftInput.setAttribute("aria-label", step.leftPlaceholder);
+
+        const leftSign = document.createElement("select");
+        leftSign.setAttribute("aria-label", "First inequality sign");
+        ["<", ">"].forEach(sign => {
+            const option = document.createElement("option");
+            option.value = sign;
+            option.textContent = sign;
+            leftSign.appendChild(option);
+        });
+        leftSign.value = step.leftSign;
+
+        const middle = document.createElement("span");
+        middle.textContent = "x² − 1";
+
+        const rightSign = document.createElement("select");
+        rightSign.setAttribute("aria-label", "Second inequality sign");
+        ["<", ">"].forEach(sign => {
+            const option = document.createElement("option");
+            option.value = sign;
+            option.textContent = sign;
+            rightSign.appendChild(option);
+        });
+        rightSign.value = step.rightSign;
+
+        const rightInput = document.createElement("input");
+        rightInput.type = "text";
+        rightInput.inputMode = "decimal";
+        rightInput.placeholder = step.rightPlaceholder;
+        rightInput.setAttribute("aria-label", step.rightPlaceholder);
+
+        equation.append(leftInput, leftSign, middle, rightSign, rightInput);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check answer";
+        check.addEventListener("click", () => {
+            const normalize = value => value.trim().replace(/−/g, "-");
+            const leftCorrect = normalize(leftInput.value) === step.leftAnswer;
+            const rightCorrect = normalize(rightInput.value) === step.rightAnswer;
+            const signsCorrect = leftSign.value === step.leftSign && rightSign.value === step.rightSign;
+
+            if (leftCorrect && rightCorrect && signsCorrect) {
+                showCorrectAnswer(card, feedback, check, step.feedback || "That’s correct!");
+            } else {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Check the boundary values and make sure both inequality signs point in the correct direction.";
+            }
+        });
+
+        card.append(heading, prompt, equation, feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        waitingForAnswer = true;
+        scrollToLatest();
     }
 
     function renderNextStep() {
         if (currentStep >= steps.length) return;
         const step = steps[currentStep];
-        stepCount.textContent = `Step ${currentStep + 1} of ${steps.length}`;
-        progressFill.style.width = `${((currentStep + 1) / steps.length) * 100}%`;
+        stepCount.textContent = \`Step \${currentStep + 1} of \${steps.length}\`;
+        progressFill.style.width = \`\${((currentStep + 1) / steps.length) * 100}%\`;
 
-        if (step.role === "question") {
-            addQuestion(step);
-        } else {
-            addDialogue(step);
-        }
+        if (step.role === "question") addQuestion(step);
+        else if (step.role === "fill") addFillQuestion(step);
+        else addDialogue(step);
 
         currentStep += 1;
         if (step.final) {
             nextButton.hidden = true;
             const done = document.createElement("p");
             done.className = "guided-finish-note";
-            done.textContent = "Great work! You have simplified the ε-condition to 0.81 < x² < 1.19. Next, we will use this interval to find the maximum δ.";
+            done.textContent = "Great work! You have isolated x² and found the interval it must satisfy.";
             chat.appendChild(done);
+            scrollToLatest();
         } else if (!waitingForAnswer) {
             nextButton.textContent = "Next";
         }
@@ -1570,14 +1645,20 @@ updateQuadraticFunction();
 
     document.addEventListener("keydown", event => {
         if (event.key !== "Enter" || section.hidden || event.repeat) return;
-        if (event.target instanceof HTMLInputElement) return;
-        if (waitingForAnswer) return;
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+            if (waitingForAnswer) return;
+        }
         event.preventDefault();
+        if (waitingForAnswer) {
+            const check = chat.querySelector(".guided-chat-question button:not([hidden])");
+            check?.click();
+            return;
+        }
         nextButton.click();
     });
 
     chat.innerHTML = "";
     currentStep = 0;
-    stepCount.textContent = `Ready to begin · ${steps.length} steps`;
+    stepCount.textContent = \`Ready to begin · \${steps.length} steps\`;
     progressFill.style.width = "0%";
 })();
