@@ -609,11 +609,14 @@ body {
 }
 
 
-/* Part 5: story-style guided solving */
+/* Part 5: progressive teacher-student dialogue */
 .guided-card {
     max-width: 900px;
+    min-height: 680px;
     margin: 0 auto;
-    padding: 30px;
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
 }
 
 .guided-step-count {
@@ -625,81 +628,124 @@ body {
 .guided-progress-track {
     width: 100%;
     height: 9px;
-    margin: 24px 0 34px;
+    margin: 22px 0 26px;
     overflow: hidden;
     border-radius: 999px;
     background: #E2E8F0;
 }
 
 .guided-progress-fill {
-    width: 12.5%;
+    width: 6%;
     height: 100%;
     border-radius: inherit;
     background: #58A66A;
     transition: width 220ms ease;
 }
 
-.guided-teacher {
+.guided-chat {
     display: flex;
-    align-items: flex-start;
+    flex: 1;
+    flex-direction: column;
     gap: 18px;
-    min-height: 150px;
+    padding: 8px 2px 22px;
 }
 
-.guided-teacher-avatar {
+.guided-chat-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 11px;
+    max-width: 88%;
+    animation: guided-message-in 180ms ease-out;
+}
+
+.guided-chat-row.student {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.guided-chat-avatar {
     display: grid;
     place-items: center;
-    flex: 0 0 64px;
-    width: 64px;
-    height: 64px;
-    border: 3px solid #D6E4F0;
-    border-radius: 20px;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 2px solid #D8E4EF;
+    border-radius: 50%;
     background: #EAF2F8;
     color: #244A73;
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 800;
 }
 
-.guided-teacher-bubble {
-    flex: 1;
-    padding: 20px 24px;
-    border: 2px solid #D9E2EC;
-    border-radius: 18px;
+.guided-chat-row.student .guided-chat-avatar {
+    border-color: #E8D9F4;
+    background: #F3EAF9;
+    color: #8652A8;
+}
+
+.guided-chat-bubble {
+    min-width: 100px;
+    padding: 14px 18px;
+    border: 2px solid #E2E8F0;
+    border-radius: 18px 18px 18px 5px;
     background: #FFFFFF;
-    font-size: 19px;
-    line-height: 1.65;
+    color: #26364A;
+    font-size: 17px;
+    line-height: 1.55;
 }
 
-.guided-teacher-bubble p {
+.guided-chat-row.student .guided-chat-bubble {
+    border-color: #DCE8F5;
+    border-radius: 18px 18px 5px 18px;
+    background: #F3F8FC;
+}
+
+.guided-chat-name {
+    display: block;
+    margin-bottom: 4px;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.guided-chat-text {
     margin: 0;
 }
 
-.guided-math {
-    margin: 24px 0 12px 82px;
-    padding: 22px;
-    border-radius: 14px;
+.guided-chat-math {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
     background: #F1F5F9;
-    color: #172B4D;
-    font-size: 23px;
+    font-size: 20px;
     text-align: center;
 }
 
-.guided-question {
-    margin: 22px 0 0 82px;
-    padding: 22px;
+.guided-chat-question {
+    width: min(100% - 55px, 680px);
+    align-self: flex-end;
+    padding: 20px;
     border: 1px solid #D9E2EC;
     border-radius: 16px;
     background: #FFFFFF;
+    animation: guided-message-in 180ms ease-out;
 }
 
-.guided-question h2 {
-    margin-top: 0;
+.guided-chat-question h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.guided-chat-question > p {
+    line-height: 1.5;
 }
 
 .guided-option {
     display: block;
-    margin: 12px 0;
-    padding: 13px 15px;
+    margin: 10px 0;
+    padding: 12px 14px;
     border: 1px solid #CBD5E1;
     border-radius: 10px;
     cursor: pointer;
@@ -711,11 +757,11 @@ body {
 }
 
 .guided-option input {
-    margin-right: 10px;
+    margin-right: 9px;
 }
 
 .guided-feedback {
-    margin: 16px 0;
+    margin: 14px 0;
     font-weight: 700;
 }
 
@@ -727,61 +773,79 @@ body {
     color: #B45309;
 }
 
-.guided-question button,
+.guided-chat-question button,
 .guided-actions button {
     min-width: 120px;
     padding: 12px 22px;
     border: 0;
     border-radius: 10px;
-    background: #244A73;
+    background: #58A66A;
     color: #FFFFFF;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
 }
 
-.guided-question button:hover,
+.guided-chat-question button:hover,
 .guided-actions button:hover {
-    background: #193957;
+    background: #438B55;
 }
 
 .guided-actions {
     display: flex;
     justify-content: flex-end;
-    margin-top: 28px;
+    margin-top: 18px;
 }
 
 .guided-key-hint {
-    margin: 12px 0 0;
+    margin: 10px 0 0;
     color: #64748B;
     font-size: 13px;
     text-align: right;
 }
 
+.guided-finish-note {
+    align-self: center;
+    margin: 14px 0;
+    color: #267344;
+    font-weight: 700;
+    text-align: center;
+}
+
+@keyframes guided-message-in {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 640px) {
     .guided-card {
-        padding: 20px;
+        min-height: calc(100vh - 60px);
+        padding: 18px 14px;
     }
 
-    .guided-teacher {
-        gap: 10px;
+    .guided-chat-row {
+        max-width: 96%;
+        gap: 8px;
     }
 
-    .guided-teacher-avatar {
-        flex-basis: 48px;
-        width: 48px;
-        height: 48px;
-        border-radius: 15px;
-        font-size: 14px;
+    .guided-chat-avatar {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
     }
 
-    .guided-teacher-bubble {
+    .guided-chat-bubble {
+        padding: 12px 14px;
+        font-size: 15px;
+    }
+
+    .guided-chat-math {
+        font-size: 17px;
+    }
+
+    .guided-chat-question {
+        width: calc(100% - 42px);
         padding: 15px;
-        font-size: 16px;
-    }
-
-    .guided-math,
-    .guided-question {
-        margin-left: 0;
     }
 }
