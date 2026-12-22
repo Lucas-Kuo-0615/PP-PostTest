@@ -1433,7 +1433,6 @@ updateQuadraticFunction();
         { role: "student", text: "But we need a range for x, not x². How do we get x by itself?" },
         { role: "teacher", text: "We can take the square root. Since x is close to 1, we are working with positive x-values." },
         { role: "teacher", text: "Taking the square root of all three parts gives us:", math: "\\sqrt{0.81} < x < \\sqrt{1.19}" },
-        { role: "teacher", text: "First, let’s work out the left endpoint. What is the square root of 0.81?" },
         { role: "singleFill", prompt: "Calculate the square root of 0.81.", placeholder: "Enter your answer", answer: "0.9", feedback: "Correct! √0.81 = 0.9." },
         { role: "student", text: "So the left endpoint is 0.9. What about the other side?" },
         { role: "teacher", text: "The square root of 1.19 is not a neat decimal, so we can use an approximation." },
