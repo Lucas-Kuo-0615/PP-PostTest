@@ -1443,7 +1443,7 @@ updateQuadraticFunction();
         { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the left endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "1", rightAnswer: "0.9", feedback: "Correct setup! Now subtract 0.9 from 1." },
         { role: "teacher", text: "The left-hand distance is:", math: "1 - 0.9 = 0.1" },
         { role: "teacher", text: "Now let’s calculate the distance from the centre x = 1 to the right endpoint." },
-        { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the right endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "\\sqrt{1.19}", rightAnswer: "1", feedback: "Correct setup! Now subtract 1 from the right endpoint." },
+        { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the right endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "1.09087", rightAnswer: "1", feedback: "Correct setup! Now subtract 1 from the right endpoint." },
         { role: "teacher", text: "Using the approximation for the right endpoint, the right-hand distance is:", math: "1.09087 - 1 = 0.09087" },
         { role: "student", text: "The two distances are different. Which one should we use for δ?" },
         { role: "question", prompt: "To keep x inside the interval on both sides of 1, which distance determines the largest δ?", options: [
