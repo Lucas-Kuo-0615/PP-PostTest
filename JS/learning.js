@@ -1382,130 +1382,172 @@ updateQuadraticFunction();
 
 
  
-// Part 5: story-style guided solving
+// Part 5: sequential teacher-student dialogue
 (() => {
     const section = document.getElementById("guidedSolvingSection");
-    const instruction = document.getElementById("guidedInstruction");
-    const math = document.getElementById("guidedMath");
+    const chat = document.getElementById("guidedChat");
     const stepCount = document.getElementById("guidedStepCount");
     const progressFill = document.getElementById("guidedProgressFill");
-    const question = document.getElementById("guidedQuestion");
-    const feedback = document.getElementById("guidedFeedback");
-    const checkButton = document.getElementById("guidedCheckButton");
     const nextButton = document.getElementById("guidedNextButton");
 
-    if (!section || !instruction || !nextButton) return;
+    if (!section || !chat || !nextButton) return;
 
     const steps = [
-        {
-            text: "Welcome! Today, you and I are going to find how close x must stay to 1.",
-            math: "",
-        },
-        {
-            text: "Our goal is to find the maximum δ that guarantees the function value stays close enough to 2.",
-            math: "",
-        },
-        {
-            text: "Here is the function we are working with.",
-            math: "f(x) = x^2 + 1",
-        },
-        {
-            text: "And we are interested in what happens near x = 1, where the function value is 2.",
-            math: "f(1) = 1^2 + 1 = 2",
-        },
-        {
-            text: "We are given ε = 0.19. That means the function value must be less than 0.19 units away from 2.",
-            math: "ε = 0.19",
-        },
-        {
-            text: "Before we substitute the function, let’s check that we can express this requirement correctly.",
-            question: true,
-        },
-        {
-            text: "Exactly! The distance between f(x) and the target value 2 must be less than ε.",
-            math: "|f(x) - 2| < 0.19",
-        },
-        {
-            text: "Now substitute f(x) = x² + 1 into the inequality.",
-            math: "|x^2 + 1 - 2| < 0.19",
-            final: true,
-        }
+        { role: "teacher", text: "Welcome! Today, we are going to solve an ε-δ problem together." },
+        { role: "student", text: "So we need to find how close x must stay to a particular point?" },
+        { role: "teacher", text: "Exactly! Our goal is to find the largest possible δ that keeps the function value close to its limit." },
+        { role: "teacher", text: "Let’s start with the function for today’s mission." },
+        { role: "teacher", text: "We are given this function:", math: "f(x) = x^2 + 1" },
+        { role: "student", text: "And the point we are looking at is x = 1, right?" },
+        { role: "teacher", text: "That’s right, because when x = 1, the function value is 2.", math: "f(1) = 1^2 + 1 = 2" },
+        { role: "teacher", text: "So we want x to stay close to 1, while f(x) stays close to 2." },
+        { role: "student", text: "How close does the function value need to be?" },
+        { role: "teacher", text: "The question gives us ε = 0.19.", math: "\\varepsilon = 0.19" },
+        { role: "teacher", text: "That means the distance between f(x) and 2 must be less than 0.19." },
+        { role: "question", prompt: "Which inequality expresses that the function value must stay within 0.19 of 2?", options: [
+            { value: "A", label: "|x − 1| < 0.19" },
+            { value: "B", label: "|f(x) − 2| < 0.19" },
+            { value: "C", label: "|f(x) − 1| < 0.19" }
+        ], answer: "B" },
+        { role: "student", text: "Got it! ε measures the distance between the function value and the target value." },
+        { role: "teacher", text: "Exactly. We can write that requirement as:", math: "|f(x) - 2| < 0.19" },
+        { role: "teacher", text: "Now let’s replace f(x) with the function we were given." },
+        { role: "teacher", text: "And we get:", math: "|x^2 + 1 - 2| < 0.19", final: true }
     ];
 
     let currentStep = 0;
-    let questionAnswered = false;
+    let waitingForAnswer = false;
 
-    function renderStep() {
-        const step = steps[currentStep];
-        instruction.textContent = step.text;
-        math.hidden = !step.math;
-        math.textContent = step.math ? `\\(${step.math}\\)` : "";
-        question.hidden = !step.question;
+    function addDialogue(step) {
+        const row = document.createElement("div");
+        row.className = `guided-chat-row ${step.role}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = "guided-chat-avatar";
+        avatar.textContent = step.role === "teacher" ? "T" : "S";
+        avatar.setAttribute("aria-hidden", "true");
+
+        const bubble = document.createElement("div");
+        bubble.className = "guided-chat-bubble";
+
+        const name = document.createElement("span");
+        name.className = "guided-chat-name";
+        name.textContent = step.role === "teacher" ? "Teacher" : "Student";
+
+        const text = document.createElement("p");
+        text.className = "guided-chat-text";
+        text.textContent = step.text;
+        bubble.append(name, text);
+
+        if (step.math) {
+            const equation = document.createElement("div");
+            equation.className = "guided-chat-math";
+            equation.textContent = `\\(${step.math}\\)`;
+            bubble.appendChild(equation);
+        }
+
+        row.append(avatar, bubble);
+        chat.appendChild(row);
+        if (window.MathJax?.typesetPromise) {
+            window.MathJax.typesetPromise([bubble]);
+        }
+        row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function addQuestion(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Quick check";
+        const prompt = document.createElement("p");
+        prompt.textContent = step.prompt;
+        card.append(heading, prompt);
+
+        step.options.forEach(option => {
+            const label = document.createElement("label");
+            label.className = "guided-option";
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "guidedQ1";
+            input.value = option.value;
+            label.append(input, document.createTextNode(` ${option.value}. ${option.label}`));
+            card.appendChild(label);
+        });
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
         feedback.hidden = true;
-        feedback.textContent = "";
-        checkButton.hidden = !step.question;
-        nextButton.hidden = Boolean(step.question);
-        nextButton.textContent = step.final ? "Continue" : "Next";
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check answer";
+        check.addEventListener("click", () => {
+            const selected = card.querySelector('input[name="guidedQ1"]:checked');
+            if (!selected) {
+                feedback.hidden = false;
+                feedback.textContent = "Choose an answer first.";
+                return;
+            }
+            if (selected.value !== step.answer) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Think about which two values ε compares: f(x) and the target value 2.";
+                return;
+            }
+
+            feedback.hidden = false;
+            feedback.className = "guided-feedback correct";
+            feedback.textContent = "That’s right! ε measures the distance between f(x) and 2.";
+            card.querySelectorAll("input").forEach(input => input.disabled = true);
+            check.hidden = true;
+            waitingForAnswer = false;
+            nextButton.hidden = false;
+            nextButton.textContent = "Next";
+        });
+        card.append(feedback, check);
+        chat.appendChild(card);
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        nextButton.hidden = true;
+        waitingForAnswer = true;
+    }
+
+    function renderNextStep() {
+        if (currentStep >= steps.length) return;
+        const step = steps[currentStep];
         stepCount.textContent = `Step ${currentStep + 1} of ${steps.length}`;
         progressFill.style.width = `${((currentStep + 1) / steps.length) * 100}%`;
-        questionAnswered = false;
 
-        if (step.question) {
-            document.querySelectorAll('input[name="guidedQ1"]').forEach(input => {
-                input.checked = false;
-                input.disabled = false;
-            });
+        if (step.role === "question") {
+            addQuestion(step);
+        } else {
+            addDialogue(step);
         }
 
-        if (window.MathJax?.typesetPromise) {
-            window.MathJax.typesetPromise([math]);
-        }
-    }
-
-    function advance() {
-        if (section.hidden || (steps[currentStep].question && !questionAnswered)) return;
-        if (currentStep < steps.length - 1) {
-            currentStep += 1;
-            renderStep();
+        currentStep += 1;
+        if (step.final) {
+            nextButton.hidden = true;
+            const done = document.createElement("p");
+            done.className = "guided-finish-note";
+            done.textContent = "Great work! You have translated the ε-condition into an inequality. Next, we will simplify it.";
+            chat.appendChild(done);
+        } else if (!waitingForAnswer) {
+            nextButton.textContent = "Next";
         }
     }
 
-    checkButton.addEventListener("click", () => {
-        const selected = document.querySelector('input[name="guidedQ1"]:checked');
-        if (!selected) {
-            feedback.hidden = false;
-            feedback.textContent = "Choose an answer first.";
-            return;
-        }
-
-        const correct = selected.value === "B";
-        feedback.hidden = false;
-        feedback.textContent = correct
-            ? "That’s right! ε measures the distance between f(x) and 2."
-            : "Not quite. ε describes how close the function value f(x) must be to 2.";
-        feedback.className = correct ? "guided-feedback correct" : "guided-feedback incorrect";
-
-        if (correct) {
-            questionAnswered = true;
-            document.querySelectorAll('input[name="guidedQ1"]').forEach(input => input.disabled = true);
-            checkButton.hidden = true;
-            nextButton.hidden = false;
-        }
+    nextButton.addEventListener("click", () => {
+        if (section.hidden || waitingForAnswer) return;
+        renderNextStep();
     });
-
-    nextButton.addEventListener("click", advance);
 
     document.addEventListener("keydown", event => {
         if (event.key !== "Enter" || section.hidden || event.repeat) return;
+        if (event.target instanceof HTMLInputElement) return;
+        if (waitingForAnswer) return;
         event.preventDefault();
-
-        if (steps[currentStep].question && !questionAnswered) {
-            checkButton.click();
-            return;
-        }
-
-        advance();
+        nextButton.click();
     });
 
-    renderStep();
+    chat.innerHTML = "";
+    currentStep = 0;
+    renderNextStep();
 })();
