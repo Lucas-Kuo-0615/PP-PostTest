@@ -492,16 +492,34 @@
                 </div>
             </section>
             <section class="stage" id="guidedSolvingSection" hidden>
-                <div class="graph-card">
+                <div class="graph-card guided-card">
                     <div class="learning-heading">
                         <h1>Guided Solving</h1>
+                        <span class="guided-step-count" id="guidedStepCount">Step 1</span>
                     </div>
-                    <p>In this mission, you will apply the ε-δ method step by step.</p>
-                    <div class="challenge-prompt">
-                        <h2>Your Mission</h2>
-                        <p>Given <strong>f(x) = x² + 1</strong> at the point <strong>(1, 2)</strong>, with <strong>ε = 0.19</strong>, find the maximum value of δ.</p>
+                    <div class="guided-progress-track">
+                        <div class="guided-progress-fill" id="guidedProgressFill"></div>
                     </div>
-                    <p>Work through each step to determine the interval of x-values that keeps the error less than ε.</p>
+                    <div class="guided-teacher">
+                        <div class="guided-teacher-avatar" aria-hidden="true">先生</div>
+                        <div class="guided-teacher-bubble">
+                            <p id="guidedInstruction" aria-live="polite"></p>
+                        </div>
+                    </div>
+                    <div class="guided-math" id="guidedMath" hidden></div>
+                    <div class="guided-question" id="guidedQuestion" hidden>
+                        <h2>Quick check</h2>
+                        <p>Which expression describes the requirement that the function value stays within ε = 0.19 of 2?</p>
+                        <label class="guided-option"><input type="radio" name="guidedQ1" value="A"> |x − 1| &lt; 0.19</label>
+                        <label class="guided-option"><input type="radio" name="guidedQ1" value="B"> |f(x) − 2| &lt; 0.19</label>
+                        <label class="guided-option"><input type="radio" name="guidedQ1" value="C"> |f(x) − 1| &lt; 0.19</label>
+                        <p class="guided-feedback" id="guidedFeedback" aria-live="polite" hidden></p>
+                        <button type="button" id="guidedCheckButton">Check answer</button>
+                    </div>
+                    <div class="guided-actions">
+                        <button type="button" id="guidedNextButton">Next</button>
+                    </div>
+                    <p class="guided-key-hint">Tip: Press Enter to continue.</p>
                 </div>
             </section>
         </main>
