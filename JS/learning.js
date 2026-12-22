@@ -1437,13 +1437,14 @@ updateQuadraticFunction();
         { role: "student", text: "So the left endpoint is 0.9. What about the other side?" },
         { role: "teacher", text: "The square root of 1.19 is not a neat decimal, so we can use an approximation." },
         { role: "teacher", text: "Using a calculator, we get:", math: "\\sqrt{1.19} \\approx 1.09087" },
-        { role: "singleFill", prompt: "To 5 decimal places, what is √1.19 approximately?", placeholder: "Enter the approximation", answer: "1.09087", feedback: "Correct! √1.19 ≈ 1.09087." },
-        { role: "teacher", text: "So our interval for x is:", math: "0.9 < x < 1.09087" },
+        { role: "teacher", text: "So our interval for x is:", math: "0.9 < x < \\sqrt{1.19}" },
         { role: "teacher", text: "Now we need to find how far each endpoint is from the centre, x = 1." },
-        { role: "teacher", text: "Let’s calculate the distance to the left endpoint first." },
-        { role: "singleFill", prompt: "What is the distance from 1 to 0.9? Calculate 1 − 0.9.", placeholder: "Left distance", answer: "0.1", feedback: "Correct! The left-hand distance is 0.1." },
-        { role: "teacher", text: "Now calculate the distance from the centre, 1, to the right endpoint." },
-        { role: "singleFill", prompt: "What is the distance from 1 to 1.09087? Calculate 1.09087 − 1.", placeholder: "Right distance", answer: "0.09087", feedback: "Correct! The right-hand distance is 0.09087." },
+        { role: "teacher", text: "Let’s calculate the distance from the centre to the left endpoint first." },
+        { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the left endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "1", rightAnswer: "0.9", feedback: "Correct setup! Now subtract 0.9 from 1." },
+        { role: "teacher", text: "The left-hand distance is:", math: "1 - 0.9 = 0.1" },
+        { role: "teacher", text: "Now let’s calculate the distance from the centre x = 1 to the right endpoint." },
+        { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the right endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "\\sqrt{1.19}", rightAnswer: "1", feedback: "Correct setup! Now subtract 1 from the right endpoint." },
+        { role: "teacher", text: "Using the approximation for the right endpoint, the right-hand distance is:", math: "1.09087 - 1 = 0.09087" },
         { role: "student", text: "The two distances are different. Which one should we use for δ?" },
         { role: "question", prompt: "To keep x inside the interval on both sides of 1, which distance determines the largest δ?", options: [
             { value: "A", label: "The larger distance, 0.1" },
@@ -1598,6 +1599,54 @@ updateQuadraticFunction();
         scrollToLatest();
     }
 
+    function addPairFillQuestion(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-pair-fill-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Quick calculation";
+        const prompt = document.createElement("p");
+        prompt.textContent = step.prompt;
+
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation guided-pair-equation";
+        const leftInput = document.createElement("input");
+        leftInput.type = "text";
+        leftInput.inputMode = "decimal";
+        leftInput.placeholder = step.leftPlaceholder;
+        leftInput.setAttribute("aria-label", step.leftPlaceholder);
+        const minus = document.createElement("span");
+        minus.textContent = "−";
+        const rightInput = document.createElement("input");
+        rightInput.type = "text";
+        rightInput.inputMode = "decimal";
+        rightInput.placeholder = step.rightPlaceholder;
+        rightInput.setAttribute("aria-label", step.rightPlaceholder);
+        equation.append(leftInput, minus, rightInput);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check answer";
+        check.addEventListener("click", () => {
+            const normalize = value => value.trim().replace(/−/g, "-");
+            if (normalize(leftInput.value) === step.leftAnswer && normalize(rightInput.value) === step.rightAnswer) {
+                showCorrectAnswer(card, feedback, check, step.feedback || "That’s correct!");
+            } else {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Check the two values and their order, then try again.";
+            }
+        });
+
+        card.append(heading, prompt, equation, feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        waitingForAnswer = true;
+        scrollToLatest();
+    }
+
     function addFillQuestion(step) {
         const card = document.createElement("div");
         card.className = "guided-chat-question guided-fill-question";
@@ -1683,6 +1732,7 @@ updateQuadraticFunction();
         if (step.role === "question") addQuestion(step);
         else if (step.role === "fill") addFillQuestion(step);
         else if (step.role === "singleFill") addSingleFillQuestion(step);
+        else if (step.role === "pairFill") addPairFillQuestion(step);
         else addDialogue(step);
 
         currentStep += 1;
