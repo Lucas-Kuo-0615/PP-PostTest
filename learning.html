@@ -295,9 +295,17 @@
                         <span class="question-number">Checkpoint 2</span>
                         <span class="question-type">Choose an Inequality</span>
                     </div>
-                    <p>Which inequality can help us find the maximum δ?</p>
+                    <p>Which inequality should we start with to find the maximum δ?</p>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="p4q2" value="A"><span>A. 0 &lt; |x - 4| &lt; 0.1</span></label>
+                        <label class="option"><input type="radio" name="p4q2" value="B"><span>B. 0 &lt; |x - 2| &lt; 0.1</span></label>
+                        <label class="option"><input type="radio" name="p4q2" value="C"><span>C. |√x - 2| &lt; 0.1</span></label>
+                        <label class="option"><input type="radio" name="p4q2" value="D"><span>D. |√x - 4| &lt; 0.1</span></label>
+                    </div>
+                    <div id="p4Q2Feedback" class="answer-feedback" hidden></div>
                     <div class="checkpoint-actions">
-                        <button type="button" id="p4Q2NextButton">Continue</button>
+                        <button type="button" id="p4Q2CheckButton">Check Answer</button>
+                        <button type="button" id="p4Q2NextButton" disabled>Continue</button>
                     </div>
                 </div>
             </div>
@@ -308,9 +316,17 @@
                         <span class="question-number">Checkpoint 3</span>
                         <span class="question-type">Interpret the Result</span>
                     </div>
-                    <p>What does the inequality 3.61 < x < 4.41 tell us?</p>
+                    <p>What does the inequality 3.61 &lt; x &lt; 4.41 tell us?</p>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="p4q3" value="A"><span>A. x must be exactly 4.</span></label>
+                        <label class="option"><input type="radio" name="p4q3" value="B"><span>B. x is within 0.39 of 4, but not equal to 4.</span></label>
+                        <label class="option"><input type="radio" name="p4q3" value="C"><span>C. x can be any value outside the interval from 3.61 to 4.41.</span></label>
+                        <label class="option"><input type="radio" name="p4q3" value="D"><span>D. The distance from x to 4 is always 0.41.</span></label>
+                    </div>
+                    <div id="p4Q3Feedback" class="answer-feedback" hidden></div>
                     <div class="checkpoint-actions">
-                        <button type="button" id="p4Q3NextButton">Continue</button>
+                        <button type="button" id="p4Q3CheckButton">Check Answer</button>
+                        <button type="button" id="p4Q3NextButton" disabled>Continue</button>
                     </div>
                 </div>
             </div>
@@ -318,10 +334,13 @@
             <div class="checkpoint-content" id="p4EndContent" hidden>
                 <div class="question-card">
                     <div class="question-header">
-                        <span class="question-number">Part 4 Completed</span>
+                        <span class="question-number">Part 4 Learning Completed</span>
                         <span class="question-type">Finding the Exact Maximum δ</span>
                     </div>
                     <p>You have learned how to calculate the maximum δ algebraically.</p>
+                    <div class="checkpoint-actions">
+                        <button type="button" id="nextMissionButton">Next Mission</button>
+                    </div>
                 </div>
             </div>
 
@@ -470,6 +489,16 @@
                             </video>
                         </div>
                     </div>
+                </div>
+            </section>
+            <section class="stage" id="guidedSolvingSection" hidden>
+                <div class="graph-card">
+                    <div class="learning-heading">
+                        <h1>Guided Solving</h1>
+                    </div>
+                    <p>Welcome to the Guided Solving mission.</p>
+                    <p>Work through a new ε-δ problem step by step and apply the method you learned in Part 4.</p>
+                    <p>The guided activity will be added here.</p>
                 </div>
             </section>
         </main>
