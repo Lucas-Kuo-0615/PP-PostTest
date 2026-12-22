@@ -898,7 +898,7 @@ body {
 }
 
 .guided-fill-equation input {
-    width: 112px;
+    width: 150px;
     min-width: 0;
     padding: 10px 9px;
     border: 1px solid #AAB8C7;
@@ -927,7 +927,7 @@ body {
     }
 
     .guided-fill-equation input {
-        width: 86px;
+        width: 112px;
         font-size: 14px;
     }
 }
