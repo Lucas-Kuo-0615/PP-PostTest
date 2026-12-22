@@ -1549,5 +1549,6 @@ updateQuadraticFunction();
 
     chat.innerHTML = "";
     currentStep = 0;
-    renderNextStep();
+    stepCount.textContent = `Ready to begin · ${steps.length} steps`;
+    progressFill.style.width = "0%";
 })();
