@@ -1444,7 +1444,7 @@ updateQuadraticFunction();
 
     function addDialogue(step) {
         const row = document.createElement("div");
-        row.className = \`guided-chat-row \${step.role}\`;
+        row.className = `guided-chat-row ${step.role}`;
 
         const avatar = document.createElement("div");
         avatar.className = "guided-chat-avatar";
@@ -1466,7 +1466,7 @@ updateQuadraticFunction();
         if (step.math) {
             const equation = document.createElement("div");
             equation.className = "guided-chat-math";
-            equation.textContent = \`\\(\${step.math}\\)\`;
+            equation.textContent = `\\(${step.math}\\)`;
             bubble.appendChild(equation);
         }
 
@@ -1497,7 +1497,7 @@ updateQuadraticFunction();
         prompt.textContent = step.prompt;
         card.append(heading, prompt);
 
-        const questionName = \`guidedQ\${currentStep + 1}\`;
+        const questionName = `guidedQ${currentStep + 1}`;
         step.options.forEach(option => {
             const label = document.createElement("label");
             label.className = "guided-option";
@@ -1505,7 +1505,7 @@ updateQuadraticFunction();
             input.type = "radio";
             input.name = questionName;
             input.value = option.value;
-            label.append(input, document.createTextNode(\` \${option.value}. \${option.label}\`));
+            label.append(input, document.createTextNode(` ${option.value}. ${option.label}`));
             card.appendChild(label);
         });
 
@@ -1516,7 +1516,7 @@ updateQuadraticFunction();
         check.type = "button";
         check.textContent = "Check answer";
         check.addEventListener("click", () => {
-            const selected = card.querySelector(\`input[name="\${questionName}"]:checked\`);
+            const selected = card.querySelector(`input[name="${questionName}"]:checked`);
             if (!selected) {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback incorrect";
@@ -1618,8 +1618,8 @@ updateQuadraticFunction();
     function renderNextStep() {
         if (currentStep >= steps.length) return;
         const step = steps[currentStep];
-        stepCount.textContent = \`Step \${currentStep + 1} of \${steps.length}\`;
-        progressFill.style.width = \`\${((currentStep + 1) / steps.length) * 100}%\`;
+        stepCount.textContent = `Step ${currentStep + 1} of ${steps.length}`;
+        progressFill.style.width = `${((currentStep + 1) / steps.length) * 100}%`;
 
         if (step.role === "question") addQuestion(step);
         else if (step.role === "fill") addFillQuestion(step);
@@ -1659,6 +1659,6 @@ updateQuadraticFunction();
 
     chat.innerHTML = "";
     currentStep = 0;
-    stepCount.textContent = \`Ready to begin · \${steps.length} steps\`;
+    stepCount.textContent = `Ready to begin · ${steps.length} steps`;
     progressFill.style.width = "0%";
 })();
