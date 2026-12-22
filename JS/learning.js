@@ -1419,7 +1419,7 @@ updateQuadraticFunction();
         { role: "teacher", text: "Exactly!", math: "|x^2 - 1| < 0.19" },
         { role: "teacher", text: "An absolute value less than 0.19 means the expression is between −0.19 and 0.19." },
         { role: "student", text: "So we need to put those two boundary values on either side of x² − 1?" },
-        { role: "teacher", text: "That’s right. Let’s write the double inequality." },
+        { role: "teacher", text: "That’s right. Let’s write the compound inequality." },
         { role: "fill", prompt: "Complete the inequality. Choose the correct signs and enter the two boundary values.", middleText: "x² − 1", leftPlaceholder: "Left value", rightPlaceholder: "Right value", leftSign: "<", rightSign: "<", leftAnswer: "-0.19", rightAnswer: "0.19" },
         { role: "student", text: "Now how can we get x² by itself in the middle?" },
         { role: "teacher", text: "We need to undo the subtraction of 1. Which operation should we use?" },
@@ -1451,7 +1451,7 @@ updateQuadraticFunction();
             { value: "B", label: "The smaller distance, 0.09087" }
         ], answer: "B", feedback: "Exactly. δ must fit on both sides, so we use the smaller distance." },
         { role: "teacher", text: "That’s right. δ must not go beyond either endpoint, so we choose the smaller distance." },
-        { role: "teacher", text: "Therefore, the largest δ for this interval is:", math: "\\delta = 0.09087", final: true }
+        { role: "teacher", text: "Therefore, the largest δ for this interval is:", math: "\\delta_{\\max} = 0.09087", final: true }
     ];
 
     let currentStep = 0;
