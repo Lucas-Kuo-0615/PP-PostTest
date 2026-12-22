@@ -1412,7 +1412,35 @@ updateQuadraticFunction();
         { role: "student", text: "Got it! ε measures the distance between the function value and the target value." },
         { role: "teacher", text: "Exactly. We can write that requirement as:", math: "|f(x) - 2| < 0.19" },
         { role: "teacher", text: "Now let’s replace f(x) with the function we were given." },
-        { role: "teacher", text: "And we get:", math: "|x^2 + 1 - 2| < 0.19", final: true }
+        { role: "teacher", text: "And we get:", math: "|x^2 + 1 - 2| < 0.19" },
+
+        // Part 5 continuation: simplify the absolute value inequality
+        { role: "student", text: "The +1 and −2 can be combined. Does that leave x² − 1?" },
+        { role: "teacher", text: "Exactly. Let’s simplify the expression inside the absolute value.", math: "|x^2 - 1| < 0.19" },
+        { role: "teacher", text: "An absolute value inequality tells us that the expression is less than 0.19 units away from zero." },
+        { role: "student", text: "So we can write it as a double inequality, with a negative and a positive boundary?" },
+        { role: "teacher", text: "That’s right. The expression must stay between −0.19 and 0.19.", math: "-0.19 < x^2 - 1 < 0.19" },
+        { role: "question", prompt: "Which double inequality is equivalent to |x² − 1| < 0.19?", options: [
+            { value: "A", label: "−0.19 < x² − 1 < 0.19" },
+            { value: "B", label: "0.19 < x² − 1 < 0.19" },
+            { value: "C", label: "−0.19 > x² − 1 > 0.19" }
+        ], answer: "A", feedback: "Correct! An absolute value less than 0.19 means the expression lies between −0.19 and 0.19." },
+        { role: "student", text: "Great. Now x² − 1 is in the middle. How do we get x² by itself?" },
+        { role: "teacher", text: "We need to undo the subtraction of 1. What operation would do that?" },
+        { role: "student", text: "Add 1?" },
+        { role: "teacher", text: "Exactly. And because this is a compound inequality, we must add 1 to all three parts." },
+        { role: "question", prompt: "What should we do to −0.19 < x² − 1 < 0.19 to isolate x²?", options: [
+            { value: "A", label: "Subtract 1 from all three parts" },
+            { value: "B", label: "Add 1 to all three parts" },
+            { value: "C", label: "Multiply all three parts by 1" }
+        ], answer: "B", feedback: "Exactly. Adding 1 to every part keeps the inequality balanced and isolates x² in the middle." },
+        { role: "teacher", text: "Let’s add 1 to the left side, the middle, and the right side.", math: "-0.19 + 1 < x^2 - 1 + 1 < 0.19 + 1" },
+        { role: "student", text: "The −1 and +1 cancel in the middle!" },
+        { role: "teacher", text: "Right. The middle simplifies to x².", math: "-0.19 + 1 < x^2 < 0.19 + 1" },
+        { role: "teacher", text: "Now calculate the left boundary: −0.19 + 1 equals 0.81." },
+        { role: "teacher", text: "And the right boundary: 0.19 + 1 equals 1.19." },
+        { role: "student", text: "So x² has to stay between 0.81 and 1.19?" },
+        { role: "teacher", text: "Exactly. We have reached the interval we need.", math: "0.81 < x^2 < 1.19", final: true }
     ];
 
     let currentStep = 0;
@@ -1463,12 +1491,13 @@ updateQuadraticFunction();
         prompt.textContent = step.prompt;
         card.append(heading, prompt);
 
+        const questionName = `guidedQ${currentStep + 1}`;
         step.options.forEach(option => {
             const label = document.createElement("label");
             label.className = "guided-option";
             const input = document.createElement("input");
             input.type = "radio";
-            input.name = "guidedQ1";
+            input.name = questionName;
             input.value = option.value;
             label.append(input, document.createTextNode(` ${option.value}. ${option.label}`));
             card.appendChild(label);
@@ -1481,7 +1510,7 @@ updateQuadraticFunction();
         check.type = "button";
         check.textContent = "Check answer";
         check.addEventListener("click", () => {
-            const selected = card.querySelector('input[name="guidedQ1"]:checked');
+            const selected = card.querySelector(`input[name="${questionName}"]:checked`);
             if (!selected) {
                 feedback.hidden = false;
                 feedback.textContent = "Choose an answer first.";
@@ -1490,13 +1519,13 @@ updateQuadraticFunction();
             if (selected.value !== step.answer) {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback incorrect";
-                feedback.textContent = "Not quite. Think about which two values ε compares: f(x) and the target value 2.";
+                feedback.textContent = step.hint || "Not quite. Review the inequality and try again.";
                 return;
             }
 
             feedback.hidden = false;
             feedback.className = "guided-feedback correct";
-            feedback.textContent = "That’s right! ε measures the distance between f(x) and 2.";
+            feedback.textContent = step.feedback || "That’s correct!";
             card.querySelectorAll("input").forEach(input => input.disabled = true);
             check.hidden = true;
             waitingForAnswer = false;
