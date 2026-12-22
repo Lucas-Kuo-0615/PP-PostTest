@@ -935,10 +935,12 @@ body {
 
 /* Guided-solving single and paired calculation inputs */
 .guided-single-fill-question > input {
-    width: 150px;
+    display: block;
+    width: min(100%, 360px);
     max-width: 100%;
-    margin: 12px 0 4px;
-    padding: 10px 12px;
+    box-sizing: border-box;
+    margin: 16px 0 12px;
+    padding: 12px 14px;
     border: 1px solid #AAB8C7;
     border-radius: 8px;
     background: #FFFFFF;
@@ -947,12 +949,21 @@ body {
     font-size: 18px;
 }
 
+.guided-single-fill-question > button {
+    display: block;
+    margin: 0 0 0 auto;
+}
+
 .guided-pair-equation input {
     width: 150px;
 }
 
 @media (max-width: 640px) {
-    .guided-single-fill-question > input,
+    .guided-single-fill-question > input {
+        width: 100%;
+        font-size: 16px;
+    }
+
     .guided-pair-equation input {
         width: 112px;
         font-size: 14px;
