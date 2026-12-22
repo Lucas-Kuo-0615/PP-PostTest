@@ -228,5 +228,126 @@
             "mainText": "Now, the game starts!",
             "supplementaryText": "You will create your own quadratic function and adjust δ."
         }
+    ],
+    "part4": [
+        {
+            "id": 1,
+            "start": 0,
+            "end": 5,
+            "mainText": "Let's begin with the square root function.",
+            "supplementaryText": "f(x) = √x"
+        },
+        {
+            "id": 2,
+            "start": 5,
+            "end": 10,
+            "mainText": "We are focusing on the point (4, 2).",
+            "supplementaryText": ""
+        },
+        {
+            "id": 3,
+            "start": 10,
+            "end": 17,
+            "mainText": "Let ε = 0.1. We can choose a δ.",
+            "supplementaryText": "For example, δ = 0.15."
+        },
+        {
+            "id": 4,
+            "start": 17,
+            "end": 22,
+            "mainText": "We can make δ bigger, or smaller.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 5,
+            "start": 22,
+            "end": 34,
+            "mainText": "In Part 3, we used Desmos to explore the maximum value of δ graphically.",
+            "supplementaryText": "But can we calculate this value algebraically?"
+        },
+        {
+            "id": 6,
+            "start": 34,
+            "end": 41,
+            "mainText": "Focus Question: Given ε = 0.1, what is the maximum δ?",
+            "supplementaryText": ""
+        },
+        {
+            "id": 7,
+            "start": 41,
+            "end": 47,
+            "mainText": "Let’s review the ε-δ definition.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 8,
+            "start": 47,
+            "end": 54,
+            "mainText": "Which inequality can help us find the maximum δ?",
+            "supplementaryText": ""
+        },
+        {
+            "id": 9,
+            "start": 54,
+            "end": 60,
+            "mainText": "Start with |√x − 2| < 0.1.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 10,
+            "start": 60,
+            "end": 66,
+            "mainText": "Rewrite the absolute value inequality.",
+            "supplementaryText": "1.9 < √x < 2.1"
+        },
+        {
+            "id": 11,
+            "start": 66,
+            "end": 72,
+            "mainText": "Add 2 to all three parts.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 12,
+            "start": 72,
+            "end": 80,
+            "mainText": "Square all three parts.",
+            "supplementaryText": "3.61 < x < 4.41"
+        },
+        {
+            "id": 13,
+            "start": 80,
+            "end": 88,
+            "mainText": "What does this inequality tell us?",
+            "supplementaryText": ""
+        },
+        {
+            "id": 14,
+            "start": 88,
+            "end": 96,
+            "mainText": "The tolerant interval is 3.61 < x < 4.41.",
+            "supplementaryText": "The boundary points are (3.61, 1.9) and (4.41, 2.1)."
+        },
+        {
+            "id": 15,
+            "start": 96,
+            "end": 103,
+            "mainText": "Calculate the distances from x = 4 to both boundaries.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 16,
+            "start": 103,
+            "end": 110,
+            "mainText": "The maximum δ is the smaller distance.",
+            "supplementaryText": "That’s δ = 0.39."
+        },
+        {
+            "id": 17,
+            "start": 110,
+            "end": 118,
+            "mainText": "Your mission! Calculate the exact maximum δ!",
+            "supplementaryText": "Apply the same method to a new function."
+        }
     ]
 }
