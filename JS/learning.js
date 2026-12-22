@@ -1463,7 +1463,7 @@ updateQuadraticFunction();
     }
 
     function advance() {
-        if (section.hidden || steps[currentStep].question) return;
+        if (section.hidden || (steps[currentStep].question && !questionAnswered)) return;
         if (currentStep < steps.length - 1) {
             currentStep += 1;
             renderStep();
@@ -1497,9 +1497,13 @@ updateQuadraticFunction();
 
     document.addEventListener("keydown", event => {
         if (event.key !== "Enter" || section.hidden || event.repeat) return;
-        if (event.target instanceof HTMLInputElement) return;
-        if (steps[currentStep].question) return;
         event.preventDefault();
+
+        if (steps[currentStep].question && !questionAnswered) {
+            checkButton.click();
+            return;
+        }
+
         advance();
     });
 
