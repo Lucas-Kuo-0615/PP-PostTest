@@ -1556,7 +1556,7 @@ updateQuadraticFunction();
             nextButton.hidden = true;
             const done = document.createElement("p");
             done.className = "guided-finish-note";
-            done.textContent = "Great work! You have translated the ε-condition into an inequality. Next, we will simplify it.";
+            done.textContent = "Great work! You have simplified the ε-condition to 0.81 < x² < 1.19. Next, we will use this interval to find the maximum δ.";
             chat.appendChild(done);
         } else if (!waitingForAnswer) {
             nextButton.textContent = "Next";
