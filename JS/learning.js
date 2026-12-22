@@ -1393,9 +1393,9 @@ updateQuadraticFunction();
     if (!section || !chat || !nextButton) return;
 
     const steps = [
-        { role: "teacher", text: "Welcome! Today, we are going to solve an ε-δ problem together." },
-        { role: "student", text: "So we need to find how close x must stay to a particular point?" },
-        { role: "teacher", text: "Exactly! Our goal is to find the largest possible δ that keeps the function value close to its limit." },
+        { role: "teacher", text: "Let’s begin by identifying what we need to find." },
+        { role: "student", text: "We need the largest δ that keeps x close to 1, right?" },
+        { role: "teacher", text: "Exactly. We’ll use the ε-condition to work out how large δ can be." },
         { role: "teacher", text: "Let’s start with the function for today’s mission." },
         { role: "teacher", text: "We are given this function:", math: "f(x) = x^2 + 1" },
         { role: "student", text: "And the point we are looking at is x = 1, right?" },
