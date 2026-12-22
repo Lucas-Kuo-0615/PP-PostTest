@@ -1380,3 +1380,128 @@ document.getElementById("submitFunctionButton").addEventListener("click", () => 
 // Display the initial function
 updateQuadraticFunction();
 
+
+ 
+// Part 5: story-style guided solving
+(() => {
+    const section = document.getElementById("guidedSolvingSection");
+    const instruction = document.getElementById("guidedInstruction");
+    const math = document.getElementById("guidedMath");
+    const stepCount = document.getElementById("guidedStepCount");
+    const progressFill = document.getElementById("guidedProgressFill");
+    const question = document.getElementById("guidedQuestion");
+    const feedback = document.getElementById("guidedFeedback");
+    const checkButton = document.getElementById("guidedCheckButton");
+    const nextButton = document.getElementById("guidedNextButton");
+
+    if (!section || !instruction || !nextButton) return;
+
+    const steps = [
+        {
+            text: "Welcome! Today, you and I are going to find how close x must stay to 1.",
+            math: "",
+        },
+        {
+            text: "Our goal is to find the maximum δ that guarantees the function value stays close enough to 2.",
+            math: "",
+        },
+        {
+            text: "Here is the function we are working with.",
+            math: "f(x) = x^2 + 1",
+        },
+        {
+            text: "And we are interested in what happens near x = 1, where the function value is 2.",
+            math: "f(1) = 1^2 + 1 = 2",
+        },
+        {
+            text: "We are given ε = 0.19. That means the function value must be less than 0.19 units away from 2.",
+            math: "ε = 0.19",
+        },
+        {
+            text: "Before we substitute the function, let’s check that we can express this requirement correctly.",
+            question: true,
+        },
+        {
+            text: "Exactly! The distance between f(x) and the target value 2 must be less than ε.",
+            math: "|f(x) - 2| < 0.19",
+        },
+        {
+            text: "Now substitute f(x) = x² + 1 into the inequality.",
+            math: "|x^2 + 1 - 2| < 0.19",
+            final: true,
+        }
+    ];
+
+    let currentStep = 0;
+    let questionAnswered = false;
+
+    function renderStep() {
+        const step = steps[currentStep];
+        instruction.textContent = step.text;
+        math.hidden = !step.math;
+        math.textContent = step.math ? `\\(${step.math}\\)` : "";
+        question.hidden = !step.question;
+        feedback.hidden = true;
+        feedback.textContent = "";
+        checkButton.hidden = !step.question;
+        nextButton.hidden = Boolean(step.question);
+        nextButton.textContent = step.final ? "Continue" : "Next";
+        stepCount.textContent = `Step ${currentStep + 1} of ${steps.length}`;
+        progressFill.style.width = `${((currentStep + 1) / steps.length) * 100}%`;
+        questionAnswered = false;
+
+        if (step.question) {
+            document.querySelectorAll('input[name="guidedQ1"]').forEach(input => {
+                input.checked = false;
+                input.disabled = false;
+            });
+        }
+
+        if (window.MathJax?.typesetPromise) {
+            window.MathJax.typesetPromise([math]);
+        }
+    }
+
+    function advance() {
+        if (section.hidden || steps[currentStep].question) return;
+        if (currentStep < steps.length - 1) {
+            currentStep += 1;
+            renderStep();
+        }
+    }
+
+    checkButton.addEventListener("click", () => {
+        const selected = document.querySelector('input[name="guidedQ1"]:checked');
+        if (!selected) {
+            feedback.hidden = false;
+            feedback.textContent = "Choose an answer first.";
+            return;
+        }
+
+        const correct = selected.value === "B";
+        feedback.hidden = false;
+        feedback.textContent = correct
+            ? "That’s right! ε measures the distance between f(x) and 2."
+            : "Not quite. ε describes how close the function value f(x) must be to 2.";
+        feedback.className = correct ? "guided-feedback correct" : "guided-feedback incorrect";
+
+        if (correct) {
+            questionAnswered = true;
+            document.querySelectorAll('input[name="guidedQ1"]').forEach(input => input.disabled = true);
+            checkButton.hidden = true;
+            nextButton.hidden = false;
+        }
+    });
+
+    nextButton.addEventListener("click", advance);
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || section.hidden || event.repeat) return;
+        if (event.target instanceof HTMLInputElement) return;
+        if (steps[currentStep].question) return;
+        event.preventDefault();
+        advance();
+    });
+
+    renderStep();
+})();
