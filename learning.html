@@ -382,11 +382,11 @@
                     <div class="challenge-actions">
 
                         <button type="button" id="checkDeltaButton" hidden>
-                            Check
+                            Check My Answer
                         </button>
 
-                        <button type="button" id="nextDeltaRoundButton" hidden>
-                            Next ε
+                        <button type="button" id="nextDeltaRoundButton" disabled>
+                            Next Round
                         </button>
 
                     </div>
@@ -394,6 +394,34 @@
                     <div class="desmos-container" id="desmosCalculator"></div>
                 </div>
 
+            </section>
+
+            <section class="stage" id="part3CompletedSection" hidden>
+                <div class="graph-card">
+                    <div class="learning-heading">
+                        <h1>The ε-δ Challenge</h1>
+
+                        <div class="video-buttons">
+                            <button type="button" id="part3CompletedBackwardButton" title="Back 5 seconds">−5s</button>
+                            <button type="button" id="part3CompletedPlayPauseButton" title="Play / Pause">Play</button>
+                            <button type="button" id="part3CompletedForwardButton" title="Forward 5 seconds">+5s</button>
+                        </div>
+                    </div>
+
+                    <div class="video-section">
+                        <div class="subtitle-area" id="part3CompletedSubtitleArea">
+                            <p id="part3CompletedSubtitleMain" class="subtitle-main"></p>
+                            <p id="part3CompletedSubtitleSupplementary" class="subtitle-supplementary"></p>
+                        </div>
+
+                        <div class="video-container">
+                            <video id="part3CompletedVideo" preload="metadata">
+                                <source src="Videos/part3-completed.mp4" type="video/mp4">
+                                Your browser does not support HTML video.
+                            </video>
+                        </div>
+                    </div>
+                </div>
             </section>
         </main>
 

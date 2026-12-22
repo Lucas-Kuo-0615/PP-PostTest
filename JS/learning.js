@@ -46,10 +46,60 @@ const functionInstruction = document.getElementById("functionInstruction");
 
 const learningVideoSection = document.getElementById("learningVideoSection");
 const part3GraphSection = document.getElementById("part3GraphSection");
+const part3CompletedSection = document.getElementById("part3CompletedSection");
+const part3CompletedVideo = document.getElementById("part3CompletedVideo");
+const part3CompletedPlayPauseButton = document.getElementById("part3CompletedPlayPauseButton");
+const part3CompletedBackwardButton = document.getElementById("part3CompletedBackwardButton");
+const part3CompletedForwardButton = document.getElementById("part3CompletedForwardButton");
+let part3CompletedSubtitleData = [];
 
 // Initial display state
 learningVideoSection.hidden = false;
 part3GraphSection.hidden = true;
+part3CompletedSection.hidden = true;
+
+part3CompletedVideo.addEventListener("timeupdate", () => {
+    const subtitle = part3CompletedSubtitleData.find(item =>
+        part3CompletedVideo.currentTime >= item.start &&
+        part3CompletedVideo.currentTime < item.end
+    );
+
+    document.getElementById("part3CompletedSubtitleMain").textContent =
+        subtitle?.mainText || "";
+    document.getElementById("part3CompletedSubtitleSupplementary").textContent =
+        subtitle?.supplementaryText || "";
+});
+
+part3CompletedPlayPauseButton.addEventListener("click", () => {
+    if (part3CompletedVideo.paused) {
+        part3CompletedVideo.play().catch(error =>
+            console.error("Part 3 completion video playback error:", error)
+        );
+    } else {
+        part3CompletedVideo.pause();
+    }
+});
+
+part3CompletedVideo.addEventListener("play", () => {
+    part3CompletedPlayPauseButton.textContent = "Pause";
+});
+
+part3CompletedVideo.addEventListener("pause", () => {
+    part3CompletedPlayPauseButton.textContent = "Play";
+});
+
+part3CompletedBackwardButton.addEventListener("click", () => {
+    part3CompletedVideo.currentTime = Math.max(0, part3CompletedVideo.currentTime - 5);
+});
+
+part3CompletedForwardButton.addEventListener("click", () => {
+    part3CompletedVideo.currentTime = Math.min(
+        part3CompletedVideo.duration || 0,
+        part3CompletedVideo.currentTime + 5
+    );
+});
+
+
 
 const checkpointSets = {
     part1: [
@@ -824,23 +874,80 @@ function initializeDesmos(A, B, C) {
 */
 
 
-function initializeDesmos(A, B, C) {
+function initializeDesmos(A, B, C, roundIndex = 0) {
     const calculatorElement = document.getElementById("desmosCalculator");
+
+    // Remove the previous drag control before rebuilding the graph.
+    calculatorElement.querySelectorAll(".delta-line-drag-rail").forEach(rail => rail.remove());
 
     if (desmosCalculator) {
         desmosCalculator.destroy();
     }
 
     const limitValue = A + B + C;
-
-    // Round 1 uses epsilon = 1, measured from L = f(1).
-    const epsilon = 1;
-    const targetDelta = 1;
+    const challengeEpsilons = [1, 0.5, 0.25];
+    const epsilon = challengeEpsilons[roundIndex];
     const initialDelta = 0.5;
+
+    // Find the first x-distance from 1 where |f(x) - f(1)| reaches epsilon.
+    // With h = x - 1, the boundary equations are:
+    // A*h^2 + (2A + B)*h = epsilon and = -epsilon.
+    function calculateMaximumDelta(a, b, eps) {
+        const linearCoefficient = 2 * a + b;
+        const boundaryDistances = [];
+
+        [eps, -eps].forEach(boundaryValue => {
+            const discriminant =
+                linearCoefficient ** 2 + 4 * a * boundaryValue;
+
+            if (discriminant < 0) return;
+
+            const squareRoot = Math.sqrt(Math.max(0, discriminant));
+            const roots = [
+                (-linearCoefficient - squareRoot) / (2 * a),
+                (-linearCoefficient + squareRoot) / (2 * a)
+            ];
+
+            roots.forEach(root => {
+                if (Number.isFinite(root) && Math.abs(root) > 1e-10) {
+                    boundaryDistances.push(Math.abs(root));
+                }
+            });
+        });
+
+        if (boundaryDistances.length === 0) {
+            throw new Error("Unable to calculate the maximum delta.");
+        }
+
+        return Math.min(...boundaryDistances);
+    }
+
+    const targetDelta = calculateMaximumDelta(A, B, epsilon);
+    const toleranceRate = roundIndex === 0 ? 0.025 : 0.05;
+    const targetDeltaTolerance = targetDelta * toleranceRate;
+    const lowerAcceptableDelta = Math.max(0, targetDelta - targetDeltaTolerance);
+    const upperAcceptableDelta = targetDelta + targetDeltaTolerance;
+    const isInstantFeedbackRound = roundIndex === 0;
+    const checkButton = document.getElementById("checkDeltaButton");
+    const nextRoundButton = document.getElementById("nextDeltaRoundButton");
+    let checkAttempts = 0;
+    let instantFeedbackEnabled = isInstantFeedbackRound;
+    let hasReachedMaximum = false;
+
+    checkButton.hidden = isInstantFeedbackRound;
+    checkButton.disabled = false;
+    checkButton.textContent = "Check My Answer";
+    // Round 3 uses the same Next button to open the Part 3 completion video.
+    nextRoundButton.hidden = false;
+    nextRoundButton.textContent = roundIndex === challengeEpsilons.length - 1 ? "Next" : "Next Round";
+    nextRoundButton.disabled = true;
+    document.getElementById("challengeRoundLabel").textContent =
+        `Round ${roundIndex + 1} of ${challengeEpsilons.length}`;
+
     const minDelta = 0.001;
     const maxDelta = 5;
-    const minLeftX = 1 - maxDelta;       // -4
-    const maxLeftX = 1 - minDelta;       // 0.999
+    const minLeftX = 1 - maxDelta;
+    const maxLeftX = 1 - minDelta;
     let currentLeftX = 1 - initialDelta;
 
     desmosCalculator = Desmos.GraphingCalculator(calculatorElement, {
@@ -871,8 +978,6 @@ function initializeDesmos(A, B, C) {
         showLabel: false
     });
 
-    // Shade the horizontal epsilon-band around the actual limit value L.
-    // Since L = f(1), the band is L - epsilon <= y <= L + epsilon.
     desmosCalculator.setExpression({
         id: "epsilonBand",
         latex: `${limitValue - epsilon}<=y<=${limitValue + epsilon}`,
@@ -881,8 +986,6 @@ function initializeDesmos(A, B, C) {
         lineOpacity: 0
     });
 
-    // Delta interval: 1 - delta <= x <= 1 + delta.
-    // Since p is the left boundary, the right boundary is 2 - p.
     desmosCalculator.setExpression({
         id: "deltaBand",
         latex: "p<=x<=2-p",
@@ -891,7 +994,6 @@ function initializeDesmos(A, B, C) {
         lineOpacity: 0
     });
 
-    // Hidden variable controls the left boundary; the right boundary mirrors it.
     desmosCalculator.setExpression({
         id: "deltaPosition",
         latex: `p=${currentLeftX}`,
@@ -922,9 +1024,6 @@ function initializeDesmos(A, B, C) {
         top: limitValue + 5
     });
 
-    // A narrow, invisible hit area sits directly over the left dashed line.
-    // It captures pointer input only near that line, leaving the rest of Desmos
-    // available for normal panning and zooming.
     const dragRail = document.createElement("div");
     dragRail.className = "delta-line-drag-rail";
     dragRail.setAttribute("aria-label", "Drag the left dashed line to adjust delta");
@@ -934,12 +1033,45 @@ function initializeDesmos(A, B, C) {
     dragRail.setAttribute("aria-valuenow", String(initialDelta));
     calculatorElement.appendChild(dragRail);
 
+    function isDeltaAtMaximum(delta) {
+        return delta >= lowerAcceptableDelta && delta <= upperAcceptableDelta;
+    }
+
     function updateDeltaDisplay() {
         const delta = 1 - currentLeftX;
         document.getElementById("challengeDelta").textContent =
             `δ = ${delta.toFixed(3)}`;
         window.currentChallengeDelta = delta;
         dragRail.setAttribute("aria-valuenow", String(delta));
+
+        const feedback = document.getElementById("challengeFeedback");
+        const isCorrect = isDeltaAtMaximum(delta);
+
+        if (instantFeedbackEnabled) {
+            if (isCorrect) {
+                feedback.textContent = "Great! You found the maximum δ.";
+                feedback.classList.remove("is-error");
+                feedback.classList.add("is-success");
+            } else if (delta < lowerAcceptableDelta) {
+                feedback.textContent = "δ is too small. Increase δ.";
+                feedback.classList.remove("is-success");
+                feedback.classList.add("is-error");
+            } else {
+                feedback.textContent = "δ is too large. Decrease δ.";
+                feedback.classList.remove("is-success");
+                feedback.classList.add("is-error");
+            }
+        } else {
+            feedback.textContent = "Adjust δ, then select Check My Answer.";
+            feedback.classList.remove("is-success", "is-error");
+        }
+
+        // Later rounds require an explicit Check My Answer attempt before
+        // the Next button can become available. After two failed checks,
+        // instant feedback is enabled and can unlock it once the delta is correct.
+        hasReachedMaximum =
+            isCorrect && (isInstantFeedbackRound || instantFeedbackEnabled);
+        nextRoundButton.disabled = !hasReachedMaximum;
     }
 
     function updateDragRailPosition() {
@@ -961,7 +1093,6 @@ function initializeDesmos(A, B, C) {
             y: event.clientY - rect.top
         });
 
-        // Allow delta from 0.001 to 5 while keeping the boundaries symmetric.
         currentLeftX = Math.max(minLeftX, Math.min(maxLeftX, mathPoint.x));
 
         desmosCalculator.setExpression({
@@ -999,6 +1130,70 @@ function initializeDesmos(A, B, C) {
         }
     });
 
+    checkButton.onclick = () => {
+        if (instantFeedbackEnabled || checkAttempts >= 2) return;
+
+        checkAttempts += 1;
+        const delta = 1 - currentLeftX;
+
+        if (isDeltaAtMaximum(delta)) {
+            instantFeedbackEnabled = true;
+            hasReachedMaximum = true;
+            document.getElementById("challengeFeedback").textContent =
+                "Great! You found the maximum δ.";
+            document.getElementById("challengeFeedback").classList.remove("is-error");
+            document.getElementById("challengeFeedback").classList.add("is-success");
+            nextRoundButton.disabled = false;
+            checkButton.disabled = true;
+            checkButton.textContent = "Answer Checked";
+            return;
+        }
+
+        if (checkAttempts < 2) {
+            document.getElementById("challengeFeedback").textContent =
+                delta < lowerAcceptableDelta
+                    ? "Not quite. δ is too small. Try increasing it, then check again."
+                    : "Not quite. δ is too large. Try decreasing it, then check again.";
+            document.getElementById("challengeFeedback").classList.remove("is-success");
+            document.getElementById("challengeFeedback").classList.add("is-error");
+        } else {
+            instantFeedbackEnabled = true;
+            checkButton.disabled = true;
+            checkButton.textContent = "Instant Feedback";
+            document.getElementById("challengeFeedback").textContent =
+                "Instant feedback is now on. Adjust δ until you find the maximum.";
+            updateDeltaDisplay();
+        }
+    };
+
+    nextRoundButton.onclick = () => {
+        if (!hasReachedMaximum) return;
+
+        if (roundIndex < challengeEpsilons.length - 1) {
+            initializeDesmos(A, B, C, roundIndex + 1);
+            return;
+        }
+
+        // Round 3 is complete: show the dedicated completion video section.
+        part3GraphSection.hidden = true;
+        part3CompletedSection.hidden = false;
+        part3CompletedVideo.pause();
+        part3CompletedVideo.currentTime = 0;
+        part3CompletedVideo.load();
+        part3CompletedSubtitleData = [];
+        fetch("Data/learning-subtitles.json")
+            .then(response => {
+                if (!response.ok) throw new Error("Failed to load subtitles.");
+                return response.json();
+            })
+            .then(data => {
+                part3CompletedSubtitleData = data.part3Completed || [];
+                part3CompletedVideo.dispatchEvent(new Event("timeupdate"));
+            })
+            .catch(error => console.error("Part 3 completion subtitle loading error:", error));
+        part3CompletedSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     desmosCalculator.observe("graphpaperBounds", updateDragRailPosition);
 
     document.getElementById("challengeFunction").textContent =
@@ -1023,6 +1218,15 @@ sliderB.addEventListener("input", updateQuadraticFunction);
 sliderC.addEventListener("input", updateQuadraticFunction);
 
 let selectedQuadraticFunction = null;
+let currentChallengeRound = 0;
+
+document.getElementById("nextDeltaRoundButton").addEventListener("click", () => {
+    if (!selectedQuadraticFunction || currentChallengeRound >= 2) return;
+
+    currentChallengeRound += 1;
+    const { A, B, C } = selectedQuadraticFunction;
+    initializeDesmos(A, B, C, currentChallengeRound);
+});
 
 document.getElementById("submitFunctionButton").addEventListener("click", () => {
     const A = Number(sliderA.value);
@@ -1035,6 +1239,7 @@ document.getElementById("submitFunctionButton").addEventListener("click", () => 
     }
 
     selectedQuadraticFunction = { A, B, C };
+    currentChallengeRound = 0;
 
     // Disable coefficient sliders
     sliderA.disabled = true;
@@ -1052,7 +1257,7 @@ document.getElementById("submitFunctionButton").addEventListener("click", () => 
     // Wait until the graph section is visible
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-            initializeDesmos(A, B, C);
+            initializeDesmos(A, B, C, currentChallengeRound);
         });
     });
 
