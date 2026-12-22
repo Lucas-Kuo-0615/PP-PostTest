@@ -1389,6 +1389,7 @@ updateQuadraticFunction();
     const stepCount = document.getElementById("guidedStepCount");
     const progressFill = document.getElementById("guidedProgressFill");
     const nextButton = document.getElementById("guidedNextButton");
+    const keyHint = document.querySelector(".guided-key-hint");
 
     if (!section || !chat || !nextButton) return;
 
@@ -1506,6 +1507,7 @@ updateQuadraticFunction();
         check.hidden = true;
         waitingForAnswer = false;
         nextButton.hidden = false;
+        if (keyHint) keyHint.hidden = false;
         nextButton.textContent = "Next";
         scrollToLatest();
     }
@@ -1557,6 +1559,7 @@ updateQuadraticFunction();
         chat.appendChild(card);
         card.scrollIntoView({ behavior: "smooth", block: "end" });
         nextButton.hidden = true;
+        if (keyHint) keyHint.hidden = true;
         waitingForAnswer = true;
         scrollToLatest();
     }
@@ -1595,6 +1598,7 @@ updateQuadraticFunction();
         card.append(heading, prompt, input, feedback, check);
         chat.appendChild(card);
         nextButton.hidden = true;
+        if (keyHint) keyHint.hidden = true;
         waitingForAnswer = true;
         scrollToLatest();
     }
@@ -1643,6 +1647,7 @@ updateQuadraticFunction();
         card.append(heading, prompt, equation, feedback, check);
         chat.appendChild(card);
         nextButton.hidden = true;
+        if (keyHint) keyHint.hidden = true;
         waitingForAnswer = true;
         scrollToLatest();
     }
@@ -1719,6 +1724,7 @@ updateQuadraticFunction();
         card.append(heading, prompt, equation, feedback, check);
         chat.appendChild(card);
         nextButton.hidden = true;
+        if (keyHint) keyHint.hidden = true;
         waitingForAnswer = true;
         scrollToLatest();
     }
