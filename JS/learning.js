@@ -1433,10 +1433,25 @@ updateQuadraticFunction();
         { role: "student", text: "But we need a range for x, not x². How do we get x by itself?" },
         { role: "teacher", text: "We can take the square root. Since x is close to 1, we are working with positive x-values." },
         { role: "teacher", text: "Taking the square root of all three parts gives us:", math: "\\sqrt{0.81} < x < \\sqrt{1.19}" },
-        { role: "student", text: "The square root of 0.81 is exactly 0.9. What about the other side?" },
+        { role: "teacher", text: "First, let’s work out the left endpoint. What is the square root of 0.81?" },
+        { role: "singleFill", prompt: "Calculate the square root of 0.81.", placeholder: "Enter your answer", answer: "0.9", feedback: "Correct! √0.81 = 0.9." },
+        { role: "student", text: "So the left endpoint is 0.9. What about the other side?" },
         { role: "teacher", text: "The square root of 1.19 is not a neat decimal, so we can use an approximation." },
         { role: "teacher", text: "Using a calculator, we get:", math: "\\sqrt{1.19} \\approx 1.09087" },
-        { role: "teacher", text: "So our interval for x is:", math: "0.9 < x < 1.09087", final: true }
+        { role: "singleFill", prompt: "To 5 decimal places, what is √1.19 approximately?", placeholder: "Enter the approximation", answer: "1.09087", feedback: "Correct! √1.19 ≈ 1.09087." },
+        { role: "teacher", text: "So our interval for x is:", math: "0.9 < x < 1.09087" },
+        { role: "teacher", text: "Now we need to find how far each endpoint is from the centre, x = 1." },
+        { role: "teacher", text: "Let’s calculate the distance to the left endpoint first." },
+        { role: "singleFill", prompt: "What is the distance from 1 to 0.9? Calculate 1 − 0.9.", placeholder: "Left distance", answer: "0.1", feedback: "Correct! The left-hand distance is 0.1." },
+        { role: "teacher", text: "Now calculate the distance from the centre, 1, to the right endpoint." },
+        { role: "singleFill", prompt: "What is the distance from 1 to 1.09087? Calculate 1.09087 − 1.", placeholder: "Right distance", answer: "0.09087", feedback: "Correct! The right-hand distance is 0.09087." },
+        { role: "student", text: "The two distances are different. Which one should we use for δ?" },
+        { role: "question", prompt: "To keep x inside the interval on both sides of 1, which distance determines the largest δ?", options: [
+            { value: "A", label: "The larger distance, 0.1" },
+            { value: "B", label: "The smaller distance, 0.09087" }
+        ], answer: "B", feedback: "Exactly. δ must fit on both sides, so we use the smaller distance." },
+        { role: "teacher", text: "That’s right. δ must not go beyond either endpoint, so we choose the smaller distance." },
+        { role: "teacher", text: "Therefore, the largest δ for this interval is:", math: "\\delta = 0.09087", final: true }
     ];
 
     let currentStep = 0;
@@ -1546,6 +1561,44 @@ updateQuadraticFunction();
         scrollToLatest();
     }
 
+    function addSingleFillQuestion(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Quick calculation";
+        const prompt = document.createElement("p");
+        prompt.textContent = step.prompt;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.placeholder = step.placeholder || "Enter your answer";
+        input.setAttribute("aria-label", step.placeholder || "Enter your answer");
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check answer";
+        check.addEventListener("click", () => {
+            const value = input.value.trim().replace(/−/g, "-");
+            if (value === step.answer) {
+                showCorrectAnswer(card, feedback, check, step.feedback || "That’s correct!");
+            } else {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Check your calculation and try again.";
+            }
+        });
+
+        card.append(heading, prompt, input, feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        waitingForAnswer = true;
+        scrollToLatest();
+    }
+
     function addFillQuestion(step) {
         const card = document.createElement("div");
         card.className = "guided-chat-question guided-fill-question";
@@ -1630,6 +1683,7 @@ updateQuadraticFunction();
 
         if (step.role === "question") addQuestion(step);
         else if (step.role === "fill") addFillQuestion(step);
+        else if (step.role === "singleFill") addSingleFillQuestion(step);
         else addDialogue(step);
 
         currentStep += 1;
@@ -1637,7 +1691,7 @@ updateQuadraticFunction();
             nextButton.hidden = true;
             const done = document.createElement("p");
             done.className = "guided-finish-note";
-            done.textContent = "Great work! You have isolated x² and found the interval it must satisfy.";
+            done.textContent = "Great work! You found the interval for x and used the smaller endpoint distance to determine the largest δ.";
             chat.appendChild(done);
             scrollToLatest();
         } else if (!waitingForAnswer) {
