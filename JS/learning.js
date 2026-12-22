@@ -1429,7 +1429,14 @@ updateQuadraticFunction();
         ], answer: "A", feedback: "Exactly! Adding 1 to all three parts cancels the −1 in the middle." },
         { role: "teacher", text: "Correct. Add 1 to the left side, the middle, and the right side." },
         { role: "fill", prompt: "Find the range of x² after adding 1 to all three parts.", middleText: "x²", leftPlaceholder: "Lower bound", rightPlaceholder: "Upper bound", leftSign: "<", rightSign: "<", leftAnswer: "0.81", rightAnswer: "1.19" },
-        { role: "teacher", text: "Exactly. This tells us that x² must be greater than 0.81 and less than 1.19.", math: "0.81 < x^2 < 1.19", final: true }
+        { role: "teacher", text: "Exactly. This tells us that x² must be greater than 0.81 and less than 1.19.", math: "0.81 < x^2 < 1.19" },
+        { role: "student", text: "But we need a range for x, not x². How do we get x by itself?" },
+        { role: "teacher", text: "We can take the square root. Since x is close to 1, we are working with positive x-values." },
+        { role: "teacher", text: "Taking the square root of all three parts gives us:", math: "\\sqrt{0.81} < x < \\sqrt{1.19}" },
+        { role: "student", text: "The square root of 0.81 is exactly 0.9. What about the other side?" },
+        { role: "teacher", text: "The square root of 1.19 is not a neat decimal, so we can use an approximation." },
+        { role: "teacher", text: "Using a calculator, we get:", math: "\\sqrt{1.19} \\approx 1.09087" },
+        { role: "teacher", text: "So our interval for x is:", math: "0.9 < x < 1.09087", final: true }
     ];
 
     let currentStep = 0;
