@@ -657,7 +657,7 @@ const part4Questions = {
     3: {
         name: "p4q3",
         correctAnswer: "B",
-        feedbackCorrect: "Correct! The interval means x is less than 0.39 away from 4 on the left, or less than 0.41 away on the right.",
+        feedbackCorrect: "Correct! For every x between 3.61 and 4.41, |√x - 2| is less than ε = 0.1.",
         feedbackIncorrect: "Not quite. The interval extends from 3.61 to 4.41 around x = 4. Compare the distances to the two boundaries."
     }
 };
