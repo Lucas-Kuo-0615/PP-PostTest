@@ -112,7 +112,12 @@ const checkpointSets = {
         { id: "p2Q2", time: 62 },
         { id: "p2Q3", time: 84 }
     ],
-    part3: []
+    part3: [],
+    part4: [
+        { id: "p4Q1", time: 34 },
+        { id: "p4Q2", time: 48 },
+        { id: "p4Q3", time: 88 }
+    ]
 };
 
 let currentPart = "part1";
@@ -199,6 +204,8 @@ function enterCheckpoint(id) {
         if (id === "p2Q2") showPart2Question(2);
         if (id === "p2Q3") showPart2Question(3);
 
+    } else if (currentPart === "part4") {
+        // Part 4 checkpoints are short guided pauses in the worked example.
     }
     // Automatically scroll to the checkpoint. 
     scrollToCheckpoint();
@@ -672,13 +679,18 @@ document.getElementById("p2q2NextButton").addEventListener("click", continueVide
 
 document.getElementById("p2q3NextButton").addEventListener("click", continueVideo);
 
+document.getElementById("p4Q1NextButton").addEventListener("click", continueVideo);
+document.getElementById("p4Q2NextButton").addEventListener("click", continueVideo);
+document.getElementById("p4Q3NextButton").addEventListener("click", continueVideo);
+
 video.addEventListener("ended", () => {
 
     activeCheckpoint = {
         id: {
             part1: "stage10",
             part2: "p2End",
-            part3: "p3IntroEnd"
+            part3: "p3IntroEnd",
+            part4: "p4End"
         }[currentPart],
         time: video.duration
     };
@@ -731,6 +743,36 @@ document.addEventListener("part2requested", async () => {
     });
 
     document.getElementById("section-title").textContent = "From Intuitive to Rigorous"
+});
+
+document.addEventListener("part4requested", async () => {
+    currentPart = "part4";
+    checkpoints = checkpointSets.part4;
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+    updatePlayerMode("normal");
+
+    await loadSubtitles("part4");
+
+    const part4Video = "Videos/exact-maximum-delta.mp4";
+    video.pause();
+    video.src = part4Video;
+    video.load();
+
+    document.getElementById("section-title").textContent = "The ε-δ Challenge";
+
+    const startPart4Video = () => {
+        video.currentTime = 0;
+        video.play().catch(error => {
+            console.error("Part 4 video playback error:", error);
+        });
+    };
+
+    if (video.readyState >= 1) {
+        startPart4Video();
+    } else {
+        video.addEventListener("loadedmetadata", startPart4Video, { once: true });
+    }
 });
 
 document.addEventListener("part3requested", async () => {
@@ -1174,24 +1216,11 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
             return;
         }
 
-        // Round 3 is complete: show the dedicated completion video section.
+        // Round 3 is complete: move directly to the Part 4 lesson video.
         part3GraphSection.hidden = true;
-        part3CompletedSection.hidden = false;
-        part3CompletedVideo.pause();
-        part3CompletedVideo.currentTime = 0;
-        part3CompletedVideo.load();
-        part3CompletedSubtitleData = [];
-        fetch("Data/learning-subtitles.json")
-            .then(response => {
-                if (!response.ok) throw new Error("Failed to load subtitles.");
-                return response.json();
-            })
-            .then(data => {
-                part3CompletedSubtitleData = data.part3Completed || [];
-                part3CompletedVideo.dispatchEvent(new Event("timeupdate"));
-            })
-            .catch(error => console.error("Part 3 completion subtitle loading error:", error));
-        part3CompletedSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        part3CompletedSection.hidden = true;
+        learningVideoSection.hidden = false;
+        document.dispatchEvent(new CustomEvent("part4requested"));
     };
 
     desmosCalculator.observe("graphpaperBounds", updateDragRailPosition);
