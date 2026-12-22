@@ -116,7 +116,7 @@ const checkpointSets = {
     part4: [
         { id: "p4Q1", time: 41 },
         { id: "p4Q2", time: 51 },
-        { id: "p4Q3", time: 82 }
+        { id: "p4Q3", time: 83 }
     ]
 };
 
