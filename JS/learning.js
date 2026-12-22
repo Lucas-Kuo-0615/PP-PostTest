@@ -114,9 +114,9 @@ const checkpointSets = {
     ],
     part3: [],
     part4: [
-        { id: "p4Q1", time: 34 },
-        { id: "p4Q2", time: 48 },
-        { id: "p4Q3", time: 88 }
+        { id: "p4Q1", time: 41 },
+        { id: "p4Q2", time: 51 },
+        { id: "p4Q3", time: 82 }
     ]
 };
 
@@ -205,7 +205,8 @@ function enterCheckpoint(id) {
         if (id === "p2Q3") showPart2Question(3);
 
     } else if (currentPart === "part4") {
-        // Part 4 checkpoints are short guided pauses in the worked example.
+        if (id === "p4Q2") showPart4Question(2);
+        if (id === "p4Q3") showPart4Question(3);
     }
     // Automatically scroll to the checkpoint. 
     scrollToCheckpoint();
@@ -644,6 +645,86 @@ function displayFeedback(elementId, result) {
     feedback.textContent = result.feedback;
 
 }
+
+// Part 4 multiple-choice checkpoints
+const part4Questions = {
+    2: {
+        name: "p4q2",
+        correctAnswer: "C",
+        feedbackCorrect: "Correct! Start with |√x - 2| < 0.1 because ε measures the distance between f(x) = √x and L = 2.",
+        feedbackIncorrect: "Not quite. ε measures the distance between the function value √x and the limit value 2."
+    },
+    3: {
+        name: "p4q3",
+        correctAnswer: "B",
+        feedbackCorrect: "Correct! The interval means x is less than 0.39 away from 4 on the left, or less than 0.41 away on the right.",
+        feedbackIncorrect: "Not quite. The interval extends from 3.61 to 4.41 around x = 4. Compare the distances to the two boundaries."
+    }
+};
+
+function showPart4Question(questionNumber) {
+    const question = part4Questions[questionNumber];
+    const saved = sessionStorage.getItem(`learning_p4q${questionNumber}`);
+    const inputs = document.querySelectorAll(`input[name="${question.name}"]`);
+    const checkButton = document.getElementById(`p4Q${questionNumber}CheckButton`);
+    const nextButton = document.getElementById(`p4Q${questionNumber}NextButton`);
+
+    inputs.forEach(input => {
+        input.disabled = false;
+        input.checked = false;
+    });
+
+    document.getElementById(`p4Q${questionNumber}Feedback`).hidden = true;
+
+    if (saved) {
+        const result = JSON.parse(saved);
+        const selected = document.querySelector(`input[name="${question.name}"][value="${result.answer}"]`);
+        if (selected) selected.checked = true;
+        inputs.forEach(input => input.disabled = true);
+        displayFeedback(`p4Q${questionNumber}Feedback`, result);
+        checkButton.hidden = true;
+        nextButton.disabled = false;
+    } else {
+        checkButton.hidden = false;
+        nextButton.disabled = true;
+    }
+}
+
+[2, 3].forEach(questionNumber => {
+    const question = part4Questions[questionNumber];
+    document.getElementById(`p4Q${questionNumber}CheckButton`).addEventListener("click", () => {
+        const selected = document.querySelector(`input[name="${question.name}"]:checked`);
+        if (!selected) return;
+
+        const correct = selected.value === question.correctAnswer;
+        const result = {
+            answer: selected.value,
+            correct,
+            feedback: correct ? question.feedbackCorrect : question.feedbackIncorrect
+        };
+
+        sessionStorage.setItem(`learning_p4q${questionNumber}`, JSON.stringify(result));
+        document.querySelectorAll(`input[name="${question.name}"]`).forEach(input => input.disabled = true);
+        displayFeedback(`p4Q${questionNumber}Feedback`, result);
+        document.getElementById(`p4Q${questionNumber}CheckButton`).hidden = true;
+        document.getElementById(`p4Q${questionNumber}NextButton`).disabled = false;
+    });
+});
+
+document.getElementById("nextMissionButton").addEventListener("click", () => {
+    currentPart = "part5";
+    checkpoints = [];
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+    video.pause();
+    updatePlayerMode("normal");
+    learningVideoSection.hidden = true;
+    part3GraphSection.hidden = true;
+    part3CompletedSection.hidden = true;
+    document.getElementById("guidedSolvingSection").hidden = false;
+    document.getElementById("section-title").textContent = "Guided Solving";
+    document.getElementById("guidedSolvingSection").scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 function continueVideo() {
 
