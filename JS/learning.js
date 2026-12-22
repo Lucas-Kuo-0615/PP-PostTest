@@ -1420,7 +1420,7 @@ updateQuadraticFunction();
         { role: "teacher", text: "An absolute value less than 0.19 means the expression is between −0.19 and 0.19." },
         { role: "student", text: "So we need to put those two boundary values on either side of x² − 1?" },
         { role: "teacher", text: "That’s right. Let’s write the double inequality." },
-        { role: "fill", prompt: "Complete the inequality. Choose the correct signs and enter the two boundary values.", leftPlaceholder: "Left value", rightPlaceholder: "Right value", leftSign: "<", rightSign: "<", leftAnswer: "-0.19", rightAnswer: "0.19" },
+        { role: "fill", prompt: "Complete the inequality. Choose the correct signs and enter the two boundary values.", middleText: "x² − 1", leftPlaceholder: "Left value", rightPlaceholder: "Right value", leftSign: "<", rightSign: "<", leftAnswer: "-0.19", rightAnswer: "0.19" },
         { role: "student", text: "Now how can we get x² by itself in the middle?" },
         { role: "teacher", text: "We need to undo the subtraction of 1. Which operation should we use?" },
         { role: "question", prompt: "What operation should we apply to all three parts?", options: [
@@ -1428,7 +1428,7 @@ updateQuadraticFunction();
             { value: "B", label: "Multiply by 1" }
         ], answer: "A", feedback: "Exactly! Adding 1 to all three parts cancels the −1 in the middle." },
         { role: "teacher", text: "Correct. Add 1 to the left side, the middle, and the right side." },
-        { role: "fill", prompt: "Find the range of x² after adding 1 to all three parts.", leftPlaceholder: "Lower bound", rightPlaceholder: "Upper bound", leftSign: "<", rightSign: "<", leftAnswer: "0.81", rightAnswer: "1.19" },
+        { role: "fill", prompt: "Find the range of x² after adding 1 to all three parts.", middleText: "x²", leftPlaceholder: "Lower bound", rightPlaceholder: "Upper bound", leftSign: "<", rightSign: "<", leftAnswer: "0.81", rightAnswer: "1.19" },
         { role: "teacher", text: "Exactly. This tells us that x² must be greater than 0.81 and less than 1.19.", math: "0.81 < x^2 < 1.19", final: true }
     ];
 
@@ -1567,7 +1567,7 @@ updateQuadraticFunction();
         leftSign.value = step.leftSign;
 
         const middle = document.createElement("span");
-        middle.textContent = "x² − 1";
+        middle.textContent = step.middleText;
 
         const rightSign = document.createElement("select");
         rightSign.setAttribute("aria-label", "Second inequality sign");
