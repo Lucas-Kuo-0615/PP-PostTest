@@ -1452,11 +1452,15 @@ updateQuadraticFunction();
             { value: "B", label: "The smaller distance, 0.09087" }
         ], answer: "B", feedback: "Exactly. δ must fit on both sides, so we use the smaller distance." },
         { role: "teacher", text: "That’s right. δ must not go beyond either endpoint, so we choose the smaller distance." },
-        { role: "teacher", text: "Therefore, the largest δ for this interval is:", math: "\\delta_{\\max} = 0.09087", final: true }
+        { role: "teacher", text: "Therefore, the largest δ for this interval is:", math: "\\delta_{\\max} = 0.09087" },
+        { role: "teacher", text: "Let’s use Desmos to visualize what we have just worked out." },
+        { role: "visual", title: "Visualizing our result", text: "The curve is f(x) = x² + 1. The horizontal band shows values within ε = 0.19 of 2. The vertical boundaries show the x-interval we found. Notice how the interval is not perfectly balanced around x = 1, so the smaller distance determines δ." },
+        { role: "teacher", text: "Here is a quick summary of what we did." , final: true }
     ];
 
     let currentStep = 0;
     let waitingForAnswer = false;
+    let part5Complete = false;
 
     function scrollToLatest() {
         requestAnimationFrame(() => {
@@ -1509,6 +1513,38 @@ updateQuadraticFunction();
         nextButton.hidden = false;
         if (keyHint) keyHint.hidden = false;
         nextButton.textContent = "Next";
+        scrollToLatest();
+    }
+
+    function addVisual(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-visual-summary";
+        const heading = document.createElement("h2");
+        heading.textContent = step.title;
+        const description = document.createElement("p");
+        description.textContent = step.text;
+
+        const graph = document.createElement("iframe");
+        graph.className = "guided-desmos-frame";
+        graph.title = "Desmos Graphing Calculator";
+        graph.src = "https://www.desmos.com/calculator?lang=en";
+        graph.loading = "lazy";
+        graph.setAttribute("allowfullscreen", "");
+        graph.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+
+        const instructions = document.createElement("p");
+        instructions.className = "guided-desmos-instructions";
+        instructions.textContent = "In Desmos, enter: y = x^2 + 1, y = 1.81, y = 2.19, x = 0.9, x = 1.09087, and x = 1. The shaded horizontal band represents the allowed ε-range; the vertical lines mark the x-interval.";
+        const summary = document.createElement("div");
+        summary.className = "guided-summary-list";
+        summary.innerHTML = "<h3>What we found</h3><ul><li>Start with |f(x) − 2| &lt; 0.19.</li><li>Rewrite it as 1.81 &lt; x² + 1 &lt; 2.19.</li><li>Solve for x: 0.9 &lt; x &lt; 1.09087.</li><li>Distances from x = 1: left = 0.1, right = 0.09087.</li><li>Choose the smaller distance: δmax = 0.09087.</li></ul>";
+        const link = document.createElement("a");
+        link.href = "https://www.desmos.com/calculator";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open Desmos in a new tab";
+        card.append(heading, description, graph, instructions, summary, link);
+        chat.appendChild(card);
         scrollToLatest();
     }
 
@@ -1739,14 +1775,17 @@ updateQuadraticFunction();
         else if (step.role === "fill") addFillQuestion(step);
         else if (step.role === "singleFill") addSingleFillQuestion(step);
         else if (step.role === "pairFill") addPairFillQuestion(step);
+        else if (step.role === "visual") addVisual(step);
         else addDialogue(step);
 
         currentStep += 1;
         if (step.final) {
-            nextButton.hidden = true;
+            part5Complete = true;
+            nextButton.hidden = false;
+            nextButton.textContent = "Next Part";
             const done = document.createElement("p");
             done.className = "guided-finish-note";
-            done.textContent = "Great work! You found the interval for x and used the smaller endpoint distance to determine the largest δ.";
+            done.textContent = "Great work! You have completed Guided Solving. Select Next Part to continue.";
             chat.appendChild(done);
             scrollToLatest();
         } else if (!waitingForAnswer) {
@@ -1756,11 +1795,18 @@ updateQuadraticFunction();
 
     nextButton.addEventListener("click", () => {
         if (section.hidden || waitingForAnswer) return;
+        if (part5Complete) {
+            section.hidden = true;
+            const nextSection = document.getElementById("linearProofSection");
+            if (nextSection) nextSection.hidden = false;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
         renderNextStep();
     });
 
     document.addEventListener("keydown", event => {
-        if (event.key !== "Enter" || section.hidden || event.repeat) return;
+        if (event.key !== "Enter" || section.hidden || event.repeat || part5Complete) return;
         if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
             if (waitingForAnswer) return;
         }
