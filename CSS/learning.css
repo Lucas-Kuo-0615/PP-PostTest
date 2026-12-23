@@ -639,7 +639,7 @@ body {
     width: 6%;
     height: 100%;
     border-radius: inherit;
-    background: #58A66A;
+    background: #244A73;
     transition: width 220ms ease;
 }
 
@@ -679,9 +679,9 @@ body {
 }
 
 .guided-chat-row.student .guided-chat-avatar {
-    border-color: #E8D9F4;
-    background: #F3EAF9;
-    color: #8652A8;
+    border-color: #B8D2EA;
+    background: #EAF2F8;
+    color: #244A73;
 }
 
 .guided-chat-bubble {
@@ -767,7 +767,7 @@ body {
 }
 
 .guided-feedback.correct {
-    color: #267344;
+    color: #245B8F;
 }
 
 .guided-feedback.incorrect {
@@ -780,7 +780,7 @@ body {
     padding: 12px 22px;
     border: 0;
     border-radius: 10px;
-    background: #58A66A;
+    background: #244A73;
     color: #FFFFFF;
     font-size: 16px;
     font-weight: 800;
@@ -789,7 +789,7 @@ body {
 
 .guided-chat-question button:hover,
 .guided-actions button:hover {
-    background: #438B55;
+    background: #193957;
 }
 
 .guided-actions {
@@ -808,7 +808,7 @@ body {
 .guided-finish-note {
     align-self: center;
     margin: 14px 0;
-    color: #267344;
+    color: #245B8F;
     font-weight: 700;
     text-align: center;
 }
