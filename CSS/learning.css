@@ -969,3 +969,58 @@ body {
         font-size: 14px;
     }
 }
+
+
+/* Part 5 Desmos visualization and recap */
+.guided-desmos-frame {
+    display: block;
+    width: 100%;
+    height: 480px;
+    margin: 18px 0 12px;
+    border: 1px solid #D9E2EC;
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+.guided-desmos-instructions {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #F1F5F9;
+    color: #334155;
+    font-size: 15px;
+}
+
+.guided-summary-list {
+    margin: 18px 0;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: #F7FAFC;
+    color: #172B4D;
+}
+
+.guided-summary-list h3 {
+    margin: 0 0 8px;
+}
+
+.guided-summary-list ul {
+    margin: 8px 0 0;
+    padding-left: 22px;
+    line-height: 1.8;
+}
+
+.guided-visual-summary > a {
+    display: inline-block;
+    color: #245B8F;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .guided-desmos-frame {
+        height: 360px;
+    }
+
+    .guided-summary-list {
+        padding: 14px;
+    }
+}
