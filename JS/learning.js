@@ -1467,8 +1467,10 @@ updateQuadraticFunction();
             { id: "summary-left-boundary", latex: "x=0.9", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 },
             { id: "summary-right-boundary", latex: "x=1.09087", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 }
         ] },
-        { role: "summary", text: "Finally, compare both distances from the centre x = 1. The left distance is 0.1, while the right distance is 0.09087. The smaller distance controls δ, so δ max is 0.09087.", expressions: [
+        { role: "summary", text: "Finally, compare both distances from the centre x = 1. The left endpoint (0.9, 0.81) and its distance 0.1 are shown in green, while the right endpoint (1.09087, 1.19) and its distance 0.09087 are shown in blue. The smaller distance controls δ, so δ max is 0.09087.", expressions: [
             { id: "summary-center-line", latex: "x=1", color: "#E08A45", lineWidth: 2 },
+            { id: "summary-left-endpoint", latex: "(0.9,0.81)", color: "#16A34A", pointSize: 8, showLabel: true, label: "(0.9, 0.81)", labelPlacement: "below" },
+            { id: "summary-right-endpoint", latex: "(1.09087,1.19)", color: "#2563EB", pointSize: 8, showLabel: true, label: "(1.09087, 1.19)", labelPlacement: "above" },
             { id: "summary-left-distance", latex: "y=2.35\\{0.9\\le x\\le 1\\}", color: "#16A34A", lineWidth: 4 },
             { id: "summary-right-distance", latex: "y=2.55\\{1\\le x\\le 1.09087\\}", color: "#2563EB", lineWidth: 4 },
             { id: "summary-left-start", latex: "(0.9,2.35)", color: "#16A34A", pointSize: 5 },
