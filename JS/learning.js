@@ -1469,8 +1469,8 @@ updateQuadraticFunction();
         ] },
         { role: "summary", text: "Finally, compare both distances from the centre x = 1. The left distance is 0.1, while the right distance is 0.09087. The smaller distance controls δ, so δ max is 0.09087.", expressions: [
             { id: "summary-center-line", latex: "x=1", color: "#E08A45", lineWidth: 2 },
-            { id: "summary-left-distance", latex: "y=2.35\\\{0.9\\le x\\le 1\\}", color: "#16A34A", lineWidth: 4 },
-            { id: "summary-right-distance", latex: "y=2.55\\\{1\\le x\\le 1.09087\\}", color: "#2563EB", lineWidth: 4 },
+            { id: "summary-left-distance", latex: "y=2.35\{0.9\le x\le 1\}", color: "#16A34A", lineWidth: 4 },
+            { id: "summary-right-distance", latex: "y=2.55\{1\le x\le 1.09087\}", color: "#2563EB", lineWidth: 4 },
             { id: "summary-left-label", latex: "(0.95,2.35)", color: "#16A34A", showLabel: true, label: "0.1", pointOpacity: 0, labelSize: "1.2" },
             { id: "summary-right-label", latex: "(1.045435,2.55)", color: "#2563EB", showLabel: true, label: "0.09087", pointOpacity: 0, labelSize: "1.2" }
         ], final: true }
@@ -1565,7 +1565,7 @@ updateQuadraticFunction();
                 trace: false,
                 fontSize: 16
             });
-            guidedDesmos.setMathBounds({ left: 0.65, right: 1.35, bottom: 1.55, top: 2.45 });
+            guidedDesmos.setMathBounds({ left: 0.65, right: 1.35, bottom: 1.5, top: 2.8 });
         }
         if (guidedDesmos && Array.isArray(step.expressions)) {
             step.expressions.forEach(expression => guidedDesmos.setExpression(expression));
