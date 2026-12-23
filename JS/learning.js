@@ -1571,7 +1571,7 @@ updateQuadraticFunction();
                 trace: false,
                 fontSize: 16
             });
-            guidedDesmos.setMathBounds({ left: 0.65, right: 1.35, bottom: 1.5, top: 2.8 });
+            guidedDesmos.setMathBounds({ left: 0.65, right: 1.35, bottom: 0.6, top: 2.8 });
         }
         if (guidedDesmos && Array.isArray(step.expressions)) {
             step.expressions.forEach(expression => guidedDesmos.setExpression(expression));
@@ -1812,6 +1812,7 @@ updateQuadraticFunction();
         currentStep += 1;
         if (step.final) {
             part5Complete = true;
+            if (keyHint) keyHint.textContent = "Tip: Press Next to continue to the next step.";
             nextButton.hidden = false;
             nextButton.textContent = "Next Part";
             const done = document.createElement("p");
