@@ -1832,15 +1832,21 @@ updateQuadraticFunction();
 
     document.addEventListener("keydown", event => {
         if (event.key !== "Enter" || section.hidden || event.repeat || part5Complete) return;
-        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
-            if (waitingForAnswer) return;
-        }
-        event.preventDefault();
+
         if (waitingForAnswer) {
+            // Let a focused button keep its native Enter behavior.
+            if (event.target instanceof HTMLButtonElement) return;
+
             const check = chat.querySelector(".guided-chat-question button:not([hidden])");
-            check?.click();
+            if (check) {
+                event.preventDefault();
+                check.click();
+            }
             return;
         }
+
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+        event.preventDefault();
         nextButton.click();
     });
 
