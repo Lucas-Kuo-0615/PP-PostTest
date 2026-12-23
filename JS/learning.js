@@ -1446,7 +1446,7 @@ updateQuadraticFunction();
         { role: "teacher", text: "Let’s calculate the distance from the centre to the left endpoint first." },
         { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the left endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "1", rightAnswer: "0.9", feedback: "Correct setup! Now subtract 0.9 from 1." },
         { role: "teacher", text: "The left-hand distance is:", math: "1 - 0.9 = 0.1" },
-        { role: "teacher", text: "Now let’s calculate the distance from the centre x = 1 to the right endpoint." },
+        { role: "teacher", text: "Now let’s calculate the distance from the centre x = 1 to the right endpoint. Remember the right endpoint is the value of √1.19.", math: "\\sqrt{1.19} \\approx 1.09087" },
         { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the right endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "1.09087", rightAnswer: "1", feedback: "Correct setup! Now subtract 1 from the right endpoint." },
         { role: "teacher", text: "Using the approximation for the right endpoint, the right-hand distance is:", math: "1.09087 - 1 = 0.09087" },
         { role: "student", text: "The two distances are different. Which one should we use for δ?" },
@@ -1475,8 +1475,8 @@ updateQuadraticFunction();
             { id: "summary-left-end", latex: "(1,2.35)", color: "#16A34A", pointSize: 5 },
             { id: "summary-right-start", latex: "(1,2.55)", color: "#2563EB", pointSize: 5 },
             { id: "summary-right-end", latex: "(1.09087,2.55)", color: "#2563EB", pointSize: 5 },
-            { id: "summary-left-label", latex: "(0.95,2.35)", color: "#16A34A", showLabel: true, label: "0.1", pointOpacity: 0, labelSize: "1.2" },
-            { id: "summary-right-label", latex: "(1.045435,2.55)", color: "#2563EB", showLabel: true, label: "0.09087", pointOpacity: 0, labelSize: "1.2" }
+            { id: "summary-left-label", latex: "(0.95,2.35)", color: "#16A34A", showLabel: true, label: "0.1", pointOpacity: 0.01, labelSize: "1.5", labelOrientation: "above" },
+            { id: "summary-right-label", latex: "(1.045435,2.55)", color: "#2563EB", showLabel: true, label: "0.09087", pointOpacity: 0.01, labelSize: "1.5", labelOrientation: "above" }
         ], final: true }
     ];
 
