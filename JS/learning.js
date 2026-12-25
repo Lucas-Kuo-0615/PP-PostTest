@@ -46,58 +46,9 @@ const functionInstruction = document.getElementById("functionInstruction");
 
 const learningVideoSection = document.getElementById("learningVideoSection");
 const part3GraphSection = document.getElementById("part3GraphSection");
-const part3CompletedSection = document.getElementById("part3CompletedSection");
-const part3CompletedVideo = document.getElementById("part3CompletedVideo");
-const part3CompletedPlayPauseButton = document.getElementById("part3CompletedPlayPauseButton");
-const part3CompletedBackwardButton = document.getElementById("part3CompletedBackwardButton");
-const part3CompletedForwardButton = document.getElementById("part3CompletedForwardButton");
-let part3CompletedSubtitleData = [];
-
 // Initial display state
 learningVideoSection.hidden = false;
 part3GraphSection.hidden = true;
-part3CompletedSection.hidden = true;
-
-part3CompletedVideo.addEventListener("timeupdate", () => {
-    const subtitle = part3CompletedSubtitleData.find(item =>
-        part3CompletedVideo.currentTime >= item.start &&
-        part3CompletedVideo.currentTime < item.end
-    );
-
-    document.getElementById("part3CompletedSubtitleMain").textContent =
-        subtitle?.mainText || "";
-    document.getElementById("part3CompletedSubtitleSupplementary").textContent =
-        subtitle?.supplementaryText || "";
-});
-
-part3CompletedPlayPauseButton.addEventListener("click", () => {
-    if (part3CompletedVideo.paused) {
-        part3CompletedVideo.play().catch(error =>
-            console.error("Part 3 completion video playback error:", error)
-        );
-    } else {
-        part3CompletedVideo.pause();
-    }
-});
-
-part3CompletedVideo.addEventListener("play", () => {
-    part3CompletedPlayPauseButton.textContent = "Pause";
-});
-
-part3CompletedVideo.addEventListener("pause", () => {
-    part3CompletedPlayPauseButton.textContent = "Play";
-});
-
-part3CompletedBackwardButton.addEventListener("click", () => {
-    part3CompletedVideo.currentTime = Math.max(0, part3CompletedVideo.currentTime - 5);
-});
-
-part3CompletedForwardButton.addEventListener("click", () => {
-    part3CompletedVideo.currentTime = Math.min(
-        part3CompletedVideo.duration || 0,
-        part3CompletedVideo.currentTime + 5
-    );
-});
 
 
 
@@ -720,7 +671,6 @@ document.getElementById("nextMissionButton").addEventListener("click", () => {
     updatePlayerMode("normal");
     learningVideoSection.hidden = true;
     part3GraphSection.hidden = true;
-    part3CompletedSection.hidden = true;
     document.getElementById("guidedSolvingSection").hidden = false;
     document.getElementById("section-title").textContent = "Guided Solving";
     document.getElementById("guidedSolvingSection").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1299,7 +1249,6 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
 
         // Round 3 is complete: move directly to the Part 4 lesson video.
         part3GraphSection.hidden = true;
-        part3CompletedSection.hidden = true;
         learningVideoSection.hidden = false;
         document.dispatchEvent(new CustomEvent("part4requested"));
     };
@@ -1380,3 +1329,566 @@ document.getElementById("submitFunctionButton").addEventListener("click", () => 
 // Display the initial function
 updateQuadraticFunction();
 
+
+ 
+// Part 5: sequential teacher-student dialogue
+(() => {
+    const section = document.getElementById("guidedSolvingSection");
+    const chat = document.getElementById("guidedChat");
+    const stepCount = document.getElementById("guidedStepCount");
+    const progressFill = document.getElementById("guidedProgressFill");
+    const nextButton = document.getElementById("guidedNextButton");
+    const keyHint = document.querySelector(".guided-key-hint");
+    const desmosDock = document.getElementById("guidedDesmosDock");
+    const desmosElement = document.getElementById("guidedDesmosCalculator");
+    let guidedDesmos = null;
+    let activeVisualCard = null;
+    let activeVisualExpressions = [];
+
+    if (!section || !chat || !nextButton) return;
+
+    const steps = [
+        { role: "teacher", text: "Let’s begin by identifying what we need to find." },
+        { role: "student", text: "We need the largest δ that keeps x close to 1, right?" },
+        { role: "teacher", text: "Exactly. We’ll use the ε-condition to work out how large δ can be." },
+        { role: "teacher", text: "Let’s start with the function for today’s mission." },
+        { role: "teacher", text: "We are given this function:", math: "f(x) = x^2 + 1" },
+        { role: "student", text: "And the point we are looking at is x = 1, right?" },
+        { role: "teacher", text: "That’s right, because when x = 1, the function value is 2.", math: "f(1) = 1^2 + 1 = 2" },
+        { role: "teacher", text: "So we want x to stay close to 1, while f(x) stays close to 2." },
+        { role: "student", text: "How close does the function value need to be?" },
+        { role: "teacher", text: "The question gives us ε = 0.19.", math: "\\varepsilon = 0.19" },
+        { role: "teacher", text: "That means the distance between f(x) and 2 must be less than 0.19." },
+        { role: "question", prompt: "Which inequality expresses that the function value must stay within 0.19 of 2?", options: [
+            { value: "A", label: "|x − 1| < 0.19" },
+            { value: "B", label: "|f(x) − 2| < 0.19" },
+            { value: "C", label: "|f(x) − 1| < 0.19" }
+        ], answer: "B" },
+        { role: "student", text: "Got it! ε measures the distance between the function value and the target value." },
+        { role: "teacher", text: "Exactly. We can write that requirement as:", math: "|f(x) - 2| < 0.19" },
+        { role: "teacher", text: "Now let’s replace f(x) with the function we were given." },
+        { role: "teacher", text: "And we get:", math: "|x^2 + 1 - 2| < 0.19" },
+        { role: "visual", title: "Visualize the ε-condition", text: "The curve y = x² + 1 passes through (1, 2). The shaded horizontal band shows the allowed function values, from 1.81 to 2.19.", expressions: [
+            { id: "stage-function", latex: "y=x^2+1", color: "#244A73", lineWidth: 3 },
+            { id: "stage-center", latex: "(1,2)", color: "#E08A45", pointSize: 8, showLabel: true, label: "(1, 2)", labelPlacement: "above" },
+            { id: "stage-epsilon-band", latex: "1.81\\le y\\le 2.19", color: "#60A5A5", lineOpacity: 0.18, fillOpacity: 0.18 }
+        ] },
+
+        // Steps 17–28: simplify and isolate x squared
+        { role: "student", text: "Can we simplify the expression inside the absolute value to x² − 1?" },
+        { role: "teacher", text: "Exactly!", math: "|x^2 - 1| < 0.19" },
+        { role: "teacher", text: "An absolute value less than 0.19 means the expression is between −0.19 and 0.19." },
+        { role: "student", text: "So we need to put those two boundary values on either side of x² − 1?" },
+        { role: "teacher", text: "That’s right. Let’s write the compound inequality." },
+        { role: "fill", prompt: "Complete the inequality. Choose the correct signs and enter the two boundary values.", middleText: "x² − 1", leftPlaceholder: "Left value", rightPlaceholder: "Right value", leftSign: "<", rightSign: "<", leftAnswer: "-0.19", rightAnswer: "0.19" },
+        { role: "student", text: "Now how can we get x² by itself in the middle?" },
+        { role: "teacher", text: "We need to undo the subtraction of 1. Which operation should we use?" },
+        { role: "question", prompt: "What operation should we apply to all three parts?", options: [
+            { value: "A", label: "Add 1" },
+            { value: "B", label: "Multiply by 1" }
+        ], answer: "A", feedback: "Exactly! Adding 1 to all three parts cancels the −1 in the middle." },
+        { role: "teacher", text: "Correct. Add 1 to the left side, the middle, and the right side." },
+        { role: "fill", prompt: "Find the range of x² after adding 1 to all three parts.", middleText: "x²", leftPlaceholder: "Lower bound", rightPlaceholder: "Upper bound", leftSign: "<", rightSign: "<", leftAnswer: "0.81", rightAnswer: "1.19" },
+        { role: "teacher", text: "Exactly. This tells us that x² must be greater than 0.81 and less than 1.19.", math: "0.81 < x^2 < 1.19" },
+        { role: "student", text: "But we need a range for x, not x². How do we get x by itself?" },
+        { role: "teacher", text: "We can take the square root. Since x is close to 1, we are working with positive x-values." },
+        { role: "teacher", text: "Taking the square root of all three parts gives us:", math: "\\sqrt{0.81} < x < \\sqrt{1.19}" },
+        { role: "singleFill", prompt: "Calculate the square root of 0.81.", placeholder: "Enter your answer", answer: "0.9", feedback: "Correct! √0.81 = 0.9." },
+        { role: "student", text: "So the left endpoint is 0.9. What about the other side?" },
+        { role: "teacher", text: "The square root of 1.19 is not a neat decimal, so we can use an approximation." },
+        { role: "teacher", text: "Using a calculator, we get:", math: "\\sqrt{1.19} \\approx 1.09087" },
+        { role: "teacher", text: "So our interval for x is:", math: "0.9 < x < \\sqrt{1.19}" },
+        { role: "visual", title: "Visualize the x-interval", text: "The curve enters and leaves the ε-band at x = 0.9 and x ≈ 1.09087. These boundaries give the interval that keeps the function value within the allowed range.", expressions: [
+            { id: "stage-function", latex: "y=x^2+1", color: "#244A73", lineWidth: 3 },
+            { id: "stage-center", latex: "(1,2)", color: "#E08A45", pointSize: 8, showLabel: true, label: "(1, 2)", labelPlacement: "above" },
+            { id: "stage-epsilon-band", latex: "1.81\\le y\\le 2.19", color: "#60A5A5", lineOpacity: 0.18, fillOpacity: 0.18 },
+            { id: "stage-left-boundary", latex: "x=0.9", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 },
+            { id: "stage-right-boundary", latex: "x=1.09087", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 }
+        ] },
+        { role: "teacher", text: "Now we need to find how far each endpoint is from the centre, x = 1." },
+        { role: "teacher", text: "Let’s calculate the distance from the centre to the left endpoint first." },
+        { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the left endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "1", rightAnswer: "0.9", feedback: "Correct setup! Now subtract 0.9 from 1." },
+        { role: "teacher", text: "The left-hand distance is:", math: "1 - 0.9 = 0.1" },
+        { role: "teacher", text: "Now let’s calculate the distance from the centre x = 1 to the right endpoint. Remember the right endpoint is the value of √1.19.", math: "\\sqrt{1.19} \\approx 1.09087" },
+        { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the right endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "1.09087", rightAnswer: "1", feedback: "Correct setup! Now subtract 1 from the right endpoint." },
+        { role: "teacher", text: "Using the approximation for the right endpoint, the right-hand distance is:", math: "1.09087 - 1 = 0.09087" },
+        { role: "student", text: "The two distances are different. Which one should we use for δ?" },
+        { role: "question", prompt: "To keep x inside the interval on both sides of 1, which distance determines the largest δ?", options: [
+            { value: "A", label: "The larger distance, 0.1" },
+            { value: "B", label: "The smaller distance, 0.09087" }
+        ], answer: "B", feedback: "Exactly. δ must fit on both sides, so we use the smaller distance." },
+        { role: "teacher", text: "That’s right. δ must not go beyond either endpoint, so we choose the smaller distance." },
+        { role: "teacher", text: "Therefore, the largest δ for this interval is:", math: "\\delta_{\\max} = 0.09087" },
+        { role: "visual", title: "Visualize the largest δ", text: "Compare both distances from x = 1. The left distance is 0.1 and the right distance is 0.09087. The smaller distance determines the largest δ.", expressions: [
+            { id: "stage-function", latex: "y=x^2+1", color: "#244A73", lineWidth: 3 },
+            { id: "stage-center", latex: "(1,2)", color: "#E08A45", pointSize: 8, showLabel: true, label: "(1, 2)", labelPlacement: "above" },
+            { id: "stage-epsilon-band", latex: "1.81\\le y\\le 2.19", color: "#60A5A5", lineOpacity: 0.18, fillOpacity: 0.18 },
+            { id: "stage-left-boundary", latex: "x=0.9", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 },
+            { id: "stage-right-boundary", latex: "x=1.09087", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 },
+            { id: "stage-center-line", latex: "x=1", color: "#E08A45", lineWidth: 2 },
+            { id: "stage-left-endpoint", latex: "(0.9,1.81)", color: "#16A34A", pointSize: 8, showLabel: true, label: "(0.9, 1.81)", labelPlacement: "below" },
+            { id: "stage-right-endpoint", latex: "(1.09087,2.19)", color: "#2563EB", pointSize: 8, showLabel: true, label: "(1.09087, 2.19)", labelPlacement: "above" },
+            { id: "stage-left-distance", latex: "y=2.35\\{0.9\\le x\\le 1\\}", color: "#16A34A", lineWidth: 4 },
+            { id: "stage-right-distance", latex: "y=2.55\\{1\\le x\\le 1.09087\\}", color: "#2563EB", lineWidth: 4 },
+            { id: "stage-left-start", latex: "(0.9,2.35)", color: "#16A34A", pointSize: 5 },
+            { id: "stage-left-end", latex: "(1,2.35)", color: "#16A34A", pointSize: 5 },
+            { id: "stage-right-start", latex: "(1,2.55)", color: "#2563EB", pointSize: 5 },
+            { id: "stage-right-end", latex: "(1.09087,2.55)", color: "#2563EB", pointSize: 5 },
+            { id: "stage-left-label", latex: "(0.95,2.35)", color: "#16A34A", showLabel: true, label: "0.1", pointOpacity: 0.01, labelSize: "1.5", labelOrientation: "above" },
+            { id: "stage-right-label", latex: "(1.045435,2.55)", color: "#2563EB", showLabel: true, label: "0.09087", pointOpacity: 0.01, labelSize: "1.5", labelOrientation: "above" }
+        ], final: true }
+    ];
+
+    let currentStep = 0;
+    let waitingForAnswer = false;
+    let part5Complete = false;
+
+    function scrollToLatest() {
+        requestAnimationFrame(() => {
+            chat.scrollTop = chat.scrollHeight;
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        });
+    }
+
+    function addDialogue(step) {
+        const row = document.createElement("div");
+        row.className = `guided-chat-row ${step.role}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = "guided-chat-avatar";
+        avatar.textContent = step.role === "teacher" ? "T" : "S";
+        avatar.setAttribute("aria-hidden", "true");
+
+        const bubble = document.createElement("div");
+        bubble.className = "guided-chat-bubble";
+
+        const name = document.createElement("span");
+        name.className = "guided-chat-name";
+        name.textContent = step.role === "teacher" ? "Teacher" : "Student";
+
+        const text = document.createElement("p");
+        text.className = "guided-chat-text";
+        text.textContent = step.text;
+        bubble.append(name, text);
+
+        if (step.math) {
+            const equation = document.createElement("div");
+            equation.className = "guided-chat-math";
+            equation.textContent = `\\(${step.math}\\)`;
+            bubble.appendChild(equation);
+        }
+
+        row.append(avatar, bubble);
+        chat.appendChild(row);
+        if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([bubble]);
+        scrollToLatest();
+    }
+
+    function showCorrectAnswer(card, feedback, check, message) {
+        feedback.hidden = false;
+        feedback.className = "guided-feedback correct";
+        feedback.textContent = message || "That’s correct!";
+        card.querySelectorAll("input, select").forEach(control => control.disabled = true);
+        check.hidden = true;
+        waitingForAnswer = false;
+        nextButton.hidden = false;
+        if (keyHint) keyHint.hidden = false;
+        nextButton.textContent = "Next";
+        scrollToLatest();
+    }
+
+    function showVisualCard(visualCard, expressions) {
+        const toggle = visualCard.querySelector(".guided-visual-toggle");
+        visualCard.appendChild(desmosDock);
+        desmosDock.hidden = false;
+        if (!guidedDesmos && window.Desmos && desmosElement) {
+            guidedDesmos = Desmos.GraphingCalculator(desmosElement, {
+                expressions: false,
+                expressionsTopbar: false,
+                keypad: false,
+                settingsMenu: false,
+                zoomButtons: true,
+                showResetButtonOnGraphpaper: true,
+                projectorMode: true,
+                lockViewport: false,
+                expressionsCollapsed: true,
+                pointsOfInterest: false,
+                trace: false,
+                fontSize: 16
+            });
+        }
+        if (guidedDesmos) {
+            guidedDesmos.setBlank();
+            guidedDesmos.setExpressions(expressions || []);
+            requestAnimationFrame(() => {
+                guidedDesmos.resize();
+                // Apply the intended viewing window after the calculator has
+                // been mounted at its final card size.
+                guidedDesmos.setMathBounds({
+                    left: 0.65,
+                    right: 1.35,
+                    bottom: 1.5,
+                    top: 2.8
+                });
+                guidedDesmos.setGraphSettings({
+                    xAxisStep: 0.1,
+                    yAxisStep: 1
+                });
+            });
+        }
+        if (toggle) {
+            toggle.textContent = "v";
+            toggle.setAttribute("aria-label", "Collapse visualization");
+            toggle.setAttribute("aria-expanded", "true");
+        }
+        activeVisualCard = visualCard;
+        activeVisualExpressions = expressions || [];
+    }
+
+    function addVisualStep(step) {
+        const intro = document.createElement("div");
+        intro.className = "guided-chat-row teacher";
+        const avatar = document.createElement("div");
+        avatar.className = "guided-chat-avatar";
+        avatar.textContent = "T";
+        avatar.setAttribute("aria-hidden", "true");
+        const bubble = document.createElement("div");
+        bubble.className = "guided-chat-bubble";
+        const name = document.createElement("span");
+        name.className = "guided-chat-name";
+        name.textContent = "Teacher";
+        const message = document.createElement("p");
+        message.textContent = step.text;
+        bubble.append(name, message);
+        intro.append(avatar, bubble);
+        chat.appendChild(intro);
+
+        const visualCard = document.createElement("section");
+        visualCard.className = "guided-visual-card";
+        const heading = document.createElement("h3");
+        heading.textContent = step.title;
+        const toggle = document.createElement("div");
+        toggle.className = "guided-visual-toggle";
+        toggle.setAttribute("role", "button");
+        toggle.setAttribute("tabindex", "0");
+        toggle.setAttribute("aria-label", "Collapse visualization");
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.textContent = "v";
+        const toggleVisualization = () => {
+            if (desmosDock.parentElement === visualCard && !desmosDock.hidden) {
+                desmosDock.hidden = true;
+                toggle.textContent = ">";
+                toggle.setAttribute("aria-label", "Reopen visualization");
+                toggle.setAttribute("aria-expanded", "false");
+                return;
+            }
+            showVisualCard(visualCard, step.expressions);
+        };
+        toggle.addEventListener("click", toggleVisualization);
+        toggle.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleVisualization();
+            }
+        });
+        const visualHeader = document.createElement("div");
+        visualHeader.className = "guided-visual-header";
+        visualHeader.append(heading, toggle);
+        visualCard.appendChild(visualHeader);
+        chat.appendChild(visualCard);
+        showVisualCard(visualCard, step.expressions);
+        scrollToLatest();
+    }
+
+    function addQuestion(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Quick check";
+        const prompt = document.createElement("p");
+        prompt.textContent = step.prompt;
+        card.append(heading, prompt);
+
+        const questionName = `guidedQ${currentStep + 1}`;
+        step.options.forEach(option => {
+            const label = document.createElement("label");
+            label.className = "guided-option";
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = questionName;
+            input.value = option.value;
+            label.append(input, document.createTextNode(` ${option.value}. ${option.label}`));
+            card.appendChild(label);
+        });
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check answer";
+        check.addEventListener("click", () => {
+            const selected = card.querySelector(`input[name="${questionName}"]:checked`);
+            if (!selected) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Choose an answer first.";
+                return;
+            }
+            if (selected.value !== step.answer) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = step.hint || "Not quite. Review the idea and try again.";
+                return;
+            }
+            showCorrectAnswer(card, feedback, check, step.feedback);
+        });
+        card.append(feedback, check);
+        chat.appendChild(card);
+        card.scrollIntoView({ behavior: "smooth", block: "end" });
+        nextButton.hidden = true;
+        if (keyHint) keyHint.hidden = true;
+        waitingForAnswer = true;
+        scrollToLatest();
+    }
+
+    function addSingleFillQuestion(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Quick calculation";
+        const prompt = document.createElement("p");
+        prompt.textContent = step.prompt;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.placeholder = step.placeholder || "Enter your answer";
+        input.setAttribute("aria-label", step.placeholder || "Enter your answer");
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check answer";
+        check.addEventListener("click", () => {
+            const value = input.value.trim().replace(/−/g, "-");
+            if (value === step.answer) {
+                showCorrectAnswer(card, feedback, check, step.feedback || "That’s correct!");
+            } else {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Check your calculation and try again.";
+            }
+        });
+
+        card.append(heading, prompt, input, feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        if (keyHint) keyHint.hidden = true;
+        waitingForAnswer = true;
+        scrollToLatest();
+    }
+
+    function addPairFillQuestion(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-pair-fill-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Quick calculation";
+        const prompt = document.createElement("p");
+        prompt.textContent = step.prompt;
+
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation guided-pair-equation";
+        const leftInput = document.createElement("input");
+        leftInput.type = "text";
+        leftInput.inputMode = "decimal";
+        leftInput.placeholder = step.leftPlaceholder;
+        leftInput.setAttribute("aria-label", step.leftPlaceholder);
+        const minus = document.createElement("span");
+        minus.textContent = "−";
+        const rightInput = document.createElement("input");
+        rightInput.type = "text";
+        rightInput.inputMode = "decimal";
+        rightInput.placeholder = step.rightPlaceholder;
+        rightInput.setAttribute("aria-label", step.rightPlaceholder);
+        equation.append(leftInput, minus, rightInput);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check answer";
+        check.addEventListener("click", () => {
+            const normalize = value => value.trim().replace(/−/g, "-");
+            if (normalize(leftInput.value) === step.leftAnswer && normalize(rightInput.value) === step.rightAnswer) {
+                showCorrectAnswer(card, feedback, check, step.feedback || "That’s correct!");
+            } else {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Check the two values and their order, then try again.";
+            }
+        });
+
+        card.append(heading, prompt, equation, feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        if (keyHint) keyHint.hidden = true;
+        waitingForAnswer = true;
+        scrollToLatest();
+    }
+
+    function addFillQuestion(step) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-fill-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Fill in the blanks";
+        const prompt = document.createElement("p");
+        prompt.textContent = step.prompt;
+
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+
+        const leftInput = document.createElement("input");
+        leftInput.type = "text";
+        leftInput.inputMode = "decimal";
+        leftInput.placeholder = step.leftPlaceholder;
+        leftInput.setAttribute("aria-label", step.leftPlaceholder);
+
+        const leftSign = document.createElement("select");
+        leftSign.setAttribute("aria-label", "First inequality sign");
+        ["<", ">"].forEach(sign => {
+            const option = document.createElement("option");
+            option.value = sign;
+            option.textContent = sign;
+            leftSign.appendChild(option);
+        });
+        leftSign.value = step.leftSign;
+
+        const middle = document.createElement("span");
+        middle.textContent = step.middleText;
+
+        const rightSign = document.createElement("select");
+        rightSign.setAttribute("aria-label", "Second inequality sign");
+        ["<", ">"].forEach(sign => {
+            const option = document.createElement("option");
+            option.value = sign;
+            option.textContent = sign;
+            rightSign.appendChild(option);
+        });
+        rightSign.value = step.rightSign;
+
+        const rightInput = document.createElement("input");
+        rightInput.type = "text";
+        rightInput.inputMode = "decimal";
+        rightInput.placeholder = step.rightPlaceholder;
+        rightInput.setAttribute("aria-label", step.rightPlaceholder);
+
+        equation.append(leftInput, leftSign, middle, rightSign, rightInput);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check answer";
+        check.addEventListener("click", () => {
+            const normalize = value => value.trim().replace(/−/g, "-");
+            const leftCorrect = normalize(leftInput.value) === step.leftAnswer;
+            const rightCorrect = normalize(rightInput.value) === step.rightAnswer;
+            const signsCorrect = leftSign.value === step.leftSign && rightSign.value === step.rightSign;
+
+            if (leftCorrect && rightCorrect && signsCorrect) {
+                showCorrectAnswer(card, feedback, check, step.feedback || "That’s correct!");
+            } else {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Check the boundary values and make sure both inequality signs point in the correct direction.";
+            }
+        });
+
+        card.append(heading, prompt, equation, feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        if (keyHint) keyHint.hidden = true;
+        waitingForAnswer = true;
+        scrollToLatest();
+    }
+
+    function renderNextStep() {
+        if (currentStep >= steps.length) return;
+        const step = steps[currentStep];
+        stepCount.textContent = `Step ${currentStep + 1} of ${steps.length}`;
+        progressFill.style.width = `${((currentStep + 1) / steps.length) * 100}%`;
+
+        if (step.role === "question") addQuestion(step);
+        else if (step.role === "fill") addFillQuestion(step);
+        else if (step.role === "singleFill") addSingleFillQuestion(step);
+        else if (step.role === "pairFill") addPairFillQuestion(step);
+        else if (step.role === "visual") addVisualStep(step);
+        else addDialogue(step);
+
+        currentStep += 1;
+        if (step.final) {
+            part5Complete = true;
+            if (keyHint) keyHint.textContent = "Tip: Press Next to continue to the next step.";
+            nextButton.hidden = false;
+            nextButton.textContent = "Next Part";
+            const done = document.createElement("p");
+            done.className = "guided-finish-note";
+            done.textContent = "Great work! You have completed Guided Solving. Select Next Part to continue.";
+            chat.appendChild(done);
+            scrollToLatest();
+        } else if (!waitingForAnswer) {
+            nextButton.textContent = "Next";
+        }
+    }
+
+    nextButton.addEventListener("click", () => {
+        if (section.hidden || waitingForAnswer) return;
+        if (activeVisualCard && desmosDock.parentElement === activeVisualCard) {
+            desmosDock.hidden = true;
+            const toggle = activeVisualCard.querySelector(".guided-visual-toggle");
+            if (toggle) {
+                toggle.textContent = ">";
+                toggle.setAttribute("aria-label", "Reopen visualization");
+                toggle.setAttribute("aria-expanded", "false");
+            }
+        }
+        if (part5Complete) {
+            section.hidden = true;
+            const nextSection = document.getElementById("linearProofSection");
+            if (nextSection) nextSection.hidden = false;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+        }
+        renderNextStep();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || section.hidden || event.repeat || part5Complete) return;
+
+        if (waitingForAnswer) {
+            // Let a focused button keep its native Enter behavior.
+            if (event.target instanceof HTMLButtonElement) return;
+
+            const check = chat.querySelector(".guided-chat-question button:not([hidden])");
+            if (check) {
+                event.preventDefault();
+                check.click();
+            }
+            return;
+        }
+
+        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+        event.preventDefault();
+        nextButton.click();
+    });
+
+    chat.innerHTML = "";
+    currentStep = 0;
+    stepCount.textContent = `Ready to begin · ${steps.length} steps`;
+    progressFill.style.width = "0%";
+})();

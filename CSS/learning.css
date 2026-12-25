@@ -607,3 +607,502 @@ body {
 .delta-line-drag-rail:active {
     cursor: grabbing;
 }
+
+
+/* Part 5: progressive teacher-student dialogue */
+.guided-card {
+    width: 100%;
+    max-width: none;
+    min-height: 680px;
+    margin: 0;
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+}
+
+.guided-step-count {
+    color: #64748B;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.guided-progress-track {
+    width: 100%;
+    height: 9px;
+    margin: 22px 0 26px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #E2E8F0;
+}
+
+.guided-progress-fill {
+    width: 6%;
+    height: 100%;
+    border-radius: inherit;
+    background: #244A73;
+    transition: width 220ms ease;
+}
+
+.guided-chat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 18px;
+    padding: 8px 2px 22px;
+}
+
+.guided-chat-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 11px;
+    max-width: 88%;
+    animation: guided-message-in 180ms ease-out;
+}
+
+.guided-chat-row.student {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.guided-chat-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 2px solid #D8E4EF;
+    border-radius: 50%;
+    background: #EAF2F8;
+    color: #244A73;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.guided-chat-row.student .guided-chat-avatar {
+    border-color: #B8D2EA;
+    background: #EAF2F8;
+    color: #244A73;
+}
+
+.guided-chat-bubble {
+    min-width: 100px;
+    padding: 14px 18px;
+    border: 2px solid #E2E8F0;
+    border-radius: 18px 18px 18px 5px;
+    background: #FFFFFF;
+    color: #26364A;
+    font-size: 17px;
+    line-height: 1.55;
+}
+
+.guided-chat-row.student .guided-chat-bubble {
+    border-color: #DCE8F5;
+    border-radius: 18px 18px 5px 18px;
+    background: #F3F8FC;
+}
+
+.guided-chat-name {
+    display: block;
+    margin-bottom: 4px;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.guided-chat-text {
+    margin: 0;
+}
+
+.guided-chat-math {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #F1F5F9;
+    font-size: 20px;
+    text-align: center;
+}
+
+.guided-chat-question {
+    width: min(100% - 55px, 680px);
+    align-self: flex-end;
+    padding: 20px;
+    border: 1px solid #D9E2EC;
+    border-radius: 16px;
+    background: #FFFFFF;
+    animation: guided-message-in 180ms ease-out;
+}
+
+.guided-chat-question h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.guided-chat-question > p {
+    line-height: 1.5;
+}
+
+.guided-option {
+    display: block;
+    margin: 10px 0;
+    padding: 12px 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.guided-option:has(input:checked) {
+    border-color: #537DA5;
+    background: #EEF5FB;
+}
+
+.guided-option input {
+    margin-right: 9px;
+}
+
+.guided-feedback {
+    margin: 14px 0;
+    font-weight: 700;
+}
+
+.guided-feedback.correct {
+    color: #245B8F;
+}
+
+.guided-feedback.incorrect {
+    color: #B45309;
+}
+
+.guided-chat-question button,
+.guided-actions button {
+    min-width: 120px;
+    padding: 12px 22px;
+    border: 0;
+    border-radius: 10px;
+    background: #244A73;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.guided-chat-question button:hover,
+.guided-actions button:hover {
+    background: #193957;
+}
+
+.guided-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.guided-key-hint {
+    margin: 10px 0 0;
+    color: #64748B;
+    font-size: 13px;
+    text-align: right;
+}
+
+.guided-finish-note {
+    align-self: center;
+    margin: 14px 0;
+    color: #245B8F;
+    font-weight: 700;
+    text-align: center;
+}
+
+@keyframes guided-message-in {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+    .guided-card {
+        min-height: calc(100vh - 60px);
+        padding: 18px 14px;
+    }
+
+    .guided-chat-row {
+        max-width: 96%;
+        gap: 8px;
+    }
+
+    .guided-chat-avatar {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+
+    .guided-chat-bubble {
+        padding: 12px 14px;
+        font-size: 15px;
+    }
+
+    .guided-chat-math {
+        font-size: 17px;
+    }
+
+    .guided-chat-question {
+        width: calc(100% - 42px);
+        padding: 15px;
+    }
+}
+
+.guided-background {
+    margin: 0 0 24px;
+    padding: 20px 22px;
+    border: 1px solid #DCE5EE;
+    border-radius: 15px;
+    background: #F7FAFC;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.guided-background h2 {
+    margin: 0 0 8px;
+    color: #244A73;
+    font-size: 19px;
+}
+
+.guided-background p {
+    margin: 8px 0;
+}
+
+.guided-background-equation {
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #172B4D;
+    font-size: 19px;
+    text-align: center;
+}
+
+
+.guided-fill-equation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0;
+    padding: 18px 12px;
+    border-radius: 12px;
+    background: #F1F5F9;
+    color: #172B4D;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.guided-fill-equation input {
+    width: 150px;
+    min-width: 0;
+    padding: 10px 9px;
+    border: 1px solid #AAB8C7;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #172B4D;
+    font: inherit;
+    font-size: 16px;
+    text-align: center;
+}
+
+.guided-fill-equation select {
+    padding: 9px 10px;
+    border: 1px solid #AAB8C7;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #172B4D;
+    font: inherit;
+    font-size: 18px;
+}
+
+@media (max-width: 640px) {
+    .guided-fill-equation {
+        gap: 6px;
+        font-size: 17px;
+    }
+
+    .guided-fill-equation input {
+        width: 112px;
+        font-size: 14px;
+    }
+}
+
+
+/* Guided-solving single and paired calculation inputs */
+.guided-single-fill-question > input {
+    display: block;
+    width: min(100%, 360px);
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 16px 0 12px;
+    padding: 12px 14px;
+    border: 1px solid #AAB8C7;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #172B4D;
+    font: inherit;
+    font-size: 18px;
+}
+
+.guided-single-fill-question > button {
+    display: block;
+    margin: 0 0 0 auto;
+}
+
+.guided-pair-equation input {
+    width: 150px;
+}
+
+@media (max-width: 640px) {
+    .guided-single-fill-question > input {
+        width: 100%;
+        font-size: 16px;
+    }
+
+    .guided-pair-equation input {
+        width: 112px;
+        font-size: 14px;
+    }
+}
+
+
+/* Part 5 Desmos visualization and recap */
+.guided-desmos-frame {
+    display: block;
+    width: 100%;
+    height: 480px;
+    margin: 18px 0 12px;
+    border: 1px solid #D9E2EC;
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+.guided-desmos-instructions {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #F1F5F9;
+    color: #334155;
+    font-size: 15px;
+}
+
+.guided-summary-list {
+    margin: 18px 0;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: #F7FAFC;
+    color: #172B4D;
+}
+
+.guided-summary-list h3 {
+    margin: 0 0 8px;
+}
+
+.guided-summary-list ul {
+    margin: 8px 0 0;
+    padding-left: 22px;
+    line-height: 1.8;
+}
+
+.guided-visual-summary > a {
+    display: inline-block;
+    color: #245B8F;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .guided-desmos-frame {
+        height: 360px;
+    }
+
+    .guided-summary-list {
+        padding: 14px;
+    }
+}
+
+
+/* Stage-based Desmos visualizations with collapsible controls */
+.guided-visual-card {
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
+    margin: 8px 0 18px;
+    padding: 14px;
+    border: 1px solid #D8E0E8;
+    border-radius: 14px;
+    background: #F8FAFC;
+    animation: guided-message-in 180ms ease-out;
+}
+
+.guided-visual-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.guided-visual-card h3 {
+    margin: 0;
+    color: #244A73;
+    font-size: 16px;
+}
+
+.guided-visual-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    border-radius: 6px;
+    color: #244A73;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+}
+
+.guided-visual-toggle:hover,
+.guided-visual-toggle:focus-visible {
+    background: #EDF3F8;
+    outline: none;
+}
+
+.guided-desmos-dock {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #D8E0E8;
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+.guided-desmos-dock .guided-desmos-heading {
+    display: none;
+}
+
+.guided-desmos-dock .guided-desmos-frame {
+    width: 100%;
+    height: 300px;
+    min-height: 300px;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+}
+
+@media (max-width: 640px) {
+    .guided-visual-card {
+        padding: 10px;
+    }
+
+    .guided-desmos-dock .guided-desmos-frame {
+        height: 240px;
+        min-height: 240px;
+    }
+}

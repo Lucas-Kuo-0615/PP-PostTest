@@ -464,42 +464,45 @@
 
             </section>
 
-            <section class="stage" id="part3CompletedSection" hidden>
-                <div class="graph-card">
+            <section class="stage" id="guidedSolvingSection" hidden>
+                <div class="graph-card guided-card">
                     <div class="learning-heading">
-                        <h1>The ε-δ Challenge</h1>
-
-                        <div class="video-buttons">
-                            <button type="button" id="part3CompletedBackwardButton" title="Back 5 seconds">−5s</button>
-                            <button type="button" id="part3CompletedPlayPauseButton" title="Play / Pause">Play</button>
-                            <button type="button" id="part3CompletedForwardButton" title="Forward 5 seconds">+5s</button>
-                        </div>
+                        <h1>Guided Solving</h1>
+                        <span class="guided-step-count" id="guidedStepCount">Step 1</span>
                     </div>
-
-                    <div class="video-section">
-                        <div class="subtitle-area" id="part3CompletedSubtitleArea">
-                            <p id="part3CompletedSubtitleMain" class="subtitle-main"></p>
-                            <p id="part3CompletedSubtitleSupplementary" class="subtitle-supplementary"></p>
-                        </div>
-
-                        <div class="video-container">
-                            <video id="part3CompletedVideo" preload="metadata">
-                                <source src="Videos/part3-completed.mp4" type="video/mp4">
-                                Your browser does not support HTML video.
-                            </video>
-                        </div>
+                    <div class="guided-progress-track">
+                        <div class="guided-progress-fill" id="guidedProgressFill"></div>
+                    </div>
+                    <div class="guided-background">
+                        <h2>Background</h2>
+                        <p>In this mission, we want to find the largest value of <strong>δ</strong> that keeps the function value within <strong>ε = 0.19</strong> of 2 whenever x stays close enough to 1.</p>
+                        <p>You’ll work through the problem together with a teacher and a student, one step at a time.</p>
+                        <div class="guided-background-equation">\(f(x)=x^2+1,\quad a=1,\quad L=2,\quad \varepsilon=0.19\)</div>
+                        <p>Our task is to determine the maximum δ that guarantees:</p>
+                        <div class="guided-background-equation">\(|f(x)-2|<0.19\)</div>
+                    </div>
+                    <div class="guided-chat" id="guidedChat" aria-live="polite"></div>
+                    <div class="guided-desmos-dock" id="guidedDesmosDock" hidden>
+                        <div class="guided-desmos-heading">Desmos · Visualize</div>
+                        <div class="guided-desmos-frame" id="guidedDesmosCalculator" aria-label="Teacher-controlled Desmos graph"></div>
+                    </div>
+                    <div class="guided-actions">
+                        <button type="button" id="guidedNextButton">Next</button>
+                    </div>
+                    <p class="guided-key-hint">Tip: Press Enter to continue.</p>
+                </div>
+            <section class="stage" id="linearProofSection" hidden>
+                <div class="graph-card guided-card">
+                    <div class="learning-heading">
+                        <h1>Part 6: Epsilon-Delta Proof of a Linear Function</h1>
+                    </div>
+                    <div class="guided-background">
+                        <h2>Next Mission</h2>
+                        <p>In this part, you will use the epsilon-delta definition to prove a limit for a linear function.</p>
+                        <p>We’ll build the proof step by step, just as we did in Guided Solving.</p>
                     </div>
                 </div>
             </section>
-            <section class="stage" id="guidedSolvingSection" hidden>
-                <div class="graph-card">
-                    <div class="learning-heading">
-                        <h1>Guided Solving</h1>
-                    </div>
-                    <p>Welcome to the Guided Solving mission.</p>
-                    <p>Work through a new ε-δ problem step by step and apply the method you learned in Part 4.</p>
-                    <p>The guided activity will be added here.</p>
-                </div>
             </section>
         </main>
 
@@ -518,9 +521,6 @@
         window.MathJax = {
             tex: {
                 inlineMath: [['\\(', '\\)']]
-            },
-            startup: {
-                typeset: false
             }
         };
     </script>
