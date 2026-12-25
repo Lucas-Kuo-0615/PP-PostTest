@@ -1046,18 +1046,25 @@ body {
 }
 
 .guided-visual-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
     margin: 0 0 10px;
-    padding: 7px 12px;
-    border: 1px solid #244A73;
-    border-radius: 7px;
-    background: #FFFFFF;
+    border-radius: 6px;
     color: #244A73;
-    font-weight: 600;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1;
     cursor: pointer;
+    user-select: none;
 }
 
-.guided-visual-toggle:hover {
+.guided-visual-toggle:hover,
+.guided-visual-toggle:focus-visible {
     background: #EDF3F8;
+    outline: none;
 }
 
 .guided-desmos-dock {
