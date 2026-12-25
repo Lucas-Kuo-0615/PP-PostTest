@@ -1417,6 +1417,11 @@ updateQuadraticFunction();
         { role: "teacher", text: "Exactly. We can write that requirement as:", math: "|f(x) - 2| < 0.19" },
         { role: "teacher", text: "Now let’s replace f(x) with the function we were given." },
         { role: "teacher", text: "And we get:", math: "|x^2 + 1 - 2| < 0.19" },
+        { role: "visual", title: "Visualize the ε-condition", text: "The curve y = x² + 1 passes through (1, 2). The shaded horizontal band shows the allowed function values, from 1.81 to 2.19.", expressions: [
+            { id: "stage-function", latex: "y=x^2+1", color: "#244A73", lineWidth: 3 },
+            { id: "stage-center", latex: "(1,2)", color: "#E08A45", pointSize: 8, showLabel: true, label: "(1, 2)", labelPlacement: "above" },
+            { id: "stage-epsilon-band", latex: "1.81\\le y\\le 2.19", color: "#60A5A5", lineOpacity: 0.18, fillOpacity: 0.18 }
+        ] },
 
         // Steps 17–28: simplify and isolate x squared
         { role: "student", text: "Can we simplify the expression inside the absolute value to x² − 1?" },
@@ -1442,6 +1447,13 @@ updateQuadraticFunction();
         { role: "teacher", text: "The square root of 1.19 is not a neat decimal, so we can use an approximation." },
         { role: "teacher", text: "Using a calculator, we get:", math: "\\sqrt{1.19} \\approx 1.09087" },
         { role: "teacher", text: "So our interval for x is:", math: "0.9 < x < \\sqrt{1.19}" },
+        { role: "visual", title: "Visualize the x-interval", text: "The curve enters and leaves the ε-band at x = 0.9 and x ≈ 1.09087. These boundaries give the interval that keeps the function value within the allowed range.", expressions: [
+            { id: "stage-function", latex: "y=x^2+1", color: "#244A73", lineWidth: 3 },
+            { id: "stage-center", latex: "(1,2)", color: "#E08A45", pointSize: 8, showLabel: true, label: "(1, 2)", labelPlacement: "above" },
+            { id: "stage-epsilon-band", latex: "1.81\\le y\\le 2.19", color: "#60A5A5", lineOpacity: 0.18, fillOpacity: 0.18 },
+            { id: "stage-left-boundary", latex: "x=0.9", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 },
+            { id: "stage-right-boundary", latex: "x=1.09087", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 }
+        ] },
         { role: "teacher", text: "Now we need to find how far each endpoint is from the centre, x = 1." },
         { role: "teacher", text: "Let’s calculate the distance from the centre to the left endpoint first." },
         { role: "pairFill", prompt: "Calculate the distance from the centre x = 1 to the left endpoint.", leftPlaceholder: "First number", rightPlaceholder: "Second number", leftAnswer: "1", rightAnswer: "0.9", feedback: "Correct setup! Now subtract 0.9 from 1." },
@@ -1456,29 +1468,23 @@ updateQuadraticFunction();
         ], answer: "B", feedback: "Exactly. δ must fit on both sides, so we use the smaller distance." },
         { role: "teacher", text: "That’s right. δ must not go beyond either endpoint, so we choose the smaller distance." },
         { role: "teacher", text: "Therefore, the largest δ for this interval is:", math: "\\delta_{\\max} = 0.09087" },
-        { role: "summary", text: "First, let’s look at the function and the point we started from: f(x) = x² + 1 and (1, 2).", expressions: [
-            { id: "summary-function", latex: "y=x^2+1", color: "#244A73", lineWidth: 3 },
-            { id: "summary-center-point", latex: "(1,2)", color: "#E08A45", pointSize: 8, showLabel: true, label: "(1, 2)", labelPlacement: "above" }
-        ] },
-        { role: "summary", text: "Next, the ε-condition keeps the function value within 0.19 of 2. That gives us the horizontal band from 1.81 to 2.19.", expressions: [
-            { id: "summary-epsilon-band", latex: "1.81\\le y\\le 2.19", color: "#60A5A5", lineOpacity: 0.18, fillOpacity: 0.18 }
-        ] },
-        { role: "summary", text: "The part of the curve inside that band corresponds to our x-interval: from 0.9 to approximately 1.09087.", expressions: [
-            { id: "summary-left-boundary", latex: "x=0.9", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 },
-            { id: "summary-right-boundary", latex: "x=1.09087", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 }
-        ] },
-        { role: "summary", text: "Finally, compare both distances from the centre x = 1. The left endpoint (0.9, 1.81) and its distance 0.1 are shown in green, while the right endpoint (1.09087, 2.19) and its distance 0.09087 are shown in blue. The smaller distance controls δ, so δ max is 0.09087.", expressions: [
-            { id: "summary-center-line", latex: "x=1", color: "#E08A45", lineWidth: 2 },
-            { id: "summary-left-endpoint", latex: "(0.9,1.81)", color: "#16A34A", pointSize: 8, showLabel: true, label: "(0.9, 1.81)", labelPlacement: "below" },
-            { id: "summary-right-endpoint", latex: "(1.09087,2.19)", color: "#2563EB", pointSize: 8, showLabel: true, label: "(1.09087, 2.19)", labelPlacement: "above" },
-            { id: "summary-left-distance", latex: "y=2.35\\{0.9\\le x\\le 1\\}", color: "#16A34A", lineWidth: 4 },
-            { id: "summary-right-distance", latex: "y=2.55\\{1\\le x\\le 1.09087\\}", color: "#2563EB", lineWidth: 4 },
-            { id: "summary-left-start", latex: "(0.9,2.35)", color: "#16A34A", pointSize: 5 },
-            { id: "summary-left-end", latex: "(1,2.35)", color: "#16A34A", pointSize: 5 },
-            { id: "summary-right-start", latex: "(1,2.55)", color: "#2563EB", pointSize: 5 },
-            { id: "summary-right-end", latex: "(1.09087,2.55)", color: "#2563EB", pointSize: 5 },
-            { id: "summary-left-label", latex: "(0.95,2.35)", color: "#16A34A", showLabel: true, label: "0.1", pointOpacity: 0.01, labelSize: "1.5", labelOrientation: "above" },
-            { id: "summary-right-label", latex: "(1.045435,2.55)", color: "#2563EB", showLabel: true, label: "0.09087", pointOpacity: 0.01, labelSize: "1.5", labelOrientation: "above" }
+        { role: "visual", title: "Visualize the largest δ", text: "Compare both distances from x = 1. The left distance is 0.1 and the right distance is 0.09087. The smaller distance determines the largest δ.", expressions: [
+            { id: "stage-function", latex: "y=x^2+1", color: "#244A73", lineWidth: 3 },
+            { id: "stage-center", latex: "(1,2)", color: "#E08A45", pointSize: 8, showLabel: true, label: "(1, 2)", labelPlacement: "above" },
+            { id: "stage-epsilon-band", latex: "1.81\\le y\\le 2.19", color: "#60A5A5", lineOpacity: 0.18, fillOpacity: 0.18 },
+            { id: "stage-left-boundary", latex: "x=0.9", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 },
+            { id: "stage-right-boundary", latex: "x=1.09087", color: "#D97706", lineStyle: "DASHED", lineWidth: 2 },
+            { id: "stage-center-line", latex: "x=1", color: "#E08A45", lineWidth: 2 },
+            { id: "stage-left-endpoint", latex: "(0.9,1.81)", color: "#16A34A", pointSize: 8, showLabel: true, label: "(0.9, 1.81)", labelPlacement: "below" },
+            { id: "stage-right-endpoint", latex: "(1.09087,2.19)", color: "#2563EB", pointSize: 8, showLabel: true, label: "(1.09087, 2.19)", labelPlacement: "above" },
+            { id: "stage-left-distance", latex: "y=2.35\\{0.9\\le x\\le 1\\}", color: "#16A34A", lineWidth: 4 },
+            { id: "stage-right-distance", latex: "y=2.55\\{1\\le x\\le 1.09087\\}", color: "#2563EB", lineWidth: 4 },
+            { id: "stage-left-start", latex: "(0.9,2.35)", color: "#16A34A", pointSize: 5 },
+            { id: "stage-left-end", latex: "(1,2.35)", color: "#16A34A", pointSize: 5 },
+            { id: "stage-right-start", latex: "(1,2.55)", color: "#2563EB", pointSize: 5 },
+            { id: "stage-right-end", latex: "(1.09087,2.55)", color: "#2563EB", pointSize: 5 },
+            { id: "stage-left-label", latex: "(0.95,2.35)", color: "#16A34A", showLabel: true, label: "0.1", pointOpacity: 0.01, labelSize: "1.5", labelOrientation: "above" },
+            { id: "stage-right-label", latex: "(1.045435,2.55)", color: "#2563EB", showLabel: true, label: "0.09087", pointOpacity: 0.01, labelSize: "1.5", labelOrientation: "above" }
         ], final: true }
     ];
 
@@ -1540,23 +1546,34 @@ updateQuadraticFunction();
         scrollToLatest();
     }
 
-    function addSummaryStep(step) {
-        const row = document.createElement("div");
-        row.className = "guided-chat-row teacher";
+    function addVisualStep(step) {
+        const intro = document.createElement("div");
+        intro.className = "guided-chat-row teacher";
         const avatar = document.createElement("div");
         avatar.className = "guided-chat-avatar";
         avatar.textContent = "T";
         avatar.setAttribute("aria-hidden", "true");
         const bubble = document.createElement("div");
         bubble.className = "guided-chat-bubble";
+        const name = document.createElement("span");
+        name.className = "guided-chat-name";
+        name.textContent = "Teacher";
         const message = document.createElement("p");
         message.textContent = step.text;
-        bubble.appendChild(message);
-        row.append(avatar, bubble);
-        chat.appendChild(row);
+        bubble.append(name, message);
+        intro.append(avatar, bubble);
+        chat.appendChild(intro);
+
+        const visualCard = document.createElement("section");
+        visualCard.className = "guided-visual-card";
+        const heading = document.createElement("h3");
+        heading.textContent = step.title;
+        visualCard.appendChild(heading);
+        visualCard.appendChild(desmosDock);
+        desmosDock.hidden = false;
+        chat.appendChild(visualCard);
 
         if (!guidedDesmos && window.Desmos && desmosElement) {
-            desmosDock.hidden = false;
             guidedDesmos = Desmos.GraphingCalculator(desmosElement, {
                 expressions: false,
                 expressionsTopbar: false,
@@ -1573,8 +1590,10 @@ updateQuadraticFunction();
             });
             guidedDesmos.setMathBounds({ left: 0.65, right: 1.35, bottom: 1.5, top: 2.8 });
         }
-        if (guidedDesmos && Array.isArray(step.expressions)) {
-            step.expressions.forEach(expression => guidedDesmos.setExpression(expression));
+        if (guidedDesmos) {
+            guidedDesmos.setBlank();
+            guidedDesmos.setExpressions(step.expressions || []);
+            requestAnimationFrame(() => guidedDesmos.resize());
         }
         scrollToLatest();
     }
@@ -1806,7 +1825,7 @@ updateQuadraticFunction();
         else if (step.role === "fill") addFillQuestion(step);
         else if (step.role === "singleFill") addSingleFillQuestion(step);
         else if (step.role === "pairFill") addPairFillQuestion(step);
-        else if (step.role === "summary") addSummaryStep(step);
+        else if (step.role === "visual") addVisualStep(step);
         else addDialogue(step);
 
         currentStep += 1;
@@ -1827,6 +1846,7 @@ updateQuadraticFunction();
 
     nextButton.addEventListener("click", () => {
         if (section.hidden || waitingForAnswer) return;
+        desmosDock.hidden = true;
         if (part5Complete) {
             section.hidden = true;
             const nextSection = document.getElementById("linearProofSection");
