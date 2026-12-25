@@ -1567,13 +1567,25 @@ updateQuadraticFunction();
                 trace: false,
                 fontSize: 16
             });
-            guidedDesmos.setMathBounds({ left: 0.65, right: 1.35, bottom: 1.5, top: 2.8 });
-            guidedDesmos.setGraphSettings({ xAxisStep: 0.1, yAxisStep: 1 });
         }
         if (guidedDesmos) {
             guidedDesmos.setBlank();
             guidedDesmos.setExpressions(expressions || []);
-            requestAnimationFrame(() => guidedDesmos.resize());
+            requestAnimationFrame(() => {
+                guidedDesmos.resize();
+                // Apply the intended viewing window after the calculator has
+                // been mounted at its final card size.
+                guidedDesmos.setMathBounds({
+                    left: 0.65,
+                    right: 1.35,
+                    bottom: 1.5,
+                    top: 2.8
+                });
+                guidedDesmos.setGraphSettings({
+                    xAxisStep: 0.1,
+                    yAxisStep: 1
+                });
+            });
         }
         if (toggle) {
             toggle.textContent = "v";
