@@ -1039,8 +1039,15 @@ body {
     animation: guided-message-in 180ms ease-out;
 }
 
+.guided-visual-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
 .guided-visual-card h3 {
-    margin: 0 0 10px;
+    margin: 0;
     color: #244A73;
     font-size: 16px;
 }
@@ -1049,9 +1056,10 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: 0 0 28px;
     width: 28px;
     height: 28px;
-    margin: 0 0 10px;
+    margin: 0;
     border-radius: 6px;
     color: #244A73;
     font-size: 25px;
