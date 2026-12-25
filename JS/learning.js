@@ -1575,7 +1575,11 @@ updateQuadraticFunction();
             guidedDesmos.setExpressions(expressions || []);
             requestAnimationFrame(() => guidedDesmos.resize());
         }
-        if (toggle) toggle.textContent = "Collapse visualization";
+        if (toggle) {
+            toggle.textContent = "v";
+            toggle.setAttribute("aria-label", "Collapse visualization");
+            toggle.setAttribute("aria-expanded", "true");
+        }
         activeVisualCard = visualCard;
         activeVisualExpressions = expressions || [];
     }
@@ -1602,17 +1606,29 @@ updateQuadraticFunction();
         visualCard.className = "guided-visual-card";
         const heading = document.createElement("h3");
         heading.textContent = step.title;
-        const toggle = document.createElement("button");
-        toggle.type = "button";
+        const toggle = document.createElement("div");
         toggle.className = "guided-visual-toggle";
-        toggle.textContent = "Collapse visualization";
-        toggle.addEventListener("click", () => {
+        toggle.setAttribute("role", "button");
+        toggle.setAttribute("tabindex", "0");
+        toggle.setAttribute("aria-label", "Collapse visualization");
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.textContent = "v";
+        const toggleVisualization = () => {
             if (desmosDock.parentElement === visualCard && !desmosDock.hidden) {
                 desmosDock.hidden = true;
-                toggle.textContent = "Reopen visualization";
+                toggle.textContent = ">";
+                toggle.setAttribute("aria-label", "Reopen visualization");
+                toggle.setAttribute("aria-expanded", "false");
                 return;
             }
             showVisualCard(visualCard, step.expressions);
+        };
+        toggle.addEventListener("click", toggleVisualization);
+        toggle.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                toggleVisualization();
+            }
         });
         visualCard.append(heading, toggle);
         chat.appendChild(visualCard);
@@ -1871,7 +1887,11 @@ updateQuadraticFunction();
         if (activeVisualCard && desmosDock.parentElement === activeVisualCard) {
             desmosDock.hidden = true;
             const toggle = activeVisualCard.querySelector(".guided-visual-toggle");
-            if (toggle) toggle.textContent = "Reopen visualization";
+            if (toggle) {
+                toggle.textContent = ">";
+                toggle.setAttribute("aria-label", "Reopen visualization");
+                toggle.setAttribute("aria-expanded", "false");
+            }
         }
         if (part5Complete) {
             section.hidden = true;
