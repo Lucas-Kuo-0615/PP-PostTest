@@ -1026,10 +1026,11 @@ body {
 }
 
 
-/* Small Desmos visualizations shown at the end of selected Part 5 stages */
+/* Stage-based Desmos visualizations with collapsible controls */
 .guided-visual-card {
-    width: min(100%, 760px);
-    align-self: center;
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
     margin: 8px 0 18px;
     padding: 14px;
     border: 1px solid #D8E0E8;
@@ -1042,6 +1043,21 @@ body {
     margin: 0 0 10px;
     color: #244A73;
     font-size: 16px;
+}
+
+.guided-visual-toggle {
+    margin: 0 0 10px;
+    padding: 7px 12px;
+    border: 1px solid #244A73;
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: #244A73;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.guided-visual-toggle:hover {
+    background: #EDF3F8;
 }
 
 .guided-desmos-dock {
@@ -1058,8 +1074,8 @@ body {
 
 .guided-desmos-dock .guided-desmos-frame {
     width: 100%;
-    height: 260px;
-    min-height: 260px;
+    height: 300px;
+    min-height: 300px;
     margin: 0;
     border: 0;
     border-radius: 8px;
@@ -1071,7 +1087,7 @@ body {
     }
 
     .guided-desmos-dock .guided-desmos-frame {
-        height: 220px;
-        min-height: 220px;
+        height: 240px;
+        min-height: 240px;
     }
 }
