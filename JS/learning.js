@@ -1630,7 +1630,10 @@ updateQuadraticFunction();
                 toggleVisualization();
             }
         });
-        visualCard.append(heading, toggle);
+        const visualHeader = document.createElement("div");
+        visualHeader.className = "guided-visual-header";
+        visualHeader.append(heading, toggle);
+        visualCard.appendChild(visualHeader);
         chat.appendChild(visualCard);
         showVisualCard(visualCard, step.expressions);
         scrollToLatest();
