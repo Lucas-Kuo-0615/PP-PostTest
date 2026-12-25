@@ -1393,6 +1393,8 @@ updateQuadraticFunction();
     const desmosDock = document.getElementById("guidedDesmosDock");
     const desmosElement = document.getElementById("guidedDesmosCalculator");
     let guidedDesmos = null;
+    let activeVisualCard = null;
+    let activeVisualExpressions = [];
 
     if (!section || !chat || !nextButton) return;
 
@@ -1546,6 +1548,38 @@ updateQuadraticFunction();
         scrollToLatest();
     }
 
+    function showVisualCard(visualCard, expressions) {
+        const toggle = visualCard.querySelector(".guided-visual-toggle");
+        visualCard.appendChild(desmosDock);
+        desmosDock.hidden = false;
+        if (!guidedDesmos && window.Desmos && desmosElement) {
+            guidedDesmos = Desmos.GraphingCalculator(desmosElement, {
+                expressions: false,
+                expressionsTopbar: false,
+                keypad: false,
+                settingsMenu: false,
+                zoomButtons: true,
+                showResetButtonOnGraphpaper: true,
+                projectorMode: true,
+                lockViewport: false,
+                expressionsCollapsed: true,
+                pointsOfInterest: false,
+                trace: false,
+                fontSize: 16
+            });
+            guidedDesmos.setMathBounds({ left: 0.65, right: 1.35, bottom: 1.5, top: 2.8 });
+            guidedDesmos.setGraphSettings({ xAxisStep: 0.1, yAxisStep: 1 });
+        }
+        if (guidedDesmos) {
+            guidedDesmos.setBlank();
+            guidedDesmos.setExpressions(expressions || []);
+            requestAnimationFrame(() => guidedDesmos.resize());
+        }
+        if (toggle) toggle.textContent = "Collapse visualization";
+        activeVisualCard = visualCard;
+        activeVisualExpressions = expressions || [];
+    }
+
     function addVisualStep(step) {
         const intro = document.createElement("div");
         intro.className = "guided-chat-row teacher";
@@ -1568,33 +1602,21 @@ updateQuadraticFunction();
         visualCard.className = "guided-visual-card";
         const heading = document.createElement("h3");
         heading.textContent = step.title;
-        visualCard.appendChild(heading);
-        visualCard.appendChild(desmosDock);
-        desmosDock.hidden = false;
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "guided-visual-toggle";
+        toggle.textContent = "Collapse visualization";
+        toggle.addEventListener("click", () => {
+            if (desmosDock.parentElement === visualCard && !desmosDock.hidden) {
+                desmosDock.hidden = true;
+                toggle.textContent = "Reopen visualization";
+                return;
+            }
+            showVisualCard(visualCard, step.expressions);
+        });
+        visualCard.append(heading, toggle);
         chat.appendChild(visualCard);
-
-        if (!guidedDesmos && window.Desmos && desmosElement) {
-            guidedDesmos = Desmos.GraphingCalculator(desmosElement, {
-                expressions: false,
-                expressionsTopbar: false,
-                keypad: false,
-                settingsMenu: false,
-                zoomButtons: true,
-                showResetButtonOnGraphpaper: true,
-                projectorMode: true,
-                lockViewport: false,
-                expressionsCollapsed: true,
-                pointsOfInterest: false,
-                trace: false,
-                fontSize: 16
-            });
-            guidedDesmos.setMathBounds({ left: 0.65, right: 1.35, bottom: 1.5, top: 2.8 });
-        }
-        if (guidedDesmos) {
-            guidedDesmos.setBlank();
-            guidedDesmos.setExpressions(step.expressions || []);
-            requestAnimationFrame(() => guidedDesmos.resize());
-        }
+        showVisualCard(visualCard, step.expressions);
         scrollToLatest();
     }
 
@@ -1846,7 +1868,11 @@ updateQuadraticFunction();
 
     nextButton.addEventListener("click", () => {
         if (section.hidden || waitingForAnswer) return;
-        desmosDock.hidden = true;
+        if (activeVisualCard && desmosDock.parentElement === activeVisualCard) {
+            desmosDock.hidden = true;
+            const toggle = activeVisualCard.querySelector(".guided-visual-toggle");
+            if (toggle) toggle.textContent = "Reopen visualization";
+        }
         if (part5Complete) {
             section.hidden = true;
             const nextSection = document.getElementById("linearProofSection");
