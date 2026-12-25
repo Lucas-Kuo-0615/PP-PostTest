@@ -671,7 +671,6 @@ document.getElementById("nextMissionButton").addEventListener("click", () => {
     updatePlayerMode("normal");
     learningVideoSection.hidden = true;
     part3GraphSection.hidden = true;
-    part3CompletedSection.hidden = true;
     document.getElementById("guidedSolvingSection").hidden = false;
     document.getElementById("section-title").textContent = "Guided Solving";
     document.getElementById("guidedSolvingSection").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1250,7 +1249,6 @@ function initializeDesmos(A, B, C, roundIndex = 0) {
 
         // Round 3 is complete: move directly to the Part 4 lesson video.
         part3GraphSection.hidden = true;
-        part3CompletedSection.hidden = true;
         learningVideoSection.hidden = false;
         document.dispatchEvent(new CustomEvent("part4requested"));
     };
