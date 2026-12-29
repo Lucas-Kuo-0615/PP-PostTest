@@ -1838,7 +1838,7 @@ updateQuadraticFunction();
             nextButton.textContent = "Next Part";
             const done = document.createElement("p");
             done.className = "guided-finish-note";
-            done.textContent = "Great work! You have completed Guided Solving. Select Next Part to continue.";
+            done.textContent = "Great work! You have completed Guided Solving. In the next part, you’ll move on to a real ε–δ proof using the formal definition to prove the limit of a linear function. Select Next Part to continue.";
             chat.appendChild(done);
             scrollToLatest();
         } else if (!waitingForAnswer) {
