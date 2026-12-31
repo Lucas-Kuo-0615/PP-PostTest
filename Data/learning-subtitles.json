@@ -349,5 +349,168 @@
             "mainText": "Your mission! Calculate the exact maximum δ!",
             "supplementaryText": "Apply the same method to a new function."
         }
+    ],
+    "part6": [
+        {
+            "id": 1,
+            "start": 0,
+            "end": 5,
+            "mainText": "Now, you know how to find the largest possible δ.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 2,
+            "start": 5,
+            "end": 8,
+            "mainText": "Now, let's consider this limit.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 3,
+            "start": 8,
+            "end": 14,
+            "mainText": "From the graph, it's easy to see that the function approaches 2 as x approaches 2.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 4,
+            "start": 14,
+            "end": 19,
+            "mainText": "But how can we prove that our intuition is correct?",
+            "supplementaryText": "It's time to use the formal ε-δ definition!"
+        },
+        {
+            "id": 5,
+            "start": 19,
+            "end": 24,
+            "mainText": "Here's a quick recap of the ε-δ definition.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 6,
+            "start": 26,
+            "end": 30,
+            "mainText": "Step 1: Start with a given ε > 0.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 7,
+            "start": 31,
+            "end": 38,
+            "mainText": "Step 2: Choose a δ in terms of ε.",
+            "supplementaryText": "We can leave this blank for now and fill it in later."
+        },
+        {
+            "id": 8,
+            "start": 38,
+            "end": 45,
+            "mainText": "Step 3: Assume that x is within δ of a.",
+            "supplementaryText": "That is, 0 < |x - a| < δ, where a = 2."
+        },
+        {
+            "id": 9,
+            "start": 45,
+            "end": 52,
+            "mainText": "Step 4: Show that f(x) falls within the required tolerance range.",
+            "supplementaryText": "That is, |f(x) - L| < ε, where f(x) = 1/2 x + 1 and L = 2."
+        },
+        {
+            "id": 10,
+            "start": 54,
+            "end": 57,
+            "mainText": "Let's simplify the expression.",
+            "supplementaryText": "Combining +1 and -2 gives us -1."
+        },
+        {
+            "id": 11,
+            "start": 57,
+            "end": 60,
+            "mainText": "We can factor out 1/2 from the absolute value.",
+            "supplementaryText": "Remember, |ab| = |a||b|."
+        },
+        {
+            "id": 12,
+            "start": 60,
+            "end": 66,
+            "mainText": "Notice that |x - 2| also appears in our assumption in Step 3.",
+            "supplementaryText": "We can use this assumption to find an upper bound for the expression."
+        },
+        {
+            "id": 13,
+            "start": 66,
+            "end": 72,
+            "mainText": "Therefore, the expression is less than 1/2 δ.",
+            "supplementaryText": "This follows from our assumption that 0 < |x - 2| < δ."
+        },
+        {
+            "id": 14,
+            "start": 72,
+            "end": 77,
+            "mainText": "To complete the proof, we need to show that 1/2|x - 2| < ε.",
+            "supplementaryText": "How can we do that?"
+        },
+        {
+            "id": 15,
+            "start": 78,
+            "end": 82,
+            "mainText": "By choosing δ such that 1/2 δ = ε, we can guarantee that 1/2|x - 2| < ε.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 16,
+            "start": 82,
+            "end": 94,
+            "mainText": "Solving for δ gives us δ = 2ε.",
+            "supplementaryText": "Now, we can fill in the blank!"
+        },
+        {
+            "id": 17,
+            "start": 97,
+            "end": 102,
+            "mainText": "Therefore, the expression is less than 1/2(2ε).",
+            "supplementaryText": "Simplifying this gives us ε."
+        },
+        {
+            "id": 18,
+            "start": 102,
+            "end": 105,
+            "mainText": "We've successfully shown that 1/2|x - 2| < ε.",
+            "supplementaryText": "This completes Step 4."
+        },
+        {
+            "id": 19,
+            "start": 105,
+            "end": 115,
+            "mainText": "To complete the proof, we need to add one final sentence.",
+            "supplementaryText": "This sentence confirms that a suitable δ can always be found for every positive ε."
+        },
+        {
+            "id": 20,
+            "start": 117,
+            "end": 125,
+            "mainText": "Geometrically, δ = 2ε means that the rectangle is twice as wide as it is tall.",
+            "supplementaryText": "Its center is at (2, 2)."
+        },
+        {
+            "id": 21,
+            "start": 125,
+            "end": 131,
+            "mainText": "We can make the height, ε, smaller.",
+            "supplementaryText": "To maintain the same ratio, the width, δ, must also shrink, creating a smaller rectangle."
+        },
+        {
+            "id": 22,
+            "start": 131,
+            "end": 135,
+            "mainText": "Even if Player A chooses a very small ε, Player B can always find a suitable δ and win the game.",
+            "supplementaryText": ""
+        },
+        {
+            "id": 23,
+            "start": 136,
+            "end": 143,
+            "mainText": "Now, it's your turn to write an ε-δ proof on your own!",
+            "supplementaryText": ""
+        }
     ]
 }
