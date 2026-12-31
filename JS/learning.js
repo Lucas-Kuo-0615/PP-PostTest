@@ -68,6 +68,11 @@ const checkpointSets = {
         { id: "p4Q1", time: 41 },
         { id: "p4Q2", time: 51 },
         { id: "p4Q3", time: 83 }
+    ],
+    part6: [
+        { id: "p6Intro", time: 25 },
+        { id: "p6Q1", time: 53 },
+        { id: "p6End", time: Number.POSITIVE_INFINITY }
     ]
 };
 
@@ -136,7 +141,9 @@ function enterCheckpoint(id) {
     if (!checkpoint) return;
 
     video.pause();
-    video.currentTime = checkpoint.time;
+    if (Number.isFinite(checkpoint.time)) {
+        video.currentTime = checkpoint.time;
+    }
 
     activeCheckpoint = checkpoint;
 
@@ -158,6 +165,21 @@ function enterCheckpoint(id) {
     } else if (currentPart === "part4") {
         if (id === "p4Q2") showPart4Question(2);
         if (id === "p4Q3") showPart4Question(3);
+    } else if (currentPart === "part6" && id === "p6Q1") {
+        const saved = sessionStorage.getItem("learning_p6q1");
+        const check = document.getElementById("p6Q1CheckButton");
+        const next = document.getElementById("p6Q1NextButton");
+        if (saved) {
+            const result = JSON.parse(saved);
+            document.querySelector(`input[name="p6q1"][value="${result.answer}"]`).checked = true;
+            document.querySelectorAll('input[name="p6q1"]').forEach(input => input.disabled = true);
+            displayFeedback("p6Q1Feedback", result);
+            check.hidden = true;
+            next.disabled = false;
+        } else {
+            check.hidden = false;
+            next.disabled = true;
+        }
     }
     // Automatically scroll to the checkpoint. 
     scrollToCheckpoint();
@@ -664,7 +686,7 @@ function showPart4Question(questionNumber) {
 
 document.getElementById("nextMissionButton").addEventListener("click", () => {
     currentPart = "part5";
-    checkpoints = [];
+    checkpoints = checkpointSets.part6;
     passedCheckpoints.clear();
     activeCheckpoint = null;
     video.pause();
@@ -715,21 +737,25 @@ document.getElementById("p4Q2NextButton").addEventListener("click", continueVide
 document.getElementById("p4Q3NextButton").addEventListener("click", continueVideo);
 
 video.addEventListener("ended", () => {
+    // Part 6 has its own final checkpoint handler below.
+    if (!["part1", "part2", "part3", "part4"].includes(currentPart)) return;
+
+    const checkpointId = {
+        part1: "stage10",
+        part2: "p2End",
+        part3: "p3IntroEnd",
+        part4: "p4End"
+    }[currentPart];
+
+    if (!checkpointId) return;
 
     activeCheckpoint = {
-        id: {
-            part1: "stage10",
-            part2: "p2End",
-            part3: "p3IntroEnd",
-            part4: "p4End"
-        }[currentPart],
+        id: checkpointId,
         time: video.duration
     };
 
     updatePlayerMode("checkpoint");
-
     showCheckpointContent(activeCheckpoint.id);
-
     scrollToCheckpoint();
 });
 
@@ -804,6 +830,108 @@ document.addEventListener("part4requested", async () => {
     } else {
         video.addEventListener("loadedmetadata", startPart4Video, { once: true });
     }
+});
+
+document.addEventListener("part6requested", async () => {
+    currentPart = "part6";
+    checkpoints = checkpointSets.part6;
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+
+    updatePlayerMode("normal");
+    checkpointArea.hidden = true;
+    learningVideoSection.hidden = false;
+    part3GraphSection.hidden = true;
+
+    const part6Video = "Videos/linear_limit.mp4";
+    video.pause();
+    video.currentTime = 0;
+    subtitleData = [];
+    updateSubtitle(0);
+    video.src = part6Video;
+    video.load();
+
+    document.getElementById("section-title").textContent = "Proof the Limit of a Linear Function";
+
+    const startPart6Video = async () => {
+        video.currentTime = 0;
+        await loadSubtitles("part6");
+        updateSubtitle(0);
+        video.play().catch(error => {
+            console.error("Part 6 video playback error:", error);
+        });
+    };
+
+    if (video.readyState >= 1) {
+        startPart6Video();
+    } else {
+        video.addEventListener("loadedmetadata", startPart6Video, { once: true });
+    }
+});
+
+// Part 6 checkpoint controls
+document.getElementById("p6IntroNextButton").addEventListener("click", resumePart6Video);
+document.getElementById("p6Q1CheckButton").addEventListener("click", () => {
+    const selected = document.querySelector('input[name="p6q1"]:checked');
+    if (!selected) return;
+    const correct = selected.value === "A";
+    const result = {
+        answer: selected.value,
+        correct,
+        feedback: correct
+            ? "Correct! This absolute difference measures the vertical error between the function value and the proposed limit."
+            : "Not quite. The expression measures the difference between the function value and the proposed limit."
+    };
+    displayFeedback("p6Q1Feedback", result);
+    document.querySelectorAll('input[name="p6q1"]').forEach(input => input.disabled = true);
+    document.getElementById("p6Q1CheckButton").hidden = true;
+    document.getElementById("p6Q1NextButton").disabled = false;
+    sessionStorage.setItem("learning_p6q1", JSON.stringify(result));
+});
+document.getElementById("p6Q1NextButton").addEventListener("click", resumePart6Video);
+document.getElementById("p6EndNextButton").addEventListener("click", () => {
+    document.dispatchEvent(new CustomEvent("guidedprovingrequested"));
+});
+
+document.addEventListener("guidedprovingrequested", () => {
+    currentPart = "part7";
+    checkpoints = [];
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+
+    video.pause();
+    updatePlayerMode("normal");
+    checkpointArea.hidden = true;
+    learningVideoSection.hidden = true;
+    part3GraphSection.hidden = true;
+    document.getElementById("guidedSolvingSection").hidden = true;
+    document.getElementById("guidedProvingSection").hidden = false;
+
+    document.getElementById("section-title").textContent = "Guided Proving Limit";
+    document.getElementById("guidedProvingSection").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    if (window.MathJax?.typesetPromise) {
+        window.MathJax.typesetPromise([
+            document.getElementById("guidedProvingSection")
+        ]);
+    }
+});
+
+function resumePart6Video() {
+    if (currentPart !== "part6") return;
+    if (activeCheckpoint) passedCheckpoints.add(activeCheckpoint.id);
+    activeCheckpoint = null;
+    updatePlayerMode("normal");
+    checkpointArea.hidden = true;
+    video.play().catch(error => console.error("Part 6 video playback error:", error));
+}
+
+video.addEventListener("ended", () => {
+    if (currentPart !== "part6" || playerMode !== "normal") return;
+    enterCheckpoint("p6End");
 });
 
 document.addEventListener("part3requested", async () => {
@@ -1838,7 +1966,7 @@ updateQuadraticFunction();
             nextButton.textContent = "Next Part";
             const done = document.createElement("p");
             done.className = "guided-finish-note";
-            done.textContent = "Great work! You have completed Guided Solving. Select Next Part to continue.";
+            done.textContent = "Great work! You have completed Guided Solving. In the next part, you’ll move on to a real ε–δ proof using the formal definition to prove the limit of a linear function. Select Next Part to continue.";
             chat.appendChild(done);
             scrollToLatest();
         } else if (!waitingForAnswer) {
@@ -1859,8 +1987,7 @@ updateQuadraticFunction();
         }
         if (part5Complete) {
             section.hidden = true;
-            const nextSection = document.getElementById("linearProofSection");
-            if (nextSection) nextSection.hidden = false;
+            document.dispatchEvent(new CustomEvent("part6requested"));
             window.scrollTo({ top: 0, behavior: "smooth" });
             return;
         }
