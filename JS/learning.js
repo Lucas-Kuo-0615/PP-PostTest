@@ -890,10 +890,34 @@ document.getElementById("p6Q1CheckButton").addEventListener("click", () => {
 });
 document.getElementById("p6Q1NextButton").addEventListener("click", resumePart6Video);
 document.getElementById("p6EndNextButton").addEventListener("click", () => {
+    document.dispatchEvent(new CustomEvent("guidedprovingrequested"));
+});
+
+document.addEventListener("guidedprovingrequested", () => {
+    currentPart = "part7";
+    checkpoints = [];
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+
+    video.pause();
     updatePlayerMode("normal");
     checkpointArea.hidden = true;
-    document.getElementById("p6EndContent").hidden = true;
-    document.getElementById("section-title").textContent = "Proof the Limit of a Linear Function";
+    learningVideoSection.hidden = true;
+    part3GraphSection.hidden = true;
+    document.getElementById("guidedSolvingSection").hidden = true;
+    document.getElementById("guidedProvingSection").hidden = false;
+
+    document.getElementById("section-title").textContent = "Guided Proving Limit";
+    document.getElementById("guidedProvingSection").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    if (window.MathJax?.typesetPromise) {
+        window.MathJax.typesetPromise([
+            document.getElementById("guidedProvingSection")
+        ]);
+    }
 });
 
 function resumePart6Video() {
