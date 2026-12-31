@@ -173,8 +173,7 @@ function enterCheckpoint(id) {
             const result = JSON.parse(saved);
             document.querySelector(`input[name="p6q1"][value="${result.answer}"]`).checked = true;
             document.querySelectorAll('input[name="p6q1"]').forEach(input => input.disabled = true);
-            document.getElementById("p6Q1Feedback").textContent = result.feedback;
-            document.getElementById("p6Q1Feedback").hidden = false;
+            displayFeedback("p6Q1Feedback", result);
             check.hidden = true;
             next.disabled = false;
         } else {
@@ -876,15 +875,18 @@ document.getElementById("p6Q1CheckButton").addEventListener("click", () => {
     const selected = document.querySelector('input[name="p6q1"]:checked');
     if (!selected) return;
     const correct = selected.value === "A";
-    const feedback = document.getElementById("p6Q1Feedback");
-    feedback.textContent = correct
-        ? "Correct! This absolute difference measures the vertical error between the function value and the proposed limit."
-        : "Not quite. The expression measures the difference between the function value and the proposed limit.";
-    feedback.hidden = false;
+    const result = {
+        answer: selected.value,
+        correct,
+        feedback: correct
+            ? "Correct! This absolute difference measures the vertical error between the function value and the proposed limit."
+            : "Not quite. The expression measures the difference between the function value and the proposed limit."
+    };
+    displayFeedback("p6Q1Feedback", result);
     document.querySelectorAll('input[name="p6q1"]').forEach(input => input.disabled = true);
     document.getElementById("p6Q1CheckButton").hidden = true;
     document.getElementById("p6Q1NextButton").disabled = false;
-    sessionStorage.setItem("learning_p6q1", JSON.stringify({ answer: selected.value, feedback: feedback.textContent }));
+    sessionStorage.setItem("learning_p6q1", JSON.stringify(result));
 });
 document.getElementById("p6Q1NextButton").addEventListener("click", resumePart6Video);
 document.getElementById("p6EndNextButton").addEventListener("click", () => {
