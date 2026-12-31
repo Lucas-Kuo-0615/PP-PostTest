@@ -68,6 +68,11 @@ const checkpointSets = {
         { id: "p4Q1", time: 41 },
         { id: "p4Q2", time: 51 },
         { id: "p4Q3", time: 83 }
+    ],
+    part6: [
+        { id: "p6Intro", time: 25 },
+        { id: "p6Q1", time: 53 },
+        { id: "p6End", time: Number.POSITIVE_INFINITY }
     ]
 };
 
@@ -158,6 +163,22 @@ function enterCheckpoint(id) {
     } else if (currentPart === "part4") {
         if (id === "p4Q2") showPart4Question(2);
         if (id === "p4Q3") showPart4Question(3);
+    } else if (currentPart === "part6" && id === "p6Q1") {
+        const saved = sessionStorage.getItem("learning_p6q1");
+        const check = document.getElementById("p6Q1CheckButton");
+        const next = document.getElementById("p6Q1NextButton");
+        if (saved) {
+            const result = JSON.parse(saved);
+            document.querySelector(`input[name="p6q1"][value="${result.answer}"]`).checked = true;
+            document.querySelectorAll('input[name="p6q1"]').forEach(input => input.disabled = true);
+            document.getElementById("p6Q1Feedback").textContent = result.feedback;
+            document.getElementById("p6Q1Feedback").hidden = false;
+            check.hidden = true;
+            next.disabled = false;
+        } else {
+            check.hidden = false;
+            next.disabled = true;
+        }
     }
     // Automatically scroll to the checkpoint. 
     scrollToCheckpoint();
@@ -664,7 +685,7 @@ function showPart4Question(questionNumber) {
 
 document.getElementById("nextMissionButton").addEventListener("click", () => {
     currentPart = "part5";
-    checkpoints = [];
+    checkpoints = checkpointSets.part6;
     passedCheckpoints.clear();
     activeCheckpoint = null;
     video.pause();
@@ -841,6 +862,44 @@ document.addEventListener("part6requested", async () => {
     } else {
         video.addEventListener("loadedmetadata", startPart6Video, { once: true });
     }
+});
+
+// Part 6 checkpoint controls
+document.getElementById("p6IntroNextButton").addEventListener("click", resumePart6Video);
+document.getElementById("p6Q1CheckButton").addEventListener("click", () => {
+    const selected = document.querySelector('input[name="p6q1"]:checked');
+    if (!selected) return;
+    const correct = selected.value === "A";
+    const feedback = document.getElementById("p6Q1Feedback");
+    feedback.textContent = correct
+        ? "Correct! This absolute difference measures the vertical error between the function value and the proposed limit."
+        : "Not quite. The expression measures the difference between the function value and the proposed limit.";
+    feedback.hidden = false;
+    document.querySelectorAll('input[name="p6q1"]').forEach(input => input.disabled = true);
+    document.getElementById("p6Q1CheckButton").hidden = true;
+    document.getElementById("p6Q1NextButton").disabled = false;
+    sessionStorage.setItem("learning_p6q1", JSON.stringify({ answer: selected.value, feedback: feedback.textContent }));
+});
+document.getElementById("p6Q1NextButton").addEventListener("click", resumePart6Video);
+document.getElementById("p6EndNextButton").addEventListener("click", () => {
+    updatePlayerMode("normal");
+    checkpointArea.hidden = true;
+    document.getElementById("p6EndContent").hidden = true;
+    document.getElementById("section-title").textContent = "Proof the Limit of a Linear Function";
+});
+
+function resumePart6Video() {
+    if (currentPart !== "part6") return;
+    if (activeCheckpoint) passedCheckpoints.add(activeCheckpoint.id);
+    activeCheckpoint = null;
+    updatePlayerMode("normal");
+    checkpointArea.hidden = true;
+    video.play().catch(error => console.error("Part 6 video playback error:", error));
+}
+
+video.addEventListener("ended", () => {
+    if (currentPart !== "part6" || playerMode !== "normal") return;
+    enterCheckpoint("p6End");
 });
 
 document.addEventListener("part3requested", async () => {
