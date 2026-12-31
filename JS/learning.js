@@ -141,7 +141,9 @@ function enterCheckpoint(id) {
     if (!checkpoint) return;
 
     video.pause();
-    video.currentTime = checkpoint.time;
+    if (Number.isFinite(checkpoint.time)) {
+        video.currentTime = checkpoint.time;
+    }
 
     activeCheckpoint = checkpoint;
 
@@ -736,21 +738,25 @@ document.getElementById("p4Q2NextButton").addEventListener("click", continueVide
 document.getElementById("p4Q3NextButton").addEventListener("click", continueVideo);
 
 video.addEventListener("ended", () => {
+    // Part 6 has its own final checkpoint handler below.
+    if (!["part1", "part2", "part3", "part4"].includes(currentPart)) return;
+
+    const checkpointId = {
+        part1: "stage10",
+        part2: "p2End",
+        part3: "p3IntroEnd",
+        part4: "p4End"
+    }[currentPart];
+
+    if (!checkpointId) return;
 
     activeCheckpoint = {
-        id: {
-            part1: "stage10",
-            part2: "p2End",
-            part3: "p3IntroEnd",
-            part4: "p4End"
-        }[currentPart],
+        id: checkpointId,
         time: video.duration
     };
 
     updatePlayerMode("checkpoint");
-
     showCheckpointContent(activeCheckpoint.id);
-
     scrollToCheckpoint();
 });
 
@@ -829,7 +835,7 @@ document.addEventListener("part4requested", async () => {
 
 document.addEventListener("part6requested", async () => {
     currentPart = "part6";
-    checkpoints = [];
+    checkpoints = checkpointSets.part6;
     passedCheckpoints.clear();
     activeCheckpoint = null;
 
