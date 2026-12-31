@@ -806,6 +806,39 @@ document.addEventListener("part4requested", async () => {
     }
 });
 
+document.addEventListener("part6requested", async () => {
+    currentPart = "part6";
+    checkpoints = [];
+    passedCheckpoints.clear();
+    activeCheckpoint = null;
+
+    updatePlayerMode("normal");
+    checkpointArea.hidden = true;
+    learningVideoSection.hidden = false;
+    part3GraphSection.hidden = true;
+
+    const part6Video = "Videos/linear_limit.mp4";
+    video.pause();
+    video.src = part6Video;
+    video.load();
+
+    document.getElementById("section-title").textContent = "Part 6: Proof the Limit of a Linear Function";
+
+    const startPart6Video = async () => {
+        video.currentTime = 0;
+        await loadSubtitles("part6");
+        video.play().catch(error => {
+            console.error("Part 6 video playback error:", error);
+        });
+    };
+
+    if (video.readyState >= 1) {
+        startPart6Video();
+    } else {
+        video.addEventListener("loadedmetadata", startPart6Video, { once: true });
+    }
+});
+
 document.addEventListener("part3requested", async () => {
     currentPart = "part3";
 
@@ -1859,8 +1892,7 @@ updateQuadraticFunction();
         }
         if (part5Complete) {
             section.hidden = true;
-            const nextSection = document.getElementById("linearProofSection");
-            if (nextSection) nextSection.hidden = false;
+            document.dispatchEvent(new CustomEvent("part6requested"));
             window.scrollTo({ top: 0, behavior: "smooth" });
             return;
         }
