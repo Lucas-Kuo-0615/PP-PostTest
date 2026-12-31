@@ -819,14 +819,18 @@ document.addEventListener("part6requested", async () => {
 
     const part6Video = "Videos/linear_limit.mp4";
     video.pause();
+    video.currentTime = 0;
+    subtitleData = [];
+    updateSubtitle(0);
     video.src = part6Video;
     video.load();
 
-    document.getElementById("section-title").textContent = "Part 6: Proof the Limit of a Linear Function";
+    document.getElementById("section-title").textContent = "Proof the Limit of a Linear Function";
 
     const startPart6Video = async () => {
         video.currentTime = 0;
         await loadSubtitles("part6");
+        updateSubtitle(0);
         video.play().catch(error => {
             console.error("Part 6 video playback error:", error);
         });
