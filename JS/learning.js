@@ -1695,7 +1695,7 @@ video.addEventListener("ended", () => {
 
         check.addEventListener("click", () => {
             const answer = input.value.trim();
-            if (!/^[+-]?\\d+$/.test(answer)) {
+            if (!/^[+-]?\d+$/.test(answer)) {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback incorrect";
                 feedback.textContent = "Please enter an integer.";
