@@ -2189,8 +2189,24 @@ video.addEventListener("ended", () => {
             guidedProofZoom = Math.max(guidedProofZoom / 1.25, 0.6);
             applyGuidedProofZoom();
         });
-        nextButton.hidden = true;
+        stepCount.textContent = "Visualize complete";
+        nextButton.hidden = false;
+        nextButton.textContent = "Next";
         visual.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function startProofSummaryDemo() {
+        const visual = document.getElementById("guidedProofVisual");
+        const summary = document.getElementById("guidedProofSummary");
+        visual.hidden = true;
+        summary.hidden = false;
+        stepCount.textContent = "Proof Summary · Demo";
+        nextButton.hidden = true;
+        const paper = document.getElementById("guidedSummaryPaper");
+        paper.classList.remove("is-writing");
+        void paper.offsetWidth;
+        paper.classList.add("is-writing");
+        summary.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function addDeltaEpsilonBlankQuestion() {
@@ -2445,6 +2461,10 @@ video.addEventListener("ended", () => {
         }
         if (stepCount.textContent === "Step 5 · Proof complete") {
             startGuidedProofVisualization();
+            return;
+        }
+        if (stepCount.textContent === "Visualize complete") {
+            startProofSummaryDemo();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
