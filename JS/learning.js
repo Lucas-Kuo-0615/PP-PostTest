@@ -992,9 +992,9 @@ video.addEventListener("ended", () => {
         return value
             .trim()
             .replace(/[εϵ]/g, "epsilon")
-            .replace(/\\s+/g, " ")
-            .replace(/\\s*>\\s*/g, " > ")
-            .replace(/\\s+/g, " ")
+            .replace(/\s+/g, " ")
+            .replace(/\s*>\s*/g, " > ")
+            .replace(/\s+/g, " ")
             .toLowerCase();
     }
 
