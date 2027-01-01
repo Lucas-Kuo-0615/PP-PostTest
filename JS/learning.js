@@ -1627,7 +1627,7 @@ video.addEventListener("ended", () => {
                 feedback.className = "guided-feedback correct";
                 feedback.textContent = "Correct! (2x − 1) − 5 simplifies to 2x − 6.";
                 addDialogue("student", "2x − 6.");
-                addDialogue("teacher", "Exactly! We have simplified the expression. Now we can rewrite it by factoring out 2.");
+                addDialogue("teacher", "Exactly! We have simplified the expression. Now we can rewrite it by factoring out the common factor.");
                 stepCount.textContent = "Step 4 · Stage 2 complete";
                 progressFill.style.width = "80%";
                 currentQuestion = null;
@@ -1647,6 +1647,7 @@ video.addEventListener("ended", () => {
                     addDialogue("teacher", "The coefficient of x is correct. Now focus on the constants: what is −1 − 5?");
                 }
                 retry.hidden = false;
+                chat.appendChild(retry);
                 scrollToLatest();
             }
             scrollToLatest();
@@ -1654,7 +1655,6 @@ video.addEventListener("ended", () => {
 
         card.append(headingRow, prompt, expression, formatHint, feedback, check);
         chat.appendChild(card);
-        chat.appendChild(retry);
         currentQuestion = card;
         nextButton.hidden = true;
         scrollToLatest();
@@ -1758,7 +1758,7 @@ video.addEventListener("ended", () => {
             return;
         }
         if (stepCount.textContent === "Step 4 · Stage 2 complete") {
-            startStepFourStageThree();
+            window.location.href = "preparation-a.html";
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
