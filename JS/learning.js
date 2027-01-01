@@ -2112,13 +2112,28 @@ video.addEventListener("ended", () => {
             { id: "lower-bound", latex: "y=5-\\varepsilon", color: "#E0A04B", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
             { id: "epsilon-length", latex: "segment((3,5),(3,5+\\varepsilon))", color: "#E09A32", lineWidth: 5 },
             { id: "delta-length", latex: "segment((3,5),(3+\\delta,5))", color: "#244A73", lineWidth: 5 },
-            { id: "epsilon-length-value", latex: `(3, ${5 + epsilon / 2})`, color: "#B66A08", pointSize: 1, showLabel: true, label: epsilon.toFixed(1), labelSize: "1.5", labelPlacement: "left" },
-            { id: "delta-length-value", latex: `(${3 + delta / 2}, 5)`, color: "#244A73", pointSize: 1, showLabel: true, label: delta.toFixed(2), labelSize: "1.5", labelPlacement: "below" },
             { id: "limit-point", latex: "(3,5)", color: "#244A73", pointSize: 9, showLabel: true, label: "(3, 5)", labelSize: "1.2", labelPlacement: "above" },
             { id: "center-x", latex: "x=3", color: "#244A73", lineOpacity: 0.35 }
         ]);
+        updateGuidedProofOverlayLabels();
         applyGuidedProofZoom();
         guidedProofCalculator.resize();
+    }
+
+    function updateGuidedProofOverlayLabels() {
+        if (!guidedProofCalculator) return;
+        const epsilon = Number(document.getElementById("guidedEpsilonSlider").value);
+        const delta = epsilon / 2;
+        const epsilonLabel = document.getElementById("guidedEpsilonGraphLabel");
+        const deltaLabel = document.getElementById("guidedDeltaGraphLabel");
+        const epsilonPoint = guidedProofCalculator.mathToPixels({ x: 3, y: 5 + epsilon });
+        const deltaPoint = guidedProofCalculator.mathToPixels({ x: 3 - delta, y: 5 });
+        epsilonLabel.textContent = epsilon.toFixed(1);
+        epsilonLabel.style.left = `${epsilonPoint.x}px`;
+        epsilonLabel.style.top = `${epsilonPoint.y - 12}px`;
+        deltaLabel.textContent = delta.toFixed(2);
+        deltaLabel.style.left = `${deltaPoint.x - 12}px`;
+        deltaLabel.style.top = `${deltaPoint.y}px`;
     }
 
     let guidedProofZoom = 1;
@@ -2159,6 +2174,7 @@ video.addEventListener("ended", () => {
                     yAxisLabel: "y"
                 }
             );
+            guidedProofCalculator.observe("graphpaperBounds", updateGuidedProofOverlayLabels);
         }
         updateGuidedProofVisualization();
         document.getElementById("guidedEpsilonSlider").addEventListener("input", () => {
