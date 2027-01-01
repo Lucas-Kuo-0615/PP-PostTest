@@ -2045,11 +2045,18 @@ video.addEventListener("ended", () => {
                 check.hidden = true;
                 addDialogue("student", "2δ = ε, so δ = ε/2.");
                 addDialogue("teacher", "Exactly. And notice that our target is still a strict inequality: 2|x − 3| < 2δ = ε. The first inequality is strict, so the whole expression is less than ε.");
+                addDialogue("student", "Why don't we use < ?");
+                addDialogue("teacher", "We can use < as well. That would give 2δ < ε, which is also enough to make 2|x − 3| < ε. However, the question asks for the largest convenient value of δ. Choosing 2δ = ε gives the largest value, δ = ε/2, while the strict inequality 2|x − 3| < 2δ still ensures that the expression is less than ε.");
+                addDialogue("student", "I see.");
                 addDialogue("teacher", "Therefore, choosing δ = ε/2 completes the key step of the proof.");
-                stepCount.textContent = "Step 4 · Stage 5 complete";
-                progressFill.style.width = "100%";
+                addDialogue("student", "Can we fill in the blank now?");
+                addDialogue("teacher", "Yes. Use what we have just found to complete the expression from Step 2.");
+                stepCount.textContent = "Step 4 · Stage 5 explanation complete";
+                progressFill.style.width = "98%";
                 currentQuestion = null;
-                nextButton.hidden = true;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
             } else {
                 feedback.className = "guided-feedback incorrect";
                 if (!relationCorrect && !coefficientCorrect) {
@@ -2074,6 +2081,106 @@ video.addEventListener("ended", () => {
         nextButton.hidden = true;
         scrollToLatest();
         relation.focus();
+    }
+
+    let deltaEpsilonBlankAttempt = 0;
+
+    function addDeltaEpsilonBlankQuestion() {
+        deltaEpsilonBlankAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Fill in the blank";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${deltaEpsilonBlankAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "Fill in the blank in Step 2:";
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+        const delta = document.createElement("span");
+        delta.textContent = "δ =";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.placeholder = "fraction or decimal";
+        input.setAttribute("aria-label", "Coefficient multiplying epsilon");
+        input.style.width = "150px";
+        const epsilon = document.createElement("span");
+        epsilon.textContent = "ε";
+        equation.append(delta, input, epsilon);
+
+        const hint = document.createElement("p");
+        hint.className = "guided-key-hint";
+        hint.textContent = "Enter a fraction such as 1/2 or its decimal equivalent.";
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        check.addEventListener("click", () => {
+            const raw = input.value.trim().replace(/\\s+/g, "");
+            let value = NaN;
+            const fractionMatch = raw.match(/^([+-]?\\d+)\\/(\\d+)$/);
+            const decimalMatch = raw.match(/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/);
+
+            if (fractionMatch) {
+                const numerator = Number(fractionMatch[1]);
+                const denominator = Number(fractionMatch[2]);
+                if (denominator !== 0) value = numerator / denominator;
+            } else if (decimalMatch) {
+                value = Number(raw);
+            }
+
+            if (!Number.isFinite(value)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please enter a valid fraction or decimal, such as 1/2 or 0.5. The denominator cannot be zero.";
+                input.focus();
+                return;
+            }
+
+            feedback.hidden = false;
+            if (Math.abs(value - 0.5) < 1e-10) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! δ = 1/2 ε, which is the same as δ = ε/2.";
+                input.disabled = true;
+                check.disabled = true;
+                check.hidden = true;
+                hint.hidden = true;
+                addDialogue("student", "δ = 1/2 ε.");
+                addDialogue("teacher", "Exactly. You have found the value of δ in terms of ε.");
+                stepCount.textContent = "Step 4 · Stage 5 complete";
+                progressFill.style.width = "100%";
+                currentQuestion = null;
+                nextButton.hidden = true;
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. δ should be half of ε. Check the coefficient and try again.";
+                deltaEpsilonBlankAttempt += 1;
+                attemptLabel.textContent = `Attempt ${deltaEpsilonBlankAttempt}`;
+                input.focus();
+                input.select();
+            }
+            scrollToLatest();
+        });
+
+        card.append(headingRow, prompt, equation, hint, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        input.focus();
     }
 
     function startStepFourStageFive() {
@@ -2207,6 +2314,12 @@ video.addEventListener("ended", () => {
         }
         if (stepCount.textContent === "Step 4 · Stage 4 complete") {
             startStepFourStageFive();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 5 explanation complete") {
+            sequence = [() => addDialogue("teacher", "Fill in the blank in Step 2:"), () => addDeltaEpsilonBlankQuestion()];
+            sequenceIndex = 0;
+            showSequenceStep();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
