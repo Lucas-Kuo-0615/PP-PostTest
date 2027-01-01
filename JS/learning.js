@@ -1576,7 +1576,7 @@ video.addEventListener("ended", () => {
 
         const formatHint = document.createElement("p");
         formatHint.className = "guided-key-hint";
-        formatHint.textContent = "Use a form such as 2x+3 or 3x+4. Spaces are ignored.";
+        formatHint.textContent = "Use a form such as 2x+3 or 3x-4. Spaces are ignored.";
         const feedback = document.createElement("p");
         feedback.className = "guided-feedback";
         feedback.hidden = true;
@@ -1698,6 +1698,15 @@ video.addEventListener("ended", () => {
             return;
         }
 
+        // When a retry prompt is visible, Enter starts a fresh attempt
+        // even if focus is still on the previously locked textbox.
+        const retryButton = section.querySelector(".guided-retry-button:not([hidden]):not([disabled])");
+        if (retryButton) {
+            event.preventDefault();
+            retryButton.click();
+            return;
+        }
+
         if (target instanceof HTMLInputElement && section.contains(target)) {
             const card = target.closest(".guided-chat-question");
             const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
@@ -1710,15 +1719,6 @@ video.addEventListener("ended", () => {
 
         // Native select controls commit their highlighted option on keyup.
         if (target instanceof HTMLSelectElement && section.contains(target)) return;
-
-        // When the retry prompt is the active step, Enter should activate
-        // its button even if the user has not moved keyboard focus onto it.
-        const retryButton = section.querySelector(".guided-retry-button:not([hidden]):not([disabled])");
-        if (retryButton && !currentQuestion) {
-            event.preventDefault();
-            retryButton.click();
-            return;
-        }
 
         if (!nextButton.hidden && !currentQuestion) {
             event.preventDefault();
@@ -1758,7 +1758,7 @@ video.addEventListener("ended", () => {
             return;
         }
         if (stepCount.textContent === "Step 4 · Stage 2 complete") {
-            window.location.href = "preparation-a.html";
+            startStepFourStageThree();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
