@@ -947,6 +947,8 @@ video.addEventListener("ended", () => {
     let sequence = [];
     let sequenceIndex = 0;
     let currentQuestion = null;
+    let stepOneComplete = false;
+    let stepTwoStarted = false;
 
     function scrollToLatest() {
         requestAnimationFrame(() => {
@@ -1296,9 +1298,9 @@ video.addEventListener("ended", () => {
                     () => addDialogue("student", "Given ε > 0."),
                     () => addDialogue("teacher", "Exactly. We have stated the starting condition for the proof."),
                     () => {
-                        stepCount.textContent = "Step 1 complete";
-                        progressFill.style.width = "100%";
-                        nextButton.hidden = true;
+                        stepOneComplete = true;
+                        stepCount.textContent = "Step 1 complete · Next: Step 2";
+                        progressFill.style.width = "50%";
                     }
                 ];
                 sequenceIndex = 0;
@@ -1324,6 +1326,41 @@ video.addEventListener("ended", () => {
             () => addDialogue("teacher", "We want to prove that the limit of the function is 5 as x approaches 3."),
             () => addDialogue("teacher", "This is an ε–δ proof. Let’s build its opening line together.", "\\lim_{x\\to 3}(2x-1)=5"),
             () => addWritingTask()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function startStepTwo() {
+        stepTwoStarted = true;
+        stepCount.textContent = "Step 2 · Choose δ";
+        progressFill.style.width = "50%";
+        sequence = [
+            () => addChoiceQuestion(
+                "After Player A gives us ε, what should we do next?",
+                [
+                    { value: "delta", label: "Choose δ" },
+                    { value: "epsilon", label: "Choose another ε" },
+                    { value: "limit", label: "Choose the limit L" }
+                ],
+                "delta",
+                "Correct. We need to choose δ in response to the given ε."
+            ),
+            () => addChoiceQuestion(
+                "δ should be expressed in terms of which quantity?",
+                [
+                    { value: "epsilon", label: "ε" },
+                    { value: "a", label: "a" },
+                    { value: "L", label: "L" }
+                ],
+                "epsilon",
+                "Exactly. We choose δ as a function of ε."
+            ),
+            () => addDialogue(
+                "teacher",
+                "Step 2: Choose delta = ______ (in terms of epsilon).",
+                "\\text{Step 2: Choose }\\delta = \\underline{\\qquad\\qquad}\\quad\\text{(in terms of }\\varepsilon\\text{).}"
+            )
         ];
         sequenceIndex = 0;
         showSequenceStep();
@@ -1384,7 +1421,13 @@ video.addEventListener("ended", () => {
             return;
         }
         if (currentQuestion) return;
-        if (nextButton.textContent === "Start") startStepOne();
+        if (nextButton.textContent === "Start") {
+            startStepOne();
+            return;
+        }
+        if (stepOneComplete && !stepTwoStarted) {
+            startStepTwo();
+        }
     });
 
     chat.innerHTML = "";
