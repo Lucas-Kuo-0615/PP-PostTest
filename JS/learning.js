@@ -1442,8 +1442,9 @@ video.addEventListener("ended", () => {
                 addDialogue("teacher", "Exactly! We have established the condition on x.");
                 stepCount.textContent = "Step 3 · Condition on x";
                 progressFill.style.width = "100%";
-                nextButton.hidden = true;
-                nextButton.textContent = "Completed";
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
                 scrollToLatest();
             } else {
                 feedback.hidden = false;
@@ -1529,6 +1530,138 @@ video.addEventListener("ended", () => {
         showSequenceStep();
     }
 
+    function startStepFourStageOne() {
+        stepCount.textContent = "Step 4 · Find δ";
+        progressFill.style.width = "75%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "We have established that 0 < |x−3| < δ. But remember, our goal is to prove that |(2x−1)−5| < ε."
+            ),
+            () => addDialogue(
+                "teacher",
+                "How can we connect these two inequalities? Let’s start by simplifying the expression inside the absolute value."
+            )
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function addLinearExpressionTask() {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — simplify the expression";
+        const prompt = document.createElement("p");
+        prompt.textContent = "Simplify (2x − 1) − 5 and enter your answer in the form ax+b or ax−b, where a and b are integers.";
+        const expression = document.createElement("div");
+        expression.className = "guided-fill-equation";
+        expression.textContent = "|(2x − 1) − 5| = |";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.placeholder = "e.g. 2x-6";
+        input.setAttribute("aria-label", "Simplified linear expression");
+        expression.append(input, document.createTextNode("|"));
+
+        const formatHint = document.createElement("p");
+        formatHint.className = "guided-key-hint";
+        formatHint.textContent = "Use a form such as 2x-6 or 3x+4. Spaces are ignored.";
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "guided-retry-button";
+        retry.textContent = "Let me try again";
+        retry.hidden = true;
+        retry.addEventListener("click", () => {
+            retry.hidden = true;
+            addDialogue("teacher", "Of course. Take another look at the expression and try simplifying it again.");
+            addLinearExpressionTask();
+        });
+
+        check.addEventListener("click", () => {
+            const answer = input.value.replace(/\\s+/g, "").replace(/−/g, "-");
+            // Require a linear expression ax+b or ax-b with integer coefficients.
+            const match = answer.match(/^([+-]?\\d*)x([+-])(\\d+)$/i);
+            if (!match) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please use the form ax+b or ax−b, with integer values for a and b. For example: 2x-6.";
+                input.focus();
+                return;
+            }
+
+            let coefficientText = match[1];
+            if (coefficientText === "" || coefficientText === "+") coefficientText = "1";
+            if (coefficientText === "-") coefficientText = "-1";
+            const coefficient = Number(coefficientText);
+            const constant = Number(match[3]) * (match[2] === "-" ? -1 : 1);
+
+            input.disabled = true;
+            check.disabled = true;
+            check.hidden = true;
+
+            const coefficientCorrect = coefficient === 2;
+            const constantCorrect = constant === -6;
+
+            feedback.hidden = false;
+            if (coefficientCorrect && constantCorrect) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! (2x − 1) − 5 simplifies to 2x − 6.";
+                addDialogue("student", "2x − 6.");
+                addDialogue("teacher", "Exactly! We have simplified the expression. Now we can rewrite it by factoring out 2.");
+                stepCount.textContent = "Step 4 · Find δ";
+                progressFill.style.width = "80%";
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                if (!coefficientCorrect && !constantCorrect) {
+                    feedback.textContent = "Both the coefficient of x and the constant term need another look.";
+                    addDialogue("teacher", "Let’s check both parts. First, look at the coefficient of x. Then check the constant terms.");
+                } else if (!coefficientCorrect) {
+                    feedback.textContent = "The coefficient of x is not correct. Check the coefficient when you remove the parentheses.";
+                    addDialogue("teacher", "The coefficient of x needs another look. What happens to 2x when we simplify (2x − 1) − 5?");
+                } else {
+                    feedback.textContent = "The coefficient of x is correct, but the constant term is not. Check how −1 and −5 combine.";
+                    addDialogue("teacher", "The coefficient of x is correct. Now focus on the constants: what is −1 − 5?");
+                }
+                retry.hidden = false;
+                scrollToLatest();
+            }
+            scrollToLatest();
+        });
+
+        card.append(heading, prompt, expression, formatHint, feedback, check, retry);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        input.focus();
+    }
+
+    function startStepFourStageTwo() {
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "Now simplify (2x−1)−5. Enter your answer in the textbox. Remember, your expression should be in the form ax+b or ax−b."
+            ),
+            () => addLinearExpressionTask()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
     // Use document-level capture so Enter also works when focus is on the
     // page body rather than inside the chat section (e.g. the first Next).
     document.addEventListener("keydown", event => {
@@ -1594,6 +1727,14 @@ video.addEventListener("ended", () => {
         }
         if (stepTwoStarted && stepCount.textContent.startsWith("Step 2")) {
             startStepThree();
+            return;
+        }
+        if (stepCount.textContent.startsWith("Step 3")) {
+            startStepFourStageOne();
+            return;
+        }
+        if (stepCount.textContent.startsWith("Step 4")) {
+            startStepFourStageTwo();
         }
     });
 
