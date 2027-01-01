@@ -906,6 +906,7 @@ document.addEventListener("guidedprovingrequested", () => {
     part3GraphSection.hidden = true;
     document.getElementById("guidedSolvingSection").hidden = true;
     document.getElementById("guidedProvingSection").hidden = false;
+    document.getElementById("guidedProofNote").classList.add("is-active");
 
     document.getElementById("section-title").textContent = "Guided Proving Limit";
     document.getElementById("guidedProvingSection").scrollIntoView({
