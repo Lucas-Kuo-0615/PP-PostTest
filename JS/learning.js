@@ -2209,6 +2209,13 @@ video.addEventListener("ended", () => {
         summary.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // Console demo hook: jump directly to the Part 7 visualization.
+    window.addEventListener("pp:demo-proof-visualize", () => {
+        document.dispatchEvent(new CustomEvent("guidedprovingrequested"));
+        document.getElementById("guidedProofSummary").hidden = true;
+        startGuidedProofVisualization();
+    });
+
     function addDeltaEpsilonBlankQuestion() {
         deltaEpsilonBlankAttempt += 1;
         const card = document.createElement("div");
