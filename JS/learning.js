@@ -2195,51 +2195,6 @@ video.addEventListener("ended", () => {
         visual.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function playProofHandwritingDemo() {
-        const svg = document.getElementById("guidedSummaryInk");
-        const pen = document.getElementById("guidedSummaryPen");
-        const paths = [...svg.querySelectorAll("path")];
-        const durationPerStroke = 430;
-        paths.forEach(path => {
-            const length = path.getTotalLength();
-            path.style.strokeDasharray = length;
-            path.style.strokeDashoffset = length;
-            path.style.opacity = "1";
-        });
-        pen.style.opacity = "0";
-        let index = 0;
-        function drawNextStroke() {
-            if (index >= paths.length) {
-                pen.style.opacity = "0";
-                return;
-            }
-            const path = paths[index++];
-            const length = path.getTotalLength();
-            const start = performance.now();
-            pen.style.opacity = "1";
-            function frame(now) {
-                const progress = Math.min((now - start) / durationPerStroke, 1);
-                const eased = progress * (2 - progress);
-                path.style.strokeDashoffset = length * (1 - eased);
-                const point = path.getPointAtLength(length * eased);
-                const svgPoint = svg.createSVGPoint();
-                svgPoint.x = point.x;
-                svgPoint.y = point.y;
-                const screenPoint = svgPoint.matrixTransform(svg.getScreenCTM());
-                const parentRect = svg.parentElement.getBoundingClientRect();
-                pen.style.left = `${screenPoint.x - parentRect.left}px`;
-                pen.style.top = `${screenPoint.y - parentRect.top}px`;
-                if (progress < 1) requestAnimationFrame(frame);
-                else {
-                    index < paths.length ? setTimeout(drawNextStroke, 90) : (pen.style.opacity = "0");
-                    if (index < paths.length) setTimeout(() => {}, 0);
-                }
-            }
-            requestAnimationFrame(frame);
-        }
-        drawNextStroke();
-    }
-
     function startProofSummaryDemo() {
         const visual = document.getElementById("guidedProofVisual");
         const summary = document.getElementById("guidedProofSummary");
@@ -2250,7 +2205,11 @@ video.addEventListener("ended", () => {
         const paper = document.getElementById("guidedSummaryPaper");
         paper.classList.remove("is-writing");
         void paper.offsetWidth;
-        playProofHandwritingDemo();
+        paper.classList.remove("is-writing");
+        void paper.offsetWidth;
+        paper.classList.add("is-writing");
+        nextButton.hidden = false;
+        nextButton.textContent = "Next";
         summary.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
