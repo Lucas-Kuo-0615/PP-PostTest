@@ -2163,12 +2163,19 @@ video.addEventListener("ended", () => {
                 check.disabled = true;
                 check.hidden = true;
                 hint.hidden = true;
-                addDialogue("student", "δ = 1/2 ε.");
-                addDialogue("teacher", "Exactly. You have found the value of δ in terms of ε.");
-                stepCount.textContent = "Step 4 · Stage 5 complete";
+                stepCount.textContent = "Step 5 · Finalize the proof";
                 progressFill.style.width = "100%";
                 currentQuestion = null;
-                nextButton.hidden = true;
+                sequence = [
+                    () => addDialogue("student", "δ = 1/2 ε."),
+                    () => addDialogue("teacher", "Exactly. You have found the value of δ in terms of ε."),
+                    () => addDialogue("teacher", "Now substitute δ = ε/2 into the inequality we established:"),
+                    () => addDialogue("teacher", "This gives us the required bound:", String.raw`|2x-1-5| < 2\delta = 2(\frac{\varepsilon}{2}) = \varepsilon.`),
+                    () => addDialogue("teacher", "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:"),
+                    () => addDialogue("teacher", "The limit is proved.", String.raw`\lim_{x\to 3}(2x-1)=5.`)
+                ];
+                sequenceIndex = 0;
+                showSequenceStep();
             } else {
                 feedback.className = "guided-feedback incorrect";
                 feedback.textContent = "Not quite. δ should be half of ε. Check the coefficient and try again.";
