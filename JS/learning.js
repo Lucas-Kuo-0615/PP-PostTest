@@ -1119,7 +1119,14 @@ video.addEventListener("ended", () => {
                 showRetryButton();
                 return;
             }
-            tasks[index](() => runTask(index + 1));
+            tasks[index]((correct) => {
+                if (correct) {
+                    runTask(index + 1);
+                } else {
+                    addDialogue("teacher", "Let’s look at that idea again. Think about the key phrase in the question, then choose once more.");
+                    runTask(index);
+                }
+            });
         }
 
         if (tasks.length === 0) {
