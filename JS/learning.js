@@ -2455,11 +2455,8 @@ video.addEventListener("ended", () => {
 
     nextButton.addEventListener("click", () => {
         if (section.hidden) return;
-        if (!document.getElementById("guidedProofSummary").hidden) {
-            advanceProofSummary();
-            return;
-        }
-        if (document.getElementById("guidedProofNote").classList.contains("is-active")) {
+        const proofNote = document.getElementById("guidedProofNote");
+        if (proofNote?.classList.contains("is-active")) {
             if (proofNoteCount < proofNoteEntries.length) {
                 addProofNoteEntry(proofNoteCount + 1);
                 if (proofNoteCount >= proofNoteEntries.length) {
