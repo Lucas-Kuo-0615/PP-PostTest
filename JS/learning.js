@@ -1565,7 +1565,7 @@ video.addEventListener("ended", () => {
         prompt.textContent = "Simplify (2x − 1) + 4 and enter your answer in the form ax+b or ax−b, where a is an integer and b is a nonnegative integer.";
         const expression = document.createElement("div");
         expression.className = "guided-fill-equation";
-        expression.textContent = "|(2x − 1) − 5| = |";
+        expression.textContent = "|(2x − 1) + 4| = |";
         const input = document.createElement("input");
         input.type = "text";
         input.autocomplete = "off";
@@ -1639,7 +1639,7 @@ video.addEventListener("ended", () => {
                     addDialogue("teacher", "Let’s check both parts. First, look at the coefficient of x. Then check the constant terms.");
                 } else if (!coefficientCorrect) {
                     feedback.textContent = "The coefficient of x is not correct. Check the coefficient when you remove the parentheses.";
-                    addDialogue("teacher", "The coefficient of x needs another look. What happens to 2x when we simplify (2x − 1) − 5?");
+                    addDialogue("teacher", "The coefficient of x needs another look. What happens to 2x when we simplify (2x − 1) + 4?");
                 } else {
                     feedback.textContent = "The coefficient of x is correct, but the constant term is not. Check how −1 and +4 combine.";
                     addDialogue("teacher", "The coefficient of x is correct. Now focus on the constants: what is −1 + 4?");
