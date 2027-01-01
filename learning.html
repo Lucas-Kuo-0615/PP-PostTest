@@ -567,7 +567,13 @@
                             <div><span>Vertical tolerance</span><strong id="guidedVerticalTolerance">2.5</strong><small>ε</small></div>
                             <div><span>Horizontal tolerance</span><strong id="guidedHorizontalTolerance">1.25</strong><small>δ = ε/2</small></div>
                         </div>
-                        <div class="guided-proof-desmos" id="guidedProofDesmos" aria-label="Interactive Desmos graph showing epsilon and delta"></div>
+                        <div class="guided-proof-graph-wrap">
+                            <div class="guided-proof-zoom-controls" aria-label="Graph zoom controls">
+                                <button type="button" id="guidedProofZoomIn" aria-label="Zoom in">+</button>
+                                <button type="button" id="guidedProofZoomOut" aria-label="Zoom out">−</button>
+                            </div>
+                            <div class="guided-proof-desmos" id="guidedProofDesmos" aria-label="Interactive Desmos graph showing tolerance lengths"></div>
+                        </div>
                         <p class="guided-proof-caption">For f(x) = 2x − 1, changing ε changes δ proportionally: δ = ε/2.</p>
                     </div>
                     <div class="guided-actions">
