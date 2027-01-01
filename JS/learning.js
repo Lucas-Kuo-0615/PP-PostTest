@@ -1536,7 +1536,7 @@ video.addEventListener("ended", () => {
         sequence = [
             () => addDialogue(
                 "teacher",
-                "We have established that 0 < |x−3| < δ. But remember, our goal is to prove that |(2x−1)+4| < ε."
+                "We have established that 0 < |x−3| < δ. But remember, our goal is to prove that |(2x−1)−5| < ε."
             ),
             () => addDialogue(
                 "teacher",
@@ -1562,10 +1562,10 @@ video.addEventListener("ended", () => {
         headingRow.className = "guided-question-heading";
         headingRow.append(heading, attemptLabel);
         const prompt = document.createElement("p");
-        prompt.textContent = "Simplify (2x − 1) + 4 and enter your answer in the form ax+b or ax−b, where a is an integer and b is a nonnegative integer.";
+        prompt.textContent = "Simplify (2x − 1) − 5 and enter your answer in the form ax+b or ax−b, where a is an integer and b is a nonnegative integer.";
         const expression = document.createElement("div");
         expression.className = "guided-fill-equation";
-        expression.textContent = "|(2x − 1) + 4| = |";
+        expression.textContent = "|(2x − 1) − 5| = |";
         const input = document.createElement("input");
         input.type = "text";
         input.autocomplete = "off";
@@ -1593,7 +1593,7 @@ video.addEventListener("ended", () => {
         retry.hidden = true;
         retry.addEventListener("click", () => {
             retry.hidden = true;
-            addDialogue("teacher", "Of course. Take another look at the expression and try simplifying it again.");
+            addDialogue("teacher", "Of course. The previous attempt will stay here. Try the expression again in a new question.");
             addLinearExpressionTask();
         });
 
@@ -1620,18 +1620,20 @@ video.addEventListener("ended", () => {
             check.hidden = true;
 
             const coefficientCorrect = coefficient === 2;
-            const constantCorrect = constant === 3;
+            const constantCorrect = constant === -6;
 
             feedback.hidden = false;
             if (coefficientCorrect && constantCorrect) {
                 feedback.className = "guided-feedback correct";
-                feedback.textContent = "Correct! (2x − 1) + 4 simplifies to 2x + 3.";
-                addDialogue("student", "2x + 3.");
+                feedback.textContent = "Correct! (2x − 1) − 5 simplifies to 2x − 6.";
+                addDialogue("student", "2x − 6.");
                 addDialogue("teacher", "Exactly! We have simplified the expression. Now we can rewrite it by factoring out 2.");
                 stepCount.textContent = "Step 4 · Stage 2 complete";
                 progressFill.style.width = "80%";
                 currentQuestion = null;
-                nextButton.hidden = true;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
             } else {
                 feedback.className = "guided-feedback incorrect";
                 if (!coefficientCorrect && !constantCorrect) {
@@ -1639,10 +1641,10 @@ video.addEventListener("ended", () => {
                     addDialogue("teacher", "Let’s check both parts. First, look at the coefficient of x. Then check the constant terms.");
                 } else if (!coefficientCorrect) {
                     feedback.textContent = "The coefficient of x is not correct. Check the coefficient when you remove the parentheses.";
-                    addDialogue("teacher", "The coefficient of x needs another look. What happens to 2x when we simplify (2x − 1) + 4?");
+                    addDialogue("teacher", "The coefficient of x needs another look. What happens to 2x when we simplify (2x − 1) − 5?");
                 } else {
-                    feedback.textContent = "The coefficient of x is correct, but the constant term is not. Check how −1 and +4 combine.";
-                    addDialogue("teacher", "The coefficient of x is correct. Now focus on the constants: what is −1 + 4?");
+                    feedback.textContent = "The coefficient of x is correct, but the constant term is not. Check how −1 and −5 combine.";
+                    addDialogue("teacher", "The coefficient of x is correct. Now focus on the constants: what is −1 − 5?");
                 }
                 retry.hidden = false;
                 scrollToLatest();
@@ -1650,19 +1652,33 @@ video.addEventListener("ended", () => {
             scrollToLatest();
         });
 
-        card.append(headingRow, prompt, expression, formatHint, feedback, check, retry);
+        card.append(headingRow, prompt, expression, formatHint, feedback, check);
         chat.appendChild(card);
+        chat.appendChild(retry);
         currentQuestion = card;
         nextButton.hidden = true;
         scrollToLatest();
         input.focus();
     }
 
+    function startStepFourStageThree() {
+        stepCount.textContent = "Step 4 · Stage 3";
+        progressFill.style.width = "85%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "Now that we have simplified the expression, let’s factor out the common factor 2."
+            )
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
     function startStepFourStageTwo() {
         sequence = [
             () => addDialogue(
                 "teacher",
-                "Now simplify (2x−1)+4. Enter your answer in the textbox. Remember, your expression should be in the form ax+b or ax−b."
+                "Now simplify (2x−1)−5. Enter your answer in the textbox. Remember, your expression should be in the form ax+b or ax−b."
             ),
             () => addLinearExpressionTask()
         ];
@@ -1739,6 +1755,10 @@ video.addEventListener("ended", () => {
         }
         if (stepCount.textContent.startsWith("Step 3")) {
             startStepFourStageOne();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 2 complete") {
+            startStepFourStageThree();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
