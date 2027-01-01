@@ -1048,10 +1048,10 @@ video.addEventListener("ended", () => {
                 feedback.textContent = "Choose an answer first.";
                 return;
             }
-            card.querySelectorAll("input").forEach(input => input.disabled = true);
-            check.hidden = true;
             feedback.hidden = false;
             if (selected.value === correctValue) {
+                card.querySelectorAll("input").forEach(input => input.disabled = true);
+                check.hidden = true;
                 feedback.className = "guided-feedback correct";
                 feedback.textContent = explanation;
                 nextButton.hidden = false;
@@ -1059,22 +1059,7 @@ video.addEventListener("ended", () => {
                 currentQuestion = null;
             } else {
                 feedback.className = "guided-feedback incorrect";
-                feedback.textContent = "Not quite. Let’s think about that again.";
-                const retry = document.createElement("button");
-                retry.type = "button";
-                retry.textContent = "Try again";
-                retry.addEventListener("click", () => {
-                    retry.disabled = true;
-                    const remainingSteps = sequence.slice(sequenceIndex);
-                    sequence = [
-                        () => addDialogue("teacher", "Let’s look at the idea again. Here is the same question."),
-                        () => addChoiceQuestion(promptText, options, correctValue, explanation),
-                        ...remainingSteps
-                    ];
-                    sequenceIndex = 0;
-                    beginSequence();
-                });
-                card.appendChild(retry);
+                feedback.textContent = "Not quite. Change your selection and check again.";
             }
             scrollToLatest();
         });
@@ -1087,7 +1072,6 @@ video.addEventListener("ended", () => {
 
     function addRetryPrompt() {
         sequence = [
-            () => addDialogue("student", "Let me try again to write the first line."),
             () => addDialogue("teacher", "Of course. The previous choices are locked. Build a new first line using the four menus below."),
             () => addWritingTask()
         ];
@@ -1122,6 +1106,14 @@ video.addEventListener("ended", () => {
         if (errors.includes("variable")) {
             startProblem();
             queueDialogue("teacher", "Think back to the ε–δ game. Which player sets the error tolerance?");
+            queueChoice(
+                "In the ε–δ game, which player chooses the error tolerance?",
+                [
+                    { value: "A", label: "Player A" },
+                    { value: "B", label: "Player B" }
+                ],
+                "A", "Correct. Player A chooses the error tolerance."
+            );
             queueChoice(
                 "Which quantity does Player A choose as the error tolerance?",
                 [
@@ -1321,21 +1313,30 @@ video.addEventListener("ended", () => {
     section.addEventListener("keydown", event => {
         if (event.key !== "Enter" || event.repeat) return;
         const target = event.target;
-        if (target instanceof HTMLButtonElement) return;
+
+        // Explicitly activate focused buttons so Enter works consistently
+        // even when focus has moved between dynamically-created controls.
+        if (target instanceof HTMLButtonElement) {
+            event.preventDefault();
+            target.click();
+            return;
+        }
+
         if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) {
             const card = target.closest(".guided-chat-question");
             const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
-            if (check) {
+            if (check && !check.disabled) {
                 event.preventDefault();
                 check.click();
             }
             return;
         }
+
         if (!nextButton.hidden) {
             event.preventDefault();
             nextButton.click();
         }
-    });
+    }, true);
 
     nextButton.addEventListener("click", () => {
         if (section.hidden) return;
