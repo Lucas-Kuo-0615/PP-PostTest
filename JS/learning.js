@@ -1322,7 +1322,13 @@ video.addEventListener("ended", () => {
             return;
         }
 
-        if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) {
+        if (target instanceof HTMLSelectElement) {
+            // Let the browser commit the selected option first. The keyup
+            // handler below checks the answer after the selection is applied.
+            return;
+        }
+
+        if (target instanceof HTMLInputElement) {
             const card = target.closest(".guided-chat-question");
             const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
             if (check && !check.disabled) {
@@ -1336,6 +1342,13 @@ video.addEventListener("ended", () => {
             event.preventDefault();
             nextButton.click();
         }
+    }, true);
+
+    section.addEventListener("keyup", event => {
+        if (event.key !== "Enter" || !(event.target instanceof HTMLSelectElement)) return;
+        const card = event.target.closest(".guided-chat-question");
+        const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
+        if (check && !check.disabled) check.click();
     }, true);
 
     nextButton.addEventListener("click", () => {
