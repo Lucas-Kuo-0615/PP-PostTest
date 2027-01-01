@@ -1372,6 +1372,163 @@ video.addEventListener("ended", () => {
         showSequenceStep();
     }
 
+    function addInequalityBuilder() {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-inequality-builder";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — complete the condition on x";
+        const prompt = document.createElement("p");
+        prompt.textContent = "Choose the correct expression for each blank.";
+        card.append(heading, prompt);
+
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+        equation.setAttribute("aria-label", "Complete the inequality: blank is less than the absolute value of x minus a, which is less than blank.");
+
+        const left = document.createElement("select");
+        left.setAttribute("aria-label", "Left-hand value");
+        const right = document.createElement("select");
+        right.setAttribute("aria-label", "Right-hand value");
+
+        [left, right].forEach(select => {
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "?";
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+            [
+                ["0", "0"],
+                ["delta", "δ"],
+                ["epsilon", "ε"]
+            ].forEach(([value, label]) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = label;
+                select.appendChild(option);
+            });
+        });
+
+        const middle = document.createElement("span");
+        middle.textContent = "< |x−a| <";
+        equation.append(left, middle, right);
+        card.appendChild(equation);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check Answer";
+        check.addEventListener("click", () => {
+            if (!left.value || !right.value) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Choose a value for both blanks before checking.";
+                return;
+            }
+
+            if (left.value === "0" && right.value === "delta") {
+                left.disabled = true;
+                right.disabled = true;
+                check.hidden = true;
+                feedback.hidden = false;
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Excellent! The condition is 0 < |x−a| < δ. This means x is within δ of a, but x is not equal to a.";
+                addDialogue("student", "0 < |x−a| < δ.");
+                addDialogue("teacher", "Exactly! We have established the condition on x.");
+                stepCount.textContent = "Step 3 · Condition on x";
+                progressFill.style.width = "100%";
+                nextButton.hidden = true;
+                nextButton.textContent = "Completed";
+                scrollToLatest();
+            } else {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Think about the distance from x to a, and remember that x must not equal a.";
+            }
+            scrollToLatest();
+        });
+
+        card.append(feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        scrollToLatest();
+    }
+
+    function startStepThree() {
+        stepCount.textContent = "Step 3 · Condition on x";
+        progressFill.style.width = "70%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "We have already been given ε > 0. Now, what do we need to control in order to prove the limit?"
+            ),
+            () => addChoiceQuestion(
+                "In an ε–δ proof, what does δ control?",
+                [
+                    { value: "function", label: "The distance between f(x) and L." },
+                    { value: "x", label: "The distance between x and a." },
+                    { value: "limit", label: "The value of L." }
+                ],
+                "x",
+                "Exactly! δ controls how close x must be to a."
+            ),
+            () => addDialogue(
+                "teacher",
+                "Since δ controls the distance between x and a, how can we express this distance mathematically?"
+            ),
+            () => addChoiceQuestion(
+                "Which expression represents the distance between x and a?",
+                [
+                    { value: "difference", label: "x − a" },
+                    { value: "absolute", label: "|x − a|" },
+                    { value: "sum", label: "x + a" }
+                ],
+                "absolute",
+                "Correct! Absolute value represents the distance between x and a, whether x is greater or smaller than a."
+            ),
+            () => addDialogue(
+                "teacher",
+                "We want x to stay within a distance δ from a. How should we express this condition?"
+            ),
+            () => addChoiceQuestion(
+                "Which inequality says that the distance from x to a is less than δ?",
+                [
+                    { value: "greater", label: "|x − a| > δ" },
+                    { value: "equal", label: "|x − a| = δ" },
+                    { value: "less", label: "|x − a| < δ" }
+                ],
+                "less",
+                "Exactly! This means x is less than δ units away from a."
+            ),
+            () => addDialogue(
+                "teacher",
+                "There is one more condition in the formal definition. Why do we also require 0 < |x−a|?"
+            ),
+            () => addChoiceQuestion(
+                "What does 0 < |x−a| tell us?",
+                [
+                    { value: "equal", label: "x must equal a." },
+                    { value: "not-equal", label: "x must not equal a." },
+                    { value: "greater", label: "x must be greater than a." }
+                ],
+                "not-equal",
+                "Exactly! We consider x-values approaching a, but exclude x = a itself."
+            ),
+            () => addDialogue(
+                "teacher",
+                "Now, put the two conditions together. Can you complete the inequality?"
+            ),
+            () => addInequalityBuilder()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
     // Use document-level capture so Enter also works when focus is on the
     // page body rather than inside the chat section (e.g. the first Next).
     document.addEventListener("keydown", event => {
@@ -1433,6 +1590,10 @@ video.addEventListener("ended", () => {
         }
         if (stepOneComplete && !stepTwoStarted) {
             startStepTwo();
+            return;
+        }
+        if (stepTwoStarted && stepCount.textContent.startsWith("Step 2")) {
+            startStepThree();
         }
     });
 
