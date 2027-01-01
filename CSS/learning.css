@@ -1151,3 +1151,47 @@ body {
         width: 100%;
     }
 }
+
+
+/* Part 7 number input and guided retry action */
+.guided-part7-field input {
+    width: min(58%, 260px);
+    min-width: 145px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #AAB8C7;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #172B4D;
+    font: inherit;
+    font-weight: 500;
+}
+
+.guided-retry-button {
+    display: block;
+    min-width: 160px;
+    margin: 12px 0 18px auto;
+    padding: 12px 22px;
+    border: 0;
+    border-radius: 10px;
+    background: #244A73;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.guided-retry-button:hover {
+    background: #193957;
+}
+
+.guided-retry-button:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+@media (max-width: 640px) {
+    .guided-part7-field input {
+        width: 100%;
+    }
+}
