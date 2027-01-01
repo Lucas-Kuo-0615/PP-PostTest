@@ -1661,14 +1661,207 @@ video.addEventListener("ended", () => {
         input.focus();
     }
 
+    let commonFactorAttempt = 0;
+    let factoredFormAttempt = 0;
+
+    function addCommonFactorQuestion() {
+        commonFactorAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — identify the common factor";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${commonFactorAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "What is the common factor of 2x − 6?";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.autocomplete = "off";
+        input.placeholder = "Enter the common factor";
+        input.setAttribute("aria-label", "Common factor");
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "guided-retry-button";
+        retry.textContent = "Let me try again";
+        retry.hidden = true;
+        retry.addEventListener("click", () => {
+            retry.hidden = true;
+            addDialogue("teacher", "Try once more in this new question.");
+            addCommonFactorQuestion();
+        });
+
+        check.addEventListener("click", () => {
+            const answer = input.value.trim();
+            if (!/^[+-]?\d+$/.test(answer)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please enter an integer.";
+                input.focus();
+                return;
+            }
+            input.disabled = true;
+            check.disabled = true;
+            check.hidden = true;
+            feedback.hidden = false;
+            if (Number(answer) === 2) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct!";
+                addDialogue("student", "2.");
+                addDialogue("teacher", "Exactly. The common factor is 2.");
+                currentQuestion = null;
+                stepCount.textContent = "Step 4 · Stage 3 · Common factor";
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Incorrect.";
+                retry.hidden = false;
+                chat.appendChild(retry);
+                scrollToLatest();
+            }
+        });
+
+        card.append(headingRow, prompt, input, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        input.focus();
+    }
+
+    function addFactoredFormQuestion() {
+        factoredFormAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — rewrite the expression";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${factoredFormAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "Rewrite the expression by factoring out the common factor.";
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+        const leftText = document.createElement("span");
+        leftText.textContent = "|2x − 6| =";
+        const outside = document.createElement("input");
+        outside.type = "text";
+        outside.inputMode = "numeric";
+        outside.placeholder = "number";
+        outside.setAttribute("aria-label", "Factor outside the absolute value");
+        outside.style.width = "90px";
+        const absOpen = document.createElement("span");
+        absOpen.textContent = "|";
+        const inside = document.createElement("input");
+        inside.type = "text";
+        inside.placeholder = "x − a";
+        inside.setAttribute("aria-label", "Expression inside the absolute value");
+        inside.style.width = "130px";
+        const absClose = document.createElement("span");
+        absClose.textContent = "|";
+        equation.append(leftText, outside, absOpen, inside, absClose);
+
+        const hint = document.createElement("p");
+        hint.className = "guided-key-hint";
+        hint.textContent = "Enter a number outside the absolute value and an expression in the form x+a or x−a inside.";
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "guided-retry-button";
+        retry.textContent = "Let me try again";
+        retry.hidden = true;
+        retry.addEventListener("click", () => {
+            retry.hidden = true;
+            addDialogue("teacher", "Try rewriting the expression again in a new question.");
+            addFactoredFormQuestion();
+        });
+
+        check.addEventListener("click", () => {
+            const factorText = outside.value.replace(/\s+/g, "");
+            const insideText = inside.value.replace(/\s+/g, "").replace(/−/g, "-");
+            const insideMatch = insideText.match(/^x([+-])(\d+)$/i);
+            if (!/^\d+$/.test(factorText) || !insideMatch) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Check the format: enter a number outside and x+a or x−a inside the absolute value.";
+                return;
+            }
+
+            const factor = Number(factorText);
+            const constant = Number(insideMatch[2]) * (insideMatch[1] === "-" ? -1 : 1);
+            outside.disabled = true;
+            inside.disabled = true;
+            check.disabled = true;
+            check.hidden = true;
+            feedback.hidden = false;
+
+            const factorCorrect = factor === 2;
+            const insideCorrect = constant === -3;
+            if (factorCorrect && insideCorrect) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! |2x − 6| = 2|x − 3|.";
+                addDialogue("student", "2|x − 3|.");
+                addDialogue("teacher", "Exactly. We have rewritten the expression by factoring out the common factor.");
+                stepCount.textContent = "Step 4 · Stage 3 complete";
+                progressFill.style.width = "90%";
+                currentQuestion = null;
+                nextButton.hidden = true;
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                if (!factorCorrect && !insideCorrect) {
+                    feedback.textContent = "The factor outside the absolute value and the expression inside both need another look.";
+                } else if (!factorCorrect) {
+                    feedback.textContent = "The expression inside the absolute value is correct, but the factor outside is not.";
+                } else {
+                    feedback.textContent = "The factor outside the absolute value is correct, but the expression inside is not.";
+                }
+                retry.hidden = false;
+                chat.appendChild(retry);
+                scrollToLatest();
+            }
+        });
+
+        card.append(headingRow, prompt, equation, hint, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        outside.focus();
+    }
+
     function startStepFourStageThree() {
         stepCount.textContent = "Step 4 · Stage 3";
         progressFill.style.width = "85%";
         sequence = [
             () => addDialogue(
                 "teacher",
-                "Now that we have simplified the expression, let’s factor out the common factor 2."
-            )
+                "Now that we have simplified the expression, let’s rewrite it by factoring out the common factor."
+            ),
+            () => addCommonFactorQuestion()
         ];
         sequenceIndex = 0;
         showSequenceStep();
@@ -1759,6 +1952,12 @@ video.addEventListener("ended", () => {
         }
         if (stepCount.textContent === "Step 4 · Stage 2 complete") {
             startStepFourStageThree();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 3 · Common factor") {
+            sequence = [() => addDialogue("teacher", "Now use that common factor to rewrite the expression in the form a|x−b|.") , () => addFactoredFormQuestion()];
+            sequenceIndex = 0;
+            showSequenceStep();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
