@@ -1106,3 +1106,48 @@ body {
         min-height: 240px;
     }
 }
+
+
+/* Part 7 proof-line dropdown builder */
+.guided-part7-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 12px 0;
+    padding: 12px 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    background: #F8FAFC;
+    color: #243B53;
+    font-weight: 700;
+}
+
+.guided-part7-field select {
+    width: min(58%, 260px);
+    min-width: 145px;
+    padding: 10px 12px;
+    border: 1px solid #AAB8C7;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #172B4D;
+    font: inherit;
+    font-weight: 500;
+}
+
+.guided-retry-button {
+    align-self: flex-end;
+    margin: 10px 0 18px 55px;
+}
+
+@media (max-width: 640px) {
+    .guided-part7-field {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .guided-part7-field select {
+        width: 100%;
+    }
+}
