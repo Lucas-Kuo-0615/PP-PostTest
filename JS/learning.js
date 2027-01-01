@@ -2110,8 +2110,12 @@ video.addEventListener("ended", () => {
             { id: "right-bound", latex: "x=3+\\delta", color: "#16A394", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
             { id: "upper-bound", latex: "y=5+\\varepsilon", color: "#E0A04B", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
             { id: "lower-bound", latex: "y=5-\\varepsilon", color: "#E0A04B", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
-            { id: "limit-point", latex: "(3,5)", color: "#FFFFFF", pointSize: 9, showLabel: true, label: "(3, 5)", labelPlacement: "above" },
-            { id: "center-x", latex: "x=3", color: "#FFFFFF", lineOpacity: 0.35 }
+            { id: "epsilon-length", latex: "segment((3,5),(3,5+\\varepsilon))", color: "#E09A32", lineWidth: 5 },
+            { id: "delta-length", latex: "segment((3,5),(3+\\delta,5))", color: "#244A73", lineWidth: 5 },
+            { id: "epsilon-label", latex: "(3,5+\\varepsilon/2)", color: "#B66A08", pointSize: 1, showLabel: true, label: "ε", labelSize: "1.2", labelPlacement: "left" },
+            { id: "delta-label", latex: "(3+\\delta/2,5)", color: "#244A73", pointSize: 1, showLabel: true, label: "δ", labelSize: "1.2", labelPlacement: "below" },
+            { id: "limit-point", latex: "(3,5)", color: "#244A73", pointSize: 9, showLabel: true, label: "(3, 5)", labelSize: "1.2", labelPlacement: "above" },
+            { id: "center-x", latex: "x=3", color: "#244A73", lineOpacity: 0.35 }
         ]);
         guidedProofCalculator.setMathBounds({
             left: 3 - delta - 1.2,
