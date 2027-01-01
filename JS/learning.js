@@ -2460,17 +2460,6 @@ video.addEventListener("ended", () => {
 
     nextButton.addEventListener("click", () => {
         if (section.hidden) return;
-        const proofNote = document.getElementById("guidedProofNote");
-        if (proofNote?.classList.contains("is-active")) {
-            if (proofNoteCount < proofNoteEntries.length) {
-                addProofNoteEntry(proofNoteCount + 1);
-                if (proofNoteCount >= proofNoteEntries.length) {
-                    nextButton.hidden = true;
-                    stepCount.textContent = "Proof Notes · Complete";
-                }
-            }
-            return;
-        }
         if (sequence.length && sequenceIndex < sequence.length) {
             showSequenceStep();
             return;
