@@ -934,7 +934,7 @@ video.addEventListener("ended", () => {
     enterCheckpoint("p6End");
 });
 
-// Part 7: Guided Proving Limit
+// Part 7: Guided Proving Limit — student-led proof writing
 (() => {
     const section = document.getElementById("guidedProvingSection");
     const chat = document.getElementById("guidedProvingChat");
@@ -943,29 +943,9 @@ video.addEventListener("ended", () => {
     const nextButton = document.getElementById("guidedProvingNextButton");
     if (!section || !chat || !stepCount || !progressFill || !nextButton) return;
 
-    const steps = [
-        { role: "teacher", text: "Let’s prove that the limit of this linear function is 5 as x approaches 3." },
-        { role: "teacher", text: "We are given the function and the limit point:", math: "f(x)=2x-1,\\quad a=3,\\quad L=5" },
-        { role: "student", text: "So we need to show that f(x) gets within ε of 5 whenever x is close enough to 3." },
-        { role: "teacher", text: "Exactly. Start with the expression from the ε–δ definition:", math: "|f(x)-L|<\\varepsilon" },
-        { role: "teacher", text: "Substitute the function and the proposed limit value:", math: "|(2x-1)-5|<\\varepsilon" },
-        { role: "teacher", text: "Simplifying the expression gives:", math: "|2x-6|=2|x-3|" },
-        { role: "student", text: "That means the distance from the function value to 5 is twice the distance from x to 3." },
-        { role: "teacher", text: "Right. We want 2|x-3| to be less than ε. What should δ be?" },
-        { role: "question", prompt: "Which choice guarantees that 2|x − 3| < ε whenever |x − 3| < δ?", options: [
-            { value: "A", label: "δ = 2ε" },
-            { value: "B", label: "δ = ε / 2" },
-            { value: "C", label: "δ = ε + 2" }
-        ], answer: "B", hint: "We need 2δ to be no greater than ε. Try dividing ε by 2.", feedback: "Correct! Choosing δ = ε/2 makes 2δ = ε." },
-        { role: "teacher", text: "Now let ε be any positive number, and choose:", math: "\\delta=\\frac{\\varepsilon}{2}" },
-        { role: "teacher", text: "Assume 0 < |x − 3| < δ. Then:", math: "|f(x)-5|=|(2x-1)-5|=2|x-3|<2\\delta" },
-        { role: "teacher", text: "Since δ = ε/2, we have 2δ = ε. Therefore:", math: "|f(x)-5|<\\varepsilon" },
-        { role: "student", text: "So we have shown that every positive ε has a corresponding positive δ that works!" },
-        { role: "teacher", text: "Exactly. This completes the ε–δ proof, so the limit is 5.", math: "\\boxed{\\lim_{x\\to 3}(2x-1)=5}" }
-    ];
-
-    let currentStep = 0;
-    let waitingForAnswer = false;
+    let stepStarted = false;
+    let stepCompleted = false;
+    let attemptCount = 0;
 
     function scrollToLatest() {
         requestAnimationFrame(() => {
@@ -974,111 +954,156 @@ video.addEventListener("ended", () => {
         });
     }
 
-    function addDialogue(step) {
+    function addDialogue(role, message, math) {
         const row = document.createElement("div");
-        row.className = `guided-chat-row ${step.role}`;
+        row.className = `guided-chat-row ${role}`;
+
         const avatar = document.createElement("div");
         avatar.className = "guided-chat-avatar";
-        avatar.textContent = step.role === "teacher" ? "T" : "S";
+        avatar.textContent = role === "teacher" ? "T" : "S";
         avatar.setAttribute("aria-hidden", "true");
+
         const bubble = document.createElement("div");
         bubble.className = "guided-chat-bubble";
+
         const name = document.createElement("span");
         name.className = "guided-chat-name";
-        name.textContent = step.role === "teacher" ? "Teacher" : "Student";
-        const message = document.createElement("p");
-        message.className = "guided-chat-text";
-        message.textContent = step.text;
-        bubble.append(name, message);
-        if (step.math) {
+        name.textContent = role === "teacher" ? "Teacher" : "Student";
+
+        const text = document.createElement("p");
+        text.className = "guided-chat-text";
+        text.textContent = message;
+        bubble.append(name, text);
+
+        if (math) {
             const equation = document.createElement("div");
             equation.className = "guided-chat-math";
-            equation.textContent = `\\(${step.math}\\)`;
+            equation.textContent = `\\(${math}\\)`;
             bubble.appendChild(equation);
         }
+
         row.append(avatar, bubble);
         chat.appendChild(row);
         if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([bubble]);
         scrollToLatest();
     }
 
-    function addQuestion(step) {
+    function normalizeLine(value) {
+        return value
+            .trim()
+            .replace(/[εϵ]/g, "epsilon")
+            .replace(/\\s+/g, " ")
+            .replace(/\\s*>\\s*/g, " > ")
+            .replace(/\\s+/g, " ")
+            .toLowerCase();
+    }
+
+    function addWritingTask() {
         const card = document.createElement("div");
-        card.className = "guided-chat-question";
+        card.className = "guided-chat-question guided-single-fill-question";
+
         const heading = document.createElement("h2");
-        heading.textContent = "Quick check";
+        heading.textContent = "Your turn — write the first line";
+
         const prompt = document.createElement("p");
-        prompt.textContent = step.prompt;
-        card.append(heading, prompt);
-        const name = `guidedProvingQ${currentStep + 1}`;
-        step.options.forEach(option => {
-            const label = document.createElement("label");
-            label.className = "guided-option";
-            const input = document.createElement("input");
-            input.type = "radio";
-            input.name = name;
-            input.value = option.value;
-            label.append(input, document.createTextNode(` ${option.value}. ${option.label}`));
-            card.appendChild(label);
-        });
+        prompt.textContent = "We want to prove that the limit is 5. Start the ε–δ proof by stating what is given. Write the opening line below.";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "Write the first line of the proof…";
+        input.setAttribute("aria-label", "First line of the epsilon-delta proof");
+        input.autocomplete = "off";
+
         const feedback = document.createElement("p");
         feedback.className = "guided-feedback";
         feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
         const check = document.createElement("button");
         check.type = "button";
-        check.textContent = "Check answer";
+        check.textContent = "Check my line";
+
         check.addEventListener("click", () => {
-            const selected = card.querySelector(`input[name="${name}"]:checked`);
-            feedback.hidden = false;
-            if (!selected || selected.value !== step.answer) {
-                feedback.className = "guided-feedback incorrect";
-                feedback.textContent = selected ? step.hint : "Choose an answer first.";
+            const answer = normalizeLine(input.value);
+            attemptCount += 1;
+
+            const accepted = [
+                "given epsilon > 0",
+                "let epsilon > 0",
+                "let epsilon be any positive number",
+                "given that epsilon > 0"
+            ];
+
+            if (accepted.includes(answer)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "That’s right. You have started by taking an arbitrary positive ε.";
+                input.disabled = true;
+                check.hidden = true;
+                addDialogue("student", "Given ε > 0.");
+                addDialogue("teacher", "Good. We begin with an arbitrary positive ε because the definition requires the proof to work for every ε > 0.");
+                stepCompleted = true;
+                stepCount.textContent = "Step 1 complete";
+                progressFill.style.width = "100%";
+                nextButton.hidden = true;
                 return;
             }
-            feedback.className = "guided-feedback correct";
-            feedback.textContent = step.feedback;
-            card.querySelectorAll("input").forEach(input => input.disabled = true);
-            check.hidden = true;
-            waitingForAnswer = false;
-            nextButton.hidden = false;
-            nextButton.textContent = "Next";
+
+            feedback.hidden = false;
+            feedback.className = "guided-feedback incorrect";
+            feedback.textContent = "Not quite yet. Try writing the opening statement that ε is positive.";
+            addDialogue("teacher", attemptCount === 1
+                ? "Look carefully at the definition: ε represents an arbitrary positive tolerance. We must begin by assuming that ε is greater than zero. Try writing that as a mathematical statement."
+                : "Remember, the first line simply introduces an arbitrary positive ε. You can write: “Given ε > 0.” Now try again.");
+            input.value = "";
+            input.focus();
+            scrollToLatest();
         });
-        card.append(feedback, check);
+
+        input.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                check.click();
+            }
+        });
+
+        card.append(heading, prompt, input, feedback, check);
         chat.appendChild(card);
-        nextButton.hidden = true;
-        waitingForAnswer = true;
+        input.focus();
         scrollToLatest();
     }
 
-    function renderNextStep() {
-        if (currentStep >= steps.length) return;
-        const step = steps[currentStep];
-        stepCount.textContent = `Step ${currentStep + 1} of ${steps.length}`;
-        progressFill.style.width = `${((currentStep + 1) / steps.length) * 100}%`;
-        if (step.role === "question") addQuestion(step);
-        else addDialogue(step);
-        currentStep += 1;
-        if (currentStep === steps.length) nextButton.textContent = "Completed";
+    function startStepOne() {
+        if (stepStarted) return;
+        stepStarted = true;
+        stepCount.textContent = "Step 1 of 1";
+        progressFill.style.width = "0%";
+        addDialogue("student", "I’ll start the proof. What should I write first?");
+        addWritingTask();
+        nextButton.hidden = true;
     }
 
     nextButton.addEventListener("click", () => {
-        if (section.hidden || waitingForAnswer) return;
-        if (currentStep >= steps.length) return;
-        renderNextStep();
+        if (section.hidden || stepCompleted) return;
+        startStepOne();
     });
 
     document.addEventListener("keydown", event => {
-        if (event.key !== "Enter" || section.hidden || event.repeat || waitingForAnswer) return;
+        if (event.key !== "Enter" || section.hidden || event.repeat) return;
         if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement) return;
         event.preventDefault();
-        nextButton.click();
+        startStepOne();
     });
 
     chat.innerHTML = "";
-    stepCount.textContent = `Ready to begin · ${steps.length} steps`;
+    stepStarted = false;
+    stepCompleted = false;
+    attemptCount = 0;
+    stepCount.textContent = "Ready to begin · Step 1";
     progressFill.style.width = "0%";
+    nextButton.hidden = false;
+    nextButton.textContent = "Start";
 })();
-
 document.addEventListener("part3requested", async () => {
     currentPart = "part3";
 
