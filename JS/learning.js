@@ -2335,6 +2335,7 @@ video.addEventListener("ended", () => {
                     () => addDialogue("teacher", "Exactly. You have found the value of δ in terms of ε."),
                     () => addDialogue("teacher", "Now substitute δ = ε/2 into the inequality we established:"),
                     () => addDialogue("teacher", "This gives us the required bound:", String.raw`|2x-1-5| < 2\delta = 2(\frac{\varepsilon}{2}) = \varepsilon.`),
+                    () => addProofNoteEntry(4),
                     () => addDialogue("teacher", "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:"),
                     () => addDialogue("teacher", "The limit is proved.", String.raw`\lim_{x\to 3}(2x-1)=5.`),
                     () => {
