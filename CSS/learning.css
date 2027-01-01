@@ -1243,17 +1243,17 @@ body {
 .guided-proof-visual {
     margin-top: 28px;
     padding: 22px;
-    border: 1px solid var(--border-color, #333);
+    border: 1px solid #C9D8E8;
     border-radius: 16px;
-    background: #080808;
-    color: #f5f5f5;
+    background: #EAF2FB;
+    color: #172B4D;
 }
 .guided-proof-visual h2 {
     margin: 0 0 10px;
     font-size: 1.35rem;
 }
 .guided-proof-visual > p {
-    color: #bdbdbd;
+    color: #526B83;
     margin: 8px 0 18px;
 }
 .guided-epsilon-control {
@@ -1272,7 +1272,7 @@ body {
 }
 .guided-epsilon-control input[type="range"] {
     width: 100%;
-    accent-color: #ffffff;
+    accent-color: #244A73;
     cursor: pointer;
 }
 .guided-tolerance-values {
@@ -1288,7 +1288,7 @@ body {
 }
 .guided-tolerance-values span,
 .guided-tolerance-values small {
-    color: #bdbdbd;
+    color: #526B83;
 }
 .guided-tolerance-values strong {
     font-size: 1.65rem;
