@@ -1354,6 +1354,15 @@ video.addEventListener("ended", () => {
         // Native select controls commit their highlighted option on keyup.
         if (target instanceof HTMLSelectElement && section.contains(target)) return;
 
+        // When the retry prompt is the active step, Enter should activate
+        // its button even if the user has not moved keyboard focus onto it.
+        const retryButton = section.querySelector(".guided-retry-button:not([disabled])");
+        if (retryButton && !currentQuestion) {
+            event.preventDefault();
+            retryButton.click();
+            return;
+        }
+
         if (!nextButton.hidden && !currentQuestion) {
             event.preventDefault();
             nextButton.click();
