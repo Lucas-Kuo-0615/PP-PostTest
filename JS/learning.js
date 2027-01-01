@@ -2210,7 +2210,7 @@ video.addEventListener("ended", () => {
         "Step 2: Choose δ = ______ (in terms of ε).",
         "Suppose 0 < |x − 3| < δ",
         "Check |2x − 1 − 5| = 2|x − 3| < 2δ = ε",
-        "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, \\(\\lim_{x\\to 3}(2x-1)=5\\)."
+        "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, limₓ→₃ (2x − 1) = 5."
     ];
     let proofNoteCount = 0;
 
