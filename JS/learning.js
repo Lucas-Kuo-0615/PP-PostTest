@@ -1086,13 +1086,17 @@ video.addEventListener("ended", () => {
     }
 
     function addRetryPrompt() {
-        addDialogue("student", "Let me try again to write the first line.");
-        addDialogue("teacher", "Of course. The previous choices are locked. Build a new first line using the four menus below.");
-        addWritingTask();
+        sequence = [
+            () => addDialogue("student", "Let me try again to write the first line."),
+            () => addDialogue("teacher", "Of course. The previous choices are locked. Build a new first line using the four menus below."),
+            () => addWritingTask()
+        ];
+        sequenceIndex = 0;
+        beginSequence();
     }
 
     function runGuidedFeedback(errors, selectedValues) {
-        sequence = [];
+        sequence = [() => addDialogue("student", "I’m not completely sure about my choices.")];
         sequenceIndex = 0;
 
         let problemCount = 0;
@@ -1277,18 +1281,23 @@ video.addEventListener("ended", () => {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback correct";
                 feedback.textContent = "Excellent. You have constructed the correct opening statement.";
-                addDialogue("student", "Given ε > 0.");
-                addDialogue("teacher", "Exactly. We have stated the starting condition for the proof.");
-                stepCount.textContent = "Step 1 complete";
-                progressFill.style.width = "100%";
-                nextButton.hidden = true;
+                sequence = [
+                    () => addDialogue("student", "Given ε > 0."),
+                    () => addDialogue("teacher", "Exactly. We have stated the starting condition for the proof."),
+                    () => {
+                        stepCount.textContent = "Step 1 complete";
+                        progressFill.style.width = "100%";
+                        nextButton.hidden = true;
+                    }
+                ];
+                sequenceIndex = 0;
+                beginSequence();
                 return;
             }
 
             feedback.hidden = false;
             feedback.className = "guided-feedback incorrect";
             feedback.textContent = "Some parts need another look. Your selections are now locked.";
-            addDialogue("student", "I’m not completely sure about my choices.");
             runGuidedFeedback(errors, values);
         });
 
