@@ -1637,3 +1637,65 @@ body {
     100% { opacity: 1; transform: translate(0,0) rotate(0) scale(1); }
 }
 .guided-note-placeholder { color: #806C35; font-style: italic; }
+
+
+/* Persistent corner note with numbered proof lines */
+.guided-proof-note {
+    opacity: 1;
+    transform: translateY(0) rotate(3deg);
+    pointer-events: auto;
+}
+.guided-note-tab {
+    width: 112px;
+    height: 100px;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: 19px;
+}
+.guided-note-modal {
+    text-align: center;
+}
+.guided-note-content {
+    width: min(100%, 520px);
+    margin: 0 auto;
+    text-align: left;
+}
+.guided-note-row {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    margin: 18px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed rgba(112, 88, 30, .25);
+}
+.guided-note-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    border: 2px solid #8A7130;
+    border-radius: 50%;
+    color: #665018;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+}
+.guided-note-entry {
+    margin: 5px 0 0;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: clamp(17px, 2.4vw, 22px);
+    text-align: left;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    transform: translate(100px, 45px) rotate(5deg) scale(.9);
+}
+.guided-note-entry.is-arrived {
+    animation: noteFlyIn .8s cubic-bezier(.18,.78,.22,1) forwards;
+}
+@media (max-width: 560px) {
+    .guided-note-modal { padding: 30px 18px; }
+    .guided-note-row { grid-template-columns: 62px minmax(0,1fr); gap: 10px; }
+    .guided-note-circle { width: 56px; height: 56px; font-size: 11px; }
+}
