@@ -1453,10 +1453,10 @@ body {
     transform-origin: 50% 80%;
 }
 .guided-summary-paper.is-writing #guidedSummaryWrittenText {
-    animation: guidedWriteText 2.8s ease-in-out 0.2s forwards;
+    animation: guidedWriteText 1.6s ease-in-out 0.15s forwards;
 }
 .guided-summary-paper.is-writing .guided-summary-pen {
-    animation: guidedPenMove 2.8s ease-in-out 0.2s forwards;
+    animation: guidedPenMove 1.6s ease-in-out 0.15s forwards;
 }
 @keyframes guidedWriteText {
     from { clip-path: inset(0 100% 0 0); }
@@ -1488,5 +1488,41 @@ body {
     white-space: nowrap;
 }
 .guided-summary-written.is-revealing {
-    animation: guidedWriteText 2.8s ease-in-out forwards;
+    animation: guidedWriteText 1.6s ease-in-out forwards;
+}
+
+
+/* Keep the timer docked on the right while the proof notebook grows. */
+.timer-sidebar {
+    position: fixed;
+    top: 32px;
+    right: 18px;
+    z-index: 20;
+    width: 58px;
+    height: calc(100vh - 64px);
+}
+.learning-page {
+    padding-right: 88px;
+}
+
+/* Step 4 is longer, so let it wrap inside the notebook instead of clipping. */
+.guided-summary-step-block[data-summary-step="4"] .guided-summary-writing-line {
+    display: block;
+    max-width: 100%;
+    padding-right: 0;
+    font-size: clamp(20px, 2.4vw, 30px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.guided-summary-step-block[data-summary-step="4"] .guided-summary-written {
+    white-space: normal;
+}
+@media (max-width: 760px) {
+    .timer-sidebar {
+        right: 6px;
+        width: 42px;
+    }
+    .learning-page {
+        padding-right: 54px;
+    }
 }
