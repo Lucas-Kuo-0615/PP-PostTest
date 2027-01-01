@@ -1309,3 +1309,36 @@ body {
     .guided-tolerance-values { gap: 10px; }
     .guided-proof-desmos { height: 390px; }
 }
+
+
+.guided-proof-graph-wrap {
+    position: relative;
+}
+.guided-proof-zoom-controls {
+    position: absolute;
+    z-index: 5;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #C9D8E8;
+    border-radius: 9px;
+    box-shadow: 0 2px 7px rgba(23, 43, 77, 0.16);
+}
+.guided-proof-zoom-controls button {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    background: #FFFFFF;
+    color: #244A73;
+    font-size: 25px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.guided-proof-zoom-controls button + button {
+    border-top: 1px solid #D9E3EE;
+}
+.guided-proof-zoom-controls button:hover {
+    background: #EAF2FB;
+}
