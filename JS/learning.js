@@ -1924,11 +1924,13 @@ video.addEventListener("ended", () => {
                 check.disabled = true;
                 check.hidden = true;
                 addDialogue("student", "2|x − 3| < 2δ.");
-                addDialogue("teacher", "Exactly! We have connected the expression to the condition on x. Next, we can choose δ so that 2δ is less than ε.");
+                addDialogue("teacher", "Exactly! We have connected the expression to the condition on x. Next, we can choose δ so that 2δ is no greater than ε.");
                 stepCount.textContent = "Step 4 · Stage 4 complete";
-                progressFill.style.width = "100%";
+                progressFill.style.width = "95%";
                 currentQuestion = null;
-                nextButton.hidden = true;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
             } else {
                 feedback.className = "guided-feedback incorrect";
                 if (!signCorrect && !numberCorrect) {
@@ -1964,6 +1966,129 @@ video.addEventListener("ended", () => {
                 "We have rewritten the expression as 2|x − 3|. Since |x − 3| < δ, what upper bound can we write for 2|x − 3|?"
             ),
             () => addInequalityBoundQuestion()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    let deltaChoiceAttempt = 0;
+
+    function addDeltaChoiceQuestion() {
+        deltaChoiceAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — choose δ";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${deltaChoiceAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "We want 2δ to be no greater than ε. What is the largest convenient value of δ?";
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+
+        const left = document.createElement("span");
+        left.textContent = "2δ";
+        const relation = document.createElement("select");
+        relation.setAttribute("aria-label", "Relationship between 2 delta and epsilon");
+        ["=", ">"].forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            relation.appendChild(option);
+        });
+        const coefficient = document.createElement("input");
+        coefficient.type = "text";
+        coefficient.inputMode = "decimal";
+        coefficient.autocomplete = "off";
+        coefficient.placeholder = "number";
+        coefficient.setAttribute("aria-label", "Coefficient of epsilon");
+        coefficient.style.width = "100px";
+        const epsilon = document.createElement("span");
+        epsilon.textContent = "ε";
+        equation.append(left, relation, coefficient, epsilon);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        check.addEventListener("click", () => {
+            const rawCoefficient = coefficient.value.trim();
+            const value = Number(rawCoefficient);
+            if (!rawCoefficient || !Number.isFinite(value)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Enter the number multiplying ε.";
+                coefficient.focus();
+                return;
+            }
+
+            const relationCorrect = relation.value === "=";
+            const coefficientCorrect = value === 1;
+            feedback.hidden = false;
+
+            if (relationCorrect && coefficientCorrect) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! The largest convenient choice is 2δ = ε, so δ = ε/2.";
+                relation.disabled = true;
+                coefficient.disabled = true;
+                check.disabled = true;
+                check.hidden = true;
+                addDialogue("student", "2δ = ε, so δ = ε/2.");
+                addDialogue("teacher", "Exactly. And notice that our target is still a strict inequality: 2|x − 3| < 2δ = ε. The first inequality is strict, so the whole expression is less than ε.");
+                addDialogue("teacher", "Therefore, choosing δ = ε/2 completes the key step of the proof.");
+                stepCount.textContent = "Step 4 · Stage 5 complete";
+                progressFill.style.width = "100%";
+                currentQuestion = null;
+                nextButton.hidden = true;
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                if (!relationCorrect && !coefficientCorrect) {
+                    feedback.textContent = "Check both the relationship and the coefficient of ε.";
+                } else if (!relationCorrect) {
+                    feedback.textContent = "The coefficient is correct. To choose the largest convenient value, make 2δ reach the ε bound exactly.";
+                } else {
+                    feedback.textContent = "The equality is correct. What number multiplying ε makes the right-hand side equal to ε itself?";
+                }
+                deltaChoiceAttempt += 1;
+                attemptLabel.textContent = `Attempt ${deltaChoiceAttempt}`;
+                scrollToLatest();
+                if (!relationCorrect) relation.focus();
+                else coefficient.focus();
+            }
+            scrollToLatest();
+        });
+
+        card.append(headingRow, prompt, equation, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        relation.focus();
+    }
+
+    function startStepFourStageFive() {
+        stepCount.textContent = "Step 4 · Stage 5";
+        progressFill.style.width = "97%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "We have shown that |(2x − 1) − 5| = 2|x − 3| < 2δ. Now we need this expression to be less than ε."
+            ),
+            () => addDialogue(
+                "teacher",
+                "What is the largest convenient value of δ that makes 2δ no greater than ε?"
+            ),
+            () => addDeltaChoiceQuestion()
         ];
         sequenceIndex = 0;
         showSequenceStep();
@@ -2078,6 +2203,10 @@ video.addEventListener("ended", () => {
         }
         if (stepCount.textContent === "Step 4 · Stage 3 complete") {
             startStepFourStageFour();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 4 complete") {
+            startStepFourStageFive();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
