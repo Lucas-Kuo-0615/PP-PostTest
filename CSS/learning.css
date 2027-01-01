@@ -1374,3 +1374,106 @@ body {
     color: #244A73;
     transform: translate(-100%, -50%);
 }
+
+
+/* Part 7 proof summary handwriting demo */
+.guided-proof-summary {
+    margin-top: 26px;
+    padding: 22px;
+    border: 1px solid #C9D8E8;
+    border-radius: 16px;
+    background: #EAF2FB;
+    color: #172B4D;
+}
+.guided-proof-summary h2 {
+    margin: 0 0 8px;
+}
+.guided-summary-intro,
+.guided-summary-demo-note {
+    color: #526B83;
+}
+.guided-summary-paper {
+    position: relative;
+    max-width: 760px;
+    min-height: 300px;
+    margin: 22px auto 14px;
+    padding: 34px 42px;
+    overflow: hidden;
+    border: 1px solid #D8DEE8;
+    border-radius: 5px;
+    background:
+        repeating-linear-gradient(to bottom, #FFFFFF 0, #FFFFFF 43px, #DCE8F4 44px, #FFFFFF 45px);
+    box-shadow: 0 12px 28px rgba(23, 43, 77, 0.16);
+}
+.guided-summary-paper::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 28px;
+    width: 1px;
+    background: #E7A5A5;
+}
+.guided-summary-paper-title {
+    color: #526B83;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.guided-summary-step-label {
+    margin-top: 32px;
+    color: #244A73;
+    font-size: 14px;
+    font-weight: 700;
+}
+.guided-summary-writing-line {
+    position: relative;
+    display: inline-block;
+    margin-top: 20px;
+    padding: 0 42px 7px 0;
+    color: #173D68;
+    font-family: "Segoe Print", "Comic Sans MS", cursive;
+    font-size: clamp(25px, 4vw, 38px);
+    font-weight: 600;
+    line-height: 1.4;
+}
+#guidedSummaryWrittenText {
+    display: inline-block;
+    clip-path: inset(0 100% 0 0);
+    white-space: nowrap;
+}
+.guided-summary-pen {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    opacity: 0;
+    font-size: 30px;
+    transform: translate(-20px, 18px) rotate(-35deg);
+    transform-origin: 50% 80%;
+}
+.guided-summary-paper.is-writing #guidedSummaryWrittenText {
+    animation: guidedWriteText 2.8s steps(13, end) 0.45s forwards;
+}
+.guided-summary-paper.is-writing .guided-summary-pen {
+    animation: guidedPenMove 2.8s ease-in-out 0.45s forwards;
+}
+@keyframes guidedWriteText {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+@keyframes guidedPenMove {
+    0% { opacity: 0; left: 0; transform: translate(-20px, 18px) rotate(-35deg); }
+    8% { opacity: 1; }
+    100% { opacity: 1; left: calc(100% - 44px); transform: translate(0, 18px) rotate(-35deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .guided-summary-paper.is-writing #guidedSummaryWrittenText,
+    .guided-summary-paper.is-writing .guided-summary-pen {
+        animation-duration: 0.01ms;
+    }
+}
+@media (max-width: 640px) {
+    .guided-summary-paper { padding: 26px 24px 26px 38px; }
+    .guided-summary-paper::before { left: 24px; }
+}
