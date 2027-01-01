@@ -1298,11 +1298,13 @@ video.addEventListener("ended", () => {
                 feedback.className = "guided-feedback correct";
                 feedback.textContent = "Excellent. You have constructed the correct opening statement.";
                 sequence = [
-                    () => addDialogue("student", "Given ε > 0."),
+                    () => {
+                        const row = addDialogue("student", "Given ε > 0.");
+                        addProofNoteEntry(1, row.querySelector(".guided-chat-bubble"));
+                    },
                     () => {
                         addDialogue("teacher", "Exactly. We have stated the starting condition for the proof.");
                         stepOneComplete = true;
-                        addProofNoteEntry(1);
                         progressFill.style.width = "50%";
                         nextButton.hidden = false;
                         nextButton.textContent = "Next";
@@ -1444,10 +1446,10 @@ video.addEventListener("ended", () => {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback correct";
                 feedback.textContent = "Excellent! The condition is 0 < |x−a| < δ. This means x is within δ of a, but x is not equal to a.";
-                addDialogue("student", "0 < |x−a| < δ.");
+                const conditionRow = addDialogue("student", "0 < |x−a| < δ.");
+                addProofNoteEntry(3, conditionRow.querySelector(".guided-chat-bubble"));
                 addDialogue("teacher", "Exactly! We have established the condition on x.");
                 stepCount.textContent = "Step 3 · Condition on x";
-                addProofNoteEntry(3);
                 progressFill.style.width = "100%";
                 nextButton.hidden = false;
                 nextButton.textContent = "Next";
@@ -2205,7 +2207,7 @@ video.addEventListener("ended", () => {
 
     const proofNoteEntries = [
         "Given ε > 0",
-        "Choose δ = ε/2",
+        "Step 2: Choose δ = ______ (in terms of ε).",
         "Suppose 0 < |x − 3| < δ",
         "Check |2x − 1 − 5| = 2|x − 3| < 2δ = ε",
         "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, \\(\\lim_{x\\to 3}(2x-1)=5\\)."
@@ -2231,7 +2233,11 @@ video.addEventListener("ended", () => {
             { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
             { transform: `translate(${endX-startX}px,${endY-startY}px) scale(.28) rotate(8deg)`, opacity: .15 }
         ], { duration: 850, easing: "cubic-bezier(.18,.78,.22,1)", fill: "forwards" })
-        .onfinish = () => flyer.remove();
+        .onfinish = () => {
+            flyer.remove();
+            const landedEntry = document.querySelector(".guided-note-row:last-child .guided-note-entry");
+            if (landedEntry) landedEntry.classList.add("is-arrived");
+        };
         note.classList.remove("is-catching");
         void note.offsetWidth;
         setTimeout(() => note.classList.add("is-catching"), 620);
@@ -2375,8 +2381,10 @@ video.addEventListener("ended", () => {
                     () => addDialogue("student", "δ = 1/2 ε."),
                     () => addDialogue("teacher", "Exactly. You have found the value of δ in terms of ε."),
                     () => addDialogue("teacher", "Now substitute δ = ε/2 into the inequality we established:"),
-                    () => addDialogue("teacher", "This gives us the required bound:", String.raw`|2x-1-5| < 2\delta = 2(\frac{\varepsilon}{2}) = \varepsilon.`),
-                    () => addProofNoteEntry(4),
+                    () => {
+                        const row = addDialogue("teacher", "This gives us the required bound:", String.raw`|2x-1-5| < 2\delta = 2(\frac{\varepsilon}{2}) = \varepsilon.`);
+                        addProofNoteEntry(4, row.querySelector(".guided-chat-bubble"));
+                    },
                     () => {
                         const row = addDialogue("teacher", "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:");
                         addProofNoteEntry(5, row.querySelector(".guided-chat-bubble"), "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:");
