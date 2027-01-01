@@ -1001,9 +1001,10 @@ video.addEventListener("ended", () => {
         } else if (sequenceIndex < sequence.length) {
             nextButton.hidden = false;
             nextButton.textContent = "Next";
-        } else {
-            nextButton.hidden = true;
         }
+        // When the final action intentionally exposes Next (for example,
+        // after completing Step 1), preserve that state. Actions that need
+        // to keep Next hidden already hide it themselves.
     }
 
     function queueDialogue(role, message, math) {
