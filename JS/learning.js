@@ -2202,12 +2202,9 @@ video.addEventListener("ended", () => {
         if (!block) return false;
         block.hidden = false;
         const text = block.querySelector(".guided-summary-written");
-        const pen = block.querySelector(".guided-summary-pen");
         text.classList.remove("is-revealing");
-        pen.classList.remove("is-moving");
         void text.offsetWidth;
         text.classList.add("is-revealing");
-        pen.classList.add("is-moving");
         return true;
     }
 
