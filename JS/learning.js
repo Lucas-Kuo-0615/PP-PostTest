@@ -2090,6 +2090,65 @@ video.addEventListener("ended", () => {
 
     let deltaEpsilonBlankAttempt = 0;
 
+    let guidedProofCalculator = null;
+
+    function updateGuidedProofVisualization() {
+        const slider = document.getElementById("guidedEpsilonSlider");
+        const epsilon = Number(slider.value);
+        const delta = epsilon / 2;
+        document.getElementById("guidedEpsilonValue").textContent = epsilon.toFixed(1);
+        document.getElementById("guidedVerticalTolerance").textContent = epsilon.toFixed(1);
+        document.getElementById("guidedHorizontalTolerance").textContent = delta.toFixed(2);
+
+        if (!guidedProofCalculator || !window.Desmos) return;
+        guidedProofCalculator.setExpressions([
+            { id: "epsilon", latex: \`\\varepsilon=\${epsilon}\`, hidden: true },
+            { id: "delta", latex: "\\delta=\\varepsilon/2", hidden: true },
+            { id: "function", latex: "y=2x-1", color: "#3478F6", lineWidth: 4, label: "f(x)", showLabel: true, labelSize: "1.2" },
+            { id: "tolerance-region", latex: "polygon((3-\\delta,5-\\varepsilon),(3+\\delta,5-\\varepsilon),(3+\\delta,5+\\varepsilon),(3-\\delta,5+\\varepsilon))", color: "#3478F6", fillOpacity: 0.12, lineOpacity: 0 },
+            { id: "left-bound", latex: "x=3-\\delta", color: "#16A394", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
+            { id: "right-bound", latex: "x=3+\\delta", color: "#16A394", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
+            { id: "upper-bound", latex: "y=5+\\varepsilon", color: "#E0A04B", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
+            { id: "lower-bound", latex: "y=5-\\varepsilon", color: "#E0A04B", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
+            { id: "limit-point", latex: "(3,5)", color: "#FFFFFF", pointSize: 9, showLabel: true, label: "(3, 5)", labelPlacement: "above" },
+            { id: "center-x", latex: "x=3", color: "#FFFFFF", lineOpacity: 0.35 }
+        ]);
+        guidedProofCalculator.setMathBounds({
+            left: 3 - delta - 1.2,
+            right: 3 + delta + 1.2,
+            bottom: 5 - epsilon - 1.5,
+            top: 5 + epsilon + 1.5
+        });
+        guidedProofCalculator.resize();
+    }
+
+    function startGuidedProofVisualization() {
+        const visual = document.getElementById("guidedProofVisual");
+        visual.hidden = false;
+        if (!guidedProofCalculator && window.Desmos) {
+            guidedProofCalculator = Desmos.GraphingCalculator(
+                document.getElementById("guidedProofDesmos"),
+                {
+                    expressions: false,
+                    settingsMenu: false,
+                    zoomButtons: true,
+                    showResetButtonOnGraphpaper: true,
+                    projectorMode: true,
+                    expressionsCollapsed: true,
+                    pointsOfInterest: false,
+                    trace: false,
+                    fontSize: 16,
+                    xAxisLabel: "x",
+                    yAxisLabel: "y"
+                }
+            );
+        }
+        updateGuidedProofVisualization();
+        document.getElementById("guidedEpsilonSlider").addEventListener("input", updateGuidedProofVisualization);
+        nextButton.hidden = true;
+        visual.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function addDeltaEpsilonBlankQuestion() {
         deltaEpsilonBlankAttempt += 1;
         const card = document.createElement("div");
@@ -2172,7 +2231,13 @@ video.addEventListener("ended", () => {
                     () => addDialogue("teacher", "Now substitute δ = ε/2 into the inequality we established:"),
                     () => addDialogue("teacher", "This gives us the required bound:", String.raw`|2x-1-5| < 2\delta = 2(\frac{\varepsilon}{2}) = \varepsilon.`),
                     () => addDialogue("teacher", "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:"),
-                    () => addDialogue("teacher", "The limit is proved.", String.raw`\lim_{x\to 3}(2x-1)=5.`)
+                    () => addDialogue("teacher", "The limit is proved.", String.raw`\lim_{x\to 3}(2x-1)=5.`),
+                    () => {
+                        stepCount.textContent = "Step 5 · Proof complete";
+                        nextButton.hidden = false;
+                        nextButton.textContent = "Visualize";
+                        if (keyHint) keyHint.textContent = "Select Visualize to explore how ε and δ are related.";
+                    }
                 ];
                 sequenceIndex = 0;
                 showSequenceStep();
@@ -2332,6 +2397,10 @@ video.addEventListener("ended", () => {
             sequence = [() => addDeltaEpsilonBlankQuestion()];
             sequenceIndex = 0;
             showSequenceStep();
+            return;
+        }
+        if (stepCount.textContent === "Step 5 · Proof complete") {
+            startGuidedProofVisualization();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
