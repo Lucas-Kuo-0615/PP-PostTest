@@ -1301,6 +1301,8 @@ video.addEventListener("ended", () => {
                         stepOneComplete = true;
                         stepCount.textContent = "Step 1 complete · Next: Step 2";
                         progressFill.style.width = "50%";
+                        nextButton.hidden = false;
+                        nextButton.textContent = "Next";
                     }
                 ];
                 sequenceIndex = 0;
