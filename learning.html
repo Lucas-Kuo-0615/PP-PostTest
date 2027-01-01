@@ -580,33 +580,21 @@
                         </div>
                         <p class="guided-proof-caption">For f(x) = 2x − 1, changing ε changes δ proportionally: δ = ε/2.</p>
                     </div>
-                    <div class="guided-proof-summary" id="guidedProofSummary" hidden>
-                        <h2>Proof Summary</h2>
-                        <div class="guided-summary-paper" id="guidedSummaryPaper">
-                            <div class="guided-summary-paper-title">Proof of the limit</div>
-                            <div class="guided-summary-step-label">Step 1 · Given</div>
-                            <div class="guided-summary-writing-line">
-                                <span id="guidedSummaryWrittenText">Given ε &gt; 0</span>
-                            </div>
-                            <div class="guided-summary-step-block" data-summary-step="2" hidden>
-                                <div class="guided-summary-step-label">Step 2 · Choose δ</div>
-                                <div class="guided-summary-writing-line"><span class="guided-summary-written">Choose δ = ε/2</span></div>
-                            </div>
-                            <div class="guided-summary-step-block" data-summary-step="3" hidden>
-                                <div class="guided-summary-step-label">Step 3 · Suppose</div>
-                                <div class="guided-summary-writing-line"><span class="guided-summary-written">Suppose 0 &lt; |x − 3| &lt; δ</span></div>
-                            </div>
-                            <div class="guided-summary-step-block" data-summary-step="4" hidden>
-                                <div class="guided-summary-step-label">Step 4 · Check</div>
-                                <div class="guided-summary-writing-line"><span class="guided-summary-written">Check |2x − 1 − 5| = 2|x − 3| &lt; 2δ = ε</span></div>
-                            </div>
-                            <div class="guided-summary-step-block" data-summary-step="5" hidden>
-                                <div class="guided-summary-step-label">Step 5 · Conclude</div>
-                                <div class="guided-summary-writing-line"><span class="guided-summary-written">The limit approaches 5.</span></div>
-                            </div>
+                    <div class="guided-proof-note" id="guidedProofNote">
+                        <button type="button" class="guided-note-tab" id="guidedNoteTab" aria-label="Open proof notes">
+                            <span class="guided-note-fold"></span>
+                            <span>Notes</span>
+                        </button>
+                    </div>
+                    <div class="guided-note-backdrop" id="guidedNoteBackdrop" hidden></div>
+                    <section class="guided-note-modal" id="guidedNoteModal" role="dialog" aria-modal="true" aria-label="Proof notes" hidden>
+                        <button type="button" class="guided-note-close" id="guidedNoteClose" aria-label="Close notes">×</button>
+                        <h2>Proof Notes</h2>
+                        <div class="guided-note-content" id="guidedNoteContent">
+                            <p class="guided-note-placeholder">Your proof will be collected here as you complete each step.</p>
                         </div>
-                        <p class="guided-summary-demo-note">Press Next to write each step of the proof.</p>
-                    </div>                    </div>
+                    </section>
+
                     <div class="guided-actions">
                         <button type="button" id="guidedProvingNextButton">Next</button>
                     </div>
