@@ -934,7 +934,7 @@ video.addEventListener("ended", () => {
     enterCheckpoint("p6End");
 });
 
-// Part 7: Guided Proving Limit — student-led, guided first-line construction
+// Part 7: Guided Proving Limit — student-led, one prompt at a time
 (() => {
     const section = document.getElementById("guidedProvingSection");
     const chat = document.getElementById("guidedProvingChat");
@@ -944,6 +944,9 @@ video.addEventListener("ended", () => {
     if (!section || !chat || !stepCount || !progressFill || !nextButton) return;
 
     let roundNumber = 0;
+    let sequence = [];
+    let sequenceIndex = 0;
+    let currentQuestion = null;
 
     function scrollToLatest() {
         requestAnimationFrame(() => {
@@ -980,7 +983,37 @@ video.addEventListener("ended", () => {
         scrollToLatest();
     }
 
-    function addChoiceQuestion(promptText, options, correctValue, onComplete, explanation) {
+    function showSequenceStep() {
+        if (sequenceIndex >= sequence.length) {
+            sequence = [];
+            sequenceIndex = 0;
+            nextButton.hidden = true;
+            return;
+        }
+        const action = sequence[sequenceIndex++];
+        action();
+        if (sequenceIndex < sequence.length) {
+            nextButton.hidden = false;
+            nextButton.textContent = "Next";
+        } else {
+            nextButton.hidden = true;
+        }
+    }
+
+    function queueDialogue(role, message, math) {
+        sequence.push(() => addDialogue(role, message, math));
+    }
+
+    function queueChoice(promptText, options, correctValue, explanation) {
+        sequence.push(() => addChoiceQuestion(promptText, options, correctValue, explanation));
+    }
+
+    function beginSequence() {
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function addChoiceQuestion(promptText, options, correctValue, explanation) {
         const card = document.createElement("div");
         card.className = "guided-chat-question";
         const heading = document.createElement("h2");
@@ -1006,7 +1039,7 @@ video.addEventListener("ended", () => {
         feedback.hidden = true;
         const check = document.createElement("button");
         check.type = "button";
-        check.textContent = "Check answer";
+        check.textContent = "Check Answer";
         check.addEventListener("click", () => {
             const selected = card.querySelector('input[name="' + groupName + '"]:checked');
             if (!selected) {
@@ -1020,15 +1053,29 @@ video.addEventListener("ended", () => {
             feedback.hidden = false;
             if (selected.value === correctValue) {
                 feedback.className = "guided-feedback correct";
-                feedback.textContent = explanation || "Exactly. Keep that idea in mind.";
+                feedback.textContent = explanation;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                currentQuestion = null;
             } else {
                 feedback.className = "guided-feedback incorrect";
-                feedback.textContent = "Not quite. Keep thinking about the role of each part of the definition.";
+                feedback.textContent = "Not quite. Let’s think about that again.";
+                const retry = document.createElement("button");
+                retry.type = "button";
+                retry.textContent = "Try again";
+                retry.addEventListener("click", () => {
+                    retry.disabled = true;
+                    addDialogue("teacher", "Let’s look at the idea again. Here is the same question.");
+                    addChoiceQuestion(promptText, options, correctValue, explanation);
+                });
+                card.appendChild(retry);
             }
-            onComplete(selected.value === correctValue);
+            scrollToLatest();
         });
         card.append(feedback, check);
         chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
         scrollToLatest();
     }
 
@@ -1039,102 +1086,90 @@ video.addEventListener("ended", () => {
     }
 
     function runGuidedFeedback(errors, selectedValues) {
-        const tasks = [];
+        sequence = [];
+        sequenceIndex = 0;
 
         if (errors.includes("command")) {
-            addDialogue("teacher", "Let’s think about the first word. Are we being asked to calculate something, or to state the condition that we start with?");
-            tasks.push(done => addChoiceQuestion(
-                "At the beginning of an ε–δ proof, what are we doing with ε?",
+            queueDialogue("teacher", "Let’s think about the first word. Are we calculating a value, or stating the condition we start with?");
+            queueChoice(
+                "At the beginning of an ε–δ proof, what does the command term do?",
                 [
-                    { value: "choose", label: "Choose a particular value for ε." },
-                    { value: "given", label: "State that ε is an arbitrary positive number that has been given." },
-                    { value: "check", label: "Check whether the limit is correct." }
+                    { value: "choose", label: "Choose a particular value." },
+                    { value: "given", label: "State what has been given." },
+                    { value: "check", label: "Check the final result." }
                 ],
-                "given", done, "Right. “Given” introduces the arbitrary positive tolerance that the proof must handle."
-            ));
+                "given", "Right. “Given” introduces the arbitrary positive tolerance that the proof must handle."
+            );
         }
 
         if (errors.includes("variable")) {
-            addDialogue("teacher", "Think back to the ε–δ game. Which player sets the error tolerance, and which player must respond with a distance around a?");
-            tasks.push(done => addChoiceQuestion(
-                "In the ε–δ game, which quantity does Player A choose as the error tolerance?",
+            queueDialogue("teacher", "Think back to the ε–δ game. Which player sets the error tolerance?");
+            queueChoice(
+                "Which quantity does Player A choose as the error tolerance?",
                 [
-                    { value: "delta", label: "δ — the distance that x may move from a." },
-                    { value: "epsilon", label: "ε — the allowed error in the function value." },
-                    { value: "limit", label: "L — the limit value." }
+                    { value: "epsilon", label: "Epsilon" },
+                    { value: "delta", label: "Delta" },
+                    { value: "a", label: "a" },
+                    { value: "L", label: "L" }
                 ],
-                "epsilon", done, "Exactly. Player A chooses ε, the error tolerance. The proof therefore begins by taking ε as given."
-            ));
+                "epsilon", "Exactly. Player A chooses epsilon as the error tolerance."
+            );
         }
 
         if (errors.includes("sign") && ["<", "≤", "≥"].includes(selectedValues.sign)) {
-            addDialogue("teacher", "Let’s examine what the symbol is saying. We want ε to describe an allowable error, so consider its sign and whether it can be zero.");
-            tasks.push(done => addChoiceQuestion(
+            queueDialogue("teacher", "Let’s think about what an error tolerance can represent.");
+            queueChoice(
                 "Should epsilon be positive or negative?",
                 [
-                    { value: "positive", label: "Positive." },
-                    { value: "negative", label: "Negative." }
+                    { value: "positive", label: "Positive" },
+                    { value: "negative", label: "Negative" }
                 ],
-                "positive", done, "Good. An error tolerance is a positive quantity."
-            ));
-            tasks.push(done => addChoiceQuestion(
+                "positive", "Good. An error tolerance is positive."
+            );
+            queueChoice(
                 "Can epsilon = 0?",
                 [
-                    { value: "yes", label: "Yes. Zero is allowed." },
-                    { value: "no", label: "No. Epsilon must be greater than zero." }
+                    { value: "yes", label: "Yes" },
+                    { value: "no", label: "No" }
                 ],
-                "no", done, "Correct. The tolerance must be strictly greater than zero."
-            ));
+                "no", "Correct. Epsilon must be strictly greater than zero."
+            );
         }
 
         if (errors.includes("number") && selectedValues.sign === ">") {
-            addDialogue("teacher", "You chose the correct direction of the inequality. Now think about what the number on the other side should tell us about ε.");
-            tasks.push(done => addChoiceQuestion(
+            queueDialogue("teacher", "The inequality direction is correct. Now think about what the number tells us about epsilon.");
+            queueChoice(
                 "What should be true about epsilon at the start of the proof?",
                 [
                     { value: "positive", label: "Epsilon should be positive." },
                     { value: "negative", label: "Epsilon should be negative." },
                     { value: "zero", label: "Epsilon should equal zero." }
                 ],
-                "positive", done, "Exactly. The opening condition needs to express that ε is positive."
-            ));
+                "positive", "Exactly. The opening condition needs epsilon to be positive."
+            );
         }
 
-        function showRetryButton() {
-            const retry = document.createElement("button");
-            retry.type = "button";
-            retry.className = "guided-retry-button";
-            retry.textContent = "Let me try again";
-            retry.addEventListener("click", () => {
-                retry.disabled = true;
-                addRetryPrompt();
-            });
-            chat.appendChild(retry);
-            scrollToLatest();
-        }
-
-        function runTask(index) {
-            if (index >= tasks.length) {
+        sequence.push(() => {
+            addDialogue("teacher", "Let’s see the next problem.");
+            nextButton.hidden = false;
+            nextButton.textContent = "Next";
+            sequence.push(() => {
                 addDialogue("teacher", "Good thinking. Now use what you have worked out and try constructing the line again.");
-                showRetryButton();
-                return;
-            }
-            tasks[index]((correct) => {
-                if (correct) {
-                    runTask(index + 1);
-                } else {
-                    addDialogue("teacher", "Let’s look at that idea again. Think about the key phrase in the question, then choose once more.");
-                    runTask(index);
-                }
+                const retry = document.createElement("button");
+                retry.type = "button";
+                retry.className = "guided-retry-button";
+                retry.textContent = "Let me try again";
+                retry.addEventListener("click", () => {
+                    retry.disabled = true;
+                    addRetryPrompt();
+                });
+                chat.appendChild(retry);
+                scrollToLatest();
+                nextButton.hidden = true;
             });
-        }
+        });
 
-        if (tasks.length === 0) {
-            addDialogue("teacher", "Look again at the four parts of the statement. Think about what each part represents, then try a fresh set of choices.");
-            showRetryButton();
-        } else {
-            runTask(0);
-        }
+        beginSequence();
     }
 
     function addWritingTask() {
@@ -1144,20 +1179,17 @@ video.addEventListener("ended", () => {
         const heading = document.createElement("h2");
         heading.textContent = "Your turn — build the first line (Attempt " + roundNumber + ")";
         const prompt = document.createElement("p");
-        prompt.textContent = "Choose one option from each menu to complete the opening statement of the proof.";
+        prompt.textContent = "Choose a command term, a symbol, an inequality sign, and enter the number.";
 
         const fields = [
             { key: "command", label: "Command term", options: [
                 ["Choose", "Choose"], ["Check", "Check"], ["Given", "Given"], ["Suppose", "Suppose"]
             ]},
             { key: "variable", label: "Symbol", options: [
-                ["epsilon", "ε (epsilon)"], ["delta", "δ (delta)"]
+                ["epsilon", "ε"], ["delta", "δ"]
             ]},
             { key: "sign", label: "Inequality sign", options: [
                 [">", ">"], ["≤", "≤"], ["<", "<"], ["≥", "≥"]
-            ]},
-            { key: "number", label: "Number", options: [
-                ["1", "1"], ["0", "0"], ["5", "5"], ["3", "3"]
             ]}
         ];
 
@@ -1186,6 +1218,18 @@ video.addEventListener("ended", () => {
             card.appendChild(wrapper);
         });
 
+        const numberWrapper = document.createElement("label");
+        numberWrapper.className = "guided-part7-field";
+        const numberLabel = document.createElement("span");
+        numberLabel.textContent = "Number";
+        const numberInput = document.createElement("input");
+        numberInput.type = "text";
+        numberInput.inputMode = "decimal";
+        numberInput.placeholder = "Enter a number";
+        numberInput.setAttribute("aria-label", "Number");
+        numberWrapper.append(numberLabel, numberInput);
+        card.appendChild(numberWrapper);
+
         const feedback = document.createElement("p");
         feedback.className = "guided-feedback";
         feedback.hidden = true;
@@ -1194,16 +1238,21 @@ video.addEventListener("ended", () => {
         check.type = "button";
         check.textContent = "Check Answer";
         check.addEventListener("click", () => {
-            const values = Object.fromEntries(Object.entries(selects).map(([key, select]) => [key, select.value]));
-            if (Object.values(values).some(value => !value)) {
+            const values = {
+                command: selects.command.value,
+                variable: selects.variable.value,
+                sign: selects.sign.value,
+                number: numberInput.value.trim()
+            };
+            if (!values.command || !values.variable || !values.sign || !values.number) {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback incorrect";
-                feedback.textContent = "Please make a selection in all four menus before checking.";
+                feedback.textContent = "Please complete all four parts before checking.";
                 return;
             }
 
-            // Lock this attempt permanently before showing any feedback.
             Object.values(selects).forEach(select => select.disabled = true);
+            numberInput.disabled = true;
             check.disabled = true;
             check.hidden = true;
 
@@ -1227,31 +1276,43 @@ video.addEventListener("ended", () => {
 
             feedback.hidden = false;
             feedback.className = "guided-feedback incorrect";
-            feedback.textContent = "Some parts need another look. Your selections are now locked; work through the guided questions below.";
+            feedback.textContent = "Some parts need another look. Your selections are now locked.";
             addDialogue("student", "I’m not completely sure about my choices.");
             runGuidedFeedback(errors, values);
         });
 
         card.append(heading, prompt, feedback, check);
         chat.appendChild(card);
+        nextButton.hidden = true;
         scrollToLatest();
     }
 
     function startStepOne() {
-        addDialogue("student", "I’m ready to begin. What should I write first?");
-        addDialogue("teacher", "We want to prove that the limit of the function is 5 as x approaches 3. In other words, we want to establish the following statement.");
-        addDialogue("teacher", "Let’s build the opening line of the ε–δ proof together. What condition should we begin with?", "lim_{x\\to 3}(2x-1)=5");
-        addWritingTask();
-        nextButton.hidden = true;
+        sequence = [
+            () => addDialogue("student", "I’m ready to begin. What should I write first?"),
+            () => addDialogue("teacher", "We want to prove that the limit of the function is 5 as x approaches 3."),
+            () => addDialogue("teacher", "This is an ε–δ proof. Let’s build its opening line together.", "\\lim_{x\\to 3}(2x-1)=5"),
+            () => addWritingTask()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
     }
 
     nextButton.addEventListener("click", () => {
         if (section.hidden) return;
-        startStepOne();
+        if (sequence.length && sequenceIndex < sequence.length) {
+            showSequenceStep();
+            return;
+        }
+        if (currentQuestion) return;
+        if (nextButton.textContent === "Start") startStepOne();
     });
 
     chat.innerHTML = "";
     roundNumber = 0;
+    sequence = [];
+    sequenceIndex = 0;
+    currentQuestion = null;
     stepCount.textContent = "Ready to begin · Step 1";
     progressFill.style.width = "0%";
     nextButton.hidden = false;
