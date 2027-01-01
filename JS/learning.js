@@ -2129,10 +2129,10 @@ video.addEventListener("ended", () => {
         check.type = "button";
         check.textContent = "Check my Answer";
         check.addEventListener("click", () => {
-            const raw = input.value.trim().replace(/\\s+/g, "");
+            const raw = input.value.trim().replace(/\s+/g, "");
             let value = NaN;
-            const fractionMatch = raw.match(/^([+-]?\\d+)\\/(\\d+)$/);
-            const decimalMatch = raw.match(/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/);
+            const fractionMatch = raw.match(/^([+-]?\d+)\/(\d+)$/);
+            const decimalMatch = raw.match(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/);
 
             if (fractionMatch) {
                 const numerator = Number(fractionMatch[1]);
