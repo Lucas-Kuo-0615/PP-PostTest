@@ -984,6 +984,7 @@ video.addEventListener("ended", () => {
         chat.appendChild(row);
         if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([bubble]);
         scrollToLatest();
+        return row;
     }
 
     function showSequenceStep() {
@@ -1365,10 +1366,13 @@ video.addEventListener("ended", () => {
                 "epsilon",
                 "Exactly. We choose δ as a function of ε."
             ),
-            () => addDialogue(
-                "teacher",
-                "Step 2: Choose δ = ______ (in terms of ε)."
-            )
+            () => {
+                const row = addDialogue(
+                    "teacher",
+                    "Step 2: Choose δ = ______ (in terms of ε)."
+                );
+                addProofNoteEntry(2, row.querySelector(".guided-chat-bubble"), "Step 2: Choose δ = ______ (in terms of ε).");
+            }
         ];
         sequenceIndex = 0;
         showSequenceStep();
@@ -2046,9 +2050,9 @@ video.addEventListener("ended", () => {
                 coefficient.disabled = true;
                 check.disabled = true;
                 check.hidden = true;
-                addDialogue("student", "2δ = ε, so δ = ε/2.");
+                const answerRow = addDialogue("student", "2δ = ε, so δ = ε/2.");
+                updateProofNoteEntry(2, "Choose δ = ε/2", answerRow.querySelector(".guided-chat-bubble"));
                 stepCount.textContent = "Step 4 · Stage 5 explanation complete";
-                addProofNoteEntry(2);
                 progressFill.style.width = "98%";
                 currentQuestion = null;
                 sequence = [
@@ -2208,7 +2212,33 @@ video.addEventListener("ended", () => {
     ];
     let proofNoteCount = 0;
 
-    function addProofNoteEntry(index) {
+    function flyTextIntoProofNote(sourceElement, text) {
+        const note = document.getElementById("guidedNoteTab");
+        if (!note) return;
+        const from = sourceElement?.getBoundingClientRect();
+        const to = note.getBoundingClientRect();
+        const flyer = document.createElement("div");
+        flyer.className = "guided-note-flying-text";
+        flyer.textContent = text;
+        flyer.style.left = `${from ? from.left : window.innerWidth * 0.5}px`;
+        flyer.style.top = `${from ? from.top : window.innerHeight * 0.5}px`;
+        document.body.appendChild(flyer);
+        const startX = from ? from.left : window.innerWidth * 0.5;
+        const startY = from ? from.top : window.innerHeight * 0.5;
+        const endX = to.left + to.width / 2 - 80;
+        const endY = to.top + to.height / 2 - 18;
+        flyer.animate([
+            { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
+            { transform: `translate(${endX-startX}px,${endY-startY}px) scale(.28) rotate(8deg)`, opacity: .15 }
+        ], { duration: 850, easing: "cubic-bezier(.18,.78,.22,1)", fill: "forwards" })
+        .onfinish = () => flyer.remove();
+        note.classList.remove("is-catching");
+        void note.offsetWidth;
+        setTimeout(() => note.classList.add("is-catching"), 620);
+        setTimeout(() => note.classList.remove("is-catching"), 1150);
+    }
+
+    function addProofNoteEntry(index, sourceElement = null, flyingText = proofNoteEntries[index - 1]) {
         const content = document.getElementById("guidedNoteContent");
         if (!content || index <= proofNoteCount) return;
         const placeholder = content.querySelector(".guided-note-placeholder");
@@ -2223,8 +2253,19 @@ video.addEventListener("ended", () => {
         entry.textContent = proofNoteEntries[index - 1];
         row.append(circle, entry);
         content.appendChild(row);
-        requestAnimationFrame(() => entry.classList.add("is-arrived"));
+        if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText);
+        else requestAnimationFrame(() => entry.classList.add("is-arrived"));
         proofNoteCount = index;
+    }
+
+    function updateProofNoteEntry(index, newText, sourceElement = null) {
+        const entry = document.querySelector(`.guided-note-row:nth-child(${index}) .guided-note-entry`);
+        if (!entry) return;
+        proofNoteEntries[index - 1] = newText;
+        entry.textContent = newText;
+        entry.classList.remove("is-arrived");
+        if (sourceElement) flyTextIntoProofNote(sourceElement, "2δ = ε, so δ = ε/2.");
+        requestAnimationFrame(() => entry.classList.add("is-arrived"));
     }
 
     function openProofNote() {
@@ -2336,7 +2377,10 @@ video.addEventListener("ended", () => {
                     () => addDialogue("teacher", "Now substitute δ = ε/2 into the inequality we established:"),
                     () => addDialogue("teacher", "This gives us the required bound:", String.raw`|2x-1-5| < 2\delta = 2(\frac{\varepsilon}{2}) = \varepsilon.`),
                     () => addProofNoteEntry(4),
-                    () => addDialogue("teacher", "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:"),
+                    () => {
+                        const row = addDialogue("teacher", "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:");
+                        addProofNoteEntry(5, row.querySelector(".guided-chat-bubble"), "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:");
+                    },
                     () => addDialogue("teacher", "The limit is proved.", String.raw`\lim_{x\to 3}(2x-1)=5.`),
                     () => {
                         stepCount.textContent = "Step 5 · Proof complete";
