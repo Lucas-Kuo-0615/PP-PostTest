@@ -1237,3 +1237,75 @@ body {
     opacity: 1;
     cursor: not-allowed;
 }
+
+
+/* Part 7: interactive epsilon-delta visualization */
+.guided-proof-visual {
+    margin-top: 28px;
+    padding: 22px;
+    border: 1px solid var(--border-color, #333);
+    border-radius: 16px;
+    background: #080808;
+    color: #f5f5f5;
+}
+.guided-proof-visual h2 {
+    margin: 0 0 10px;
+    font-size: 1.35rem;
+}
+.guided-proof-visual > p {
+    color: #bdbdbd;
+    margin: 8px 0 18px;
+}
+.guided-epsilon-control {
+    margin: 22px 0;
+}
+.guided-epsilon-control label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}
+.guided-epsilon-control output {
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+.guided-epsilon-control input[type="range"] {
+    width: 100%;
+    accent-color: #ffffff;
+    cursor: pointer;
+}
+.guided-tolerance-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 24px 0 12px;
+}
+.guided-tolerance-values > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.guided-tolerance-values span,
+.guided-tolerance-values small {
+    color: #bdbdbd;
+}
+.guided-tolerance-values strong {
+    font-size: 1.65rem;
+}
+.guided-proof-desmos {
+    width: 100%;
+    height: 520px;
+    margin-top: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.guided-proof-caption {
+    margin-top: 12px !important;
+    font-size: 0.92rem;
+}
+@media (max-width: 640px) {
+    .guided-proof-visual { padding: 16px; }
+    .guided-tolerance-values { gap: 10px; }
+    .guided-proof-desmos { height: 390px; }
+}
