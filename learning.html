@@ -582,33 +582,31 @@
                     </div>
                     <div class="guided-proof-summary" id="guidedProofSummary" hidden>
                         <h2>Proof Summary</h2>
-                        <p class="guided-summary-intro">Teacher: Let's put the proof together, one step at a time.</p>
                         <div class="guided-summary-paper" id="guidedSummaryPaper">
                             <div class="guided-summary-paper-title">Proof of the limit</div>
-                            <div class="guided-summary-step-label">Step 1 · Choose ε</div>
+                            <div class="guided-summary-step-label">Step 1 · Given</div>
                             <div class="guided-summary-writing-line">
                                 <span id="guidedSummaryWrittenText">Given ε &gt; 0</span>
-                                <span class="guided-summary-pen" aria-hidden="true">✒</span>
+                            </div>
+                            <div class="guided-summary-step-block" data-summary-step="2" hidden>
+                                <div class="guided-summary-step-label">Step 2 · Choose δ</div>
+                                <div class="guided-summary-writing-line"><span class="guided-summary-written">Choose δ = ε/2</span></div>
+                            </div>
+                            <div class="guided-summary-step-block" data-summary-step="3" hidden>
+                                <div class="guided-summary-step-label">Step 3 · Suppose</div>
+                                <div class="guided-summary-writing-line"><span class="guided-summary-written">Suppose 0 &lt; |x − 3| &lt; δ</span></div>
+                            </div>
+                            <div class="guided-summary-step-block" data-summary-step="4" hidden>
+                                <div class="guided-summary-step-label">Step 4 · Check</div>
+                                <div class="guided-summary-writing-line"><span class="guided-summary-written">Check |2x − 1 − 5| = 2|x − 3| &lt; 2δ = ε</span></div>
+                            </div>
+                            <div class="guided-summary-step-block" data-summary-step="5" hidden>
+                                <div class="guided-summary-step-label">Step 5 · Conclude</div>
+                                <div class="guided-summary-writing-line"><span class="guided-summary-written">The limit approaches 5.</span></div>
                             </div>
                         </div>
-                        <div class="guided-summary-step-block" data-summary-step="2" hidden>
-                            <div class="guided-summary-step-label">Step 2 · Choose δ</div>
-                            <div class="guided-summary-writing-line"><span class="guided-summary-written">Choose δ = ε/2</span><span class="guided-summary-pen" aria-hidden="true">✒</span></div>
-                        </div>
-                        <div class="guided-summary-step-block" data-summary-step="3" hidden>
-                            <div class="guided-summary-step-label">Step 3 · Control the distance</div>
-                            <div class="guided-summary-writing-line"><span class="guided-summary-written">0 &lt; |x − 3| &lt; δ</span><span class="guided-summary-pen" aria-hidden="true">✒</span></div>
-                        </div>
-                        <div class="guided-summary-step-block" data-summary-step="4" hidden>
-                            <div class="guided-summary-step-label">Step 4 · Establish the ε bound</div>
-                            <div class="guided-summary-writing-line"><span class="guided-summary-written">|2x − 1 − 5| = 2|x − 3| &lt; 2δ = ε</span><span class="guided-summary-pen" aria-hidden="true">✒</span></div>
-                        </div>
-                        <div class="guided-summary-step-block" data-summary-step="5" hidden>
-                            <div class="guided-summary-step-label">Step 5 · Conclude</div>
-                            <div class="guided-summary-writing-line"><span class="guided-summary-written">Since ε is arbitrary, limₓ→₃(2x − 1) = 5</span><span class="guided-summary-pen" aria-hidden="true">✒</span></div>
-                        </div>
-                        <p class="guided-summary-demo-note">Each press of Next writes one step of the proof.</p>
-                    </div>
+                        <p class="guided-summary-demo-note">Press Next to write each step of the proof.</p>
+                    </div>                    </div>
                     <div class="guided-actions">
                         <button type="button" id="guidedProvingNextButton">Next</button>
                     </div>
