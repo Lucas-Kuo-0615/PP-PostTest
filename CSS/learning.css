@@ -1195,3 +1195,45 @@ body {
         width: 100%;
     }
 }
+
+
+/* Part 7 expression attempts */
+.guided-question-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.guided-question-heading h2 {
+    margin: 0;
+}
+
+.guided-attempt-label {
+    flex: 0 0 auto;
+    padding: 4px 9px;
+    border: 1px solid #D5E0EA;
+    border-radius: 999px;
+    background: #EEF4F9;
+    color: #526B83;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.guided-linear-expression-task input:disabled {
+    background: #F1F5F9;
+    border-color: #D7DEE7;
+    color: #94A3B8;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.guided-linear-expression-task button:disabled {
+    background: #CBD5E1;
+    color: #64748B;
+    opacity: 1;
+    cursor: not-allowed;
+}
