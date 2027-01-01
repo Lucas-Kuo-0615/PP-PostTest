@@ -1085,7 +1085,9 @@ video.addEventListener("ended", () => {
                 ],
                 "no", done, "Correct. The tolerance must be strictly greater than zero."
             ));
-        } else if (errors.includes("number") && selectedValues.sign === ">") {
+        }
+
+        if (errors.includes("number") && selectedValues.sign === ">") {
             addDialogue("teacher", "You chose the correct direction of the inequality. Now think about what the number on the other side should tell us about ε.");
             tasks.push(done => addChoiceQuestion(
                 "What should be true about epsilon at the start of the proof?",
@@ -1225,10 +1227,6 @@ video.addEventListener("ended", () => {
 
         card.append(heading, prompt, feedback, check);
         chat.appendChild(card);
-        fields.forEach(field => {
-            const wrapper = card.querySelectorAll(".guided-part7-field")[fields.indexOf(field)];
-            wrapper.appendChild(selects[field.key]);
-        });
         scrollToLatest();
     }
 
