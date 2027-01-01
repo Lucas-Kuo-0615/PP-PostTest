@@ -591,7 +591,23 @@
                                 <span class="guided-summary-pen" aria-hidden="true">✒</span>
                             </div>
                         </div>
-                        <p class="guided-summary-demo-note">Demo: the first line of the proof.</p>
+                        <div class="guided-summary-step-block" data-summary-step="2" hidden>
+                            <div class="guided-summary-step-label">Step 2 · Choose δ</div>
+                            <div class="guided-summary-writing-line"><span class="guided-summary-written">Choose δ = ε/2</span><span class="guided-summary-pen" aria-hidden="true">✒</span></div>
+                        </div>
+                        <div class="guided-summary-step-block" data-summary-step="3" hidden>
+                            <div class="guided-summary-step-label">Step 3 · Control the distance</div>
+                            <div class="guided-summary-writing-line"><span class="guided-summary-written">0 &lt; |x − 3| &lt; δ</span><span class="guided-summary-pen" aria-hidden="true">✒</span></div>
+                        </div>
+                        <div class="guided-summary-step-block" data-summary-step="4" hidden>
+                            <div class="guided-summary-step-label">Step 4 · Establish the ε bound</div>
+                            <div class="guided-summary-writing-line"><span class="guided-summary-written">|2x − 1 − 5| = 2|x − 3| &lt; 2δ = ε</span><span class="guided-summary-pen" aria-hidden="true">✒</span></div>
+                        </div>
+                        <div class="guided-summary-step-block" data-summary-step="5" hidden>
+                            <div class="guided-summary-step-label">Step 5 · Conclude</div>
+                            <div class="guided-summary-writing-line"><span class="guided-summary-written">Since ε is arbitrary, limₓ→₃(2x − 1) = 5</span><span class="guided-summary-pen" aria-hidden="true">✒</span></div>
+                        </div>
+                        <p class="guided-summary-demo-note">Each press of Next writes one step of the proof.</p>
                     </div>
                     <div class="guided-actions">
                         <button type="button" id="guidedProvingNextButton">Next</button>
