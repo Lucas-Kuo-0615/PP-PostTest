@@ -1478,3 +1478,18 @@ body {
     .guided-summary-paper::before { left: 24px; }
 }
 
+
+.guided-summary-step-block {
+    margin-top: 18px;
+}
+.guided-summary-written {
+    display: inline-block;
+    clip-path: inset(0 100% 0 0);
+    white-space: nowrap;
+}
+.guided-summary-written.is-revealing {
+    animation: guidedWriteText 2.8s ease-in-out forwards;
+}
+.guided-summary-step-block .guided-summary-pen {
+    animation: guidedPenMove 2.8s ease-in-out forwards;
+}
