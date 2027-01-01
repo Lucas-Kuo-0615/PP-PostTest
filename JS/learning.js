@@ -1165,18 +1165,17 @@ video.addEventListener("ended", () => {
 
         sequence.push(() => {
             addDialogue("teacher", "Good thinking. Now use what you have worked out and try constructing the line again.");
-                const retry = document.createElement("button");
-                retry.type = "button";
-                retry.className = "guided-retry-button";
-                retry.textContent = "Let me try again";
-                retry.addEventListener("click", () => {
-                    retry.disabled = true;
-                    addRetryPrompt();
-                });
-                chat.appendChild(retry);
-                scrollToLatest();
-                nextButton.hidden = true;
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "guided-retry-button";
+            retry.textContent = "Let me try again";
+            retry.addEventListener("click", () => {
+                retry.disabled = true;
+                addRetryPrompt();
             });
+            chat.appendChild(retry);
+            scrollToLatest();
+            nextButton.hidden = true;
         });
 
         beginSequence();
