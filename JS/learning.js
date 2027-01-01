@@ -2195,6 +2195,34 @@ video.addEventListener("ended", () => {
         visual.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    let proofSummaryStep = 1;
+
+    function animateSummaryStep(step) {
+        const block = document.querySelector(`.guided-summary-step-block[data-summary-step="${step}"]`);
+        if (!block) return false;
+        block.hidden = false;
+        const text = block.querySelector(".guided-summary-written");
+        const pen = block.querySelector(".guided-summary-pen");
+        text.classList.remove("is-revealing");
+        pen.classList.remove("is-moving");
+        void text.offsetWidth;
+        text.classList.add("is-revealing");
+        pen.classList.add("is-moving");
+        return true;
+    }
+
+    function advanceProofSummary() {
+        if (proofSummaryStep >= 5) {
+            nextButton.hidden = true;
+            stepCount.textContent = "Proof Summary · Complete";
+            return;
+        }
+        proofSummaryStep += 1;
+        animateSummaryStep(proofSummaryStep);
+        stepCount.textContent = `Proof Summary · Step ${proofSummaryStep}`;
+        if (proofSummaryStep === 5) nextButton.textContent = "Finish";
+    }
+
     function startProofSummaryDemo() {
         const visual = document.getElementById("guidedProofVisual");
         const summary = document.getElementById("guidedProofSummary");
@@ -2208,6 +2236,7 @@ video.addEventListener("ended", () => {
         paper.classList.remove("is-writing");
         void paper.offsetWidth;
         paper.classList.add("is-writing");
+        proofSummaryStep = 1;
         nextButton.hidden = false;
         nextButton.textContent = "Next";
         summary.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2425,6 +2454,10 @@ video.addEventListener("ended", () => {
 
     nextButton.addEventListener("click", () => {
         if (section.hidden) return;
+        if (!document.getElementById("guidedProofSummary").hidden) {
+            advanceProofSummary();
+            return;
+        }
         if (sequence.length && sequenceIndex < sequence.length) {
             showSequenceStep();
             return;
