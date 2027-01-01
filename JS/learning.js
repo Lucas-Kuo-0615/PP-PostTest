@@ -2044,16 +2044,21 @@ video.addEventListener("ended", () => {
                 check.disabled = true;
                 check.hidden = true;
                 addDialogue("student", "2δ = ε, so δ = ε/2.");
-                addDialogue("teacher", "Exactly. And notice that our target is still a strict inequality: 2|x − 3| < 2δ = ε. The first inequality is strict, so the whole expression is less than ε.");
-                addDialogue("student", "Why don't we use < ?");
-                addDialogue("teacher", "We can use < as well. That would give 2δ < ε, which is also enough to make 2|x − 3| < ε. However, the question asks for the largest convenient value of δ. Choosing 2δ = ε gives the largest value, δ = ε/2, while the strict inequality 2|x − 3| < 2δ still ensures that the expression is less than ε.");
-                addDialogue("student", "I see.");
-                addDialogue("teacher", "Therefore, choosing δ = ε/2 completes the key step of the proof.");
-                addDialogue("student", "Can we fill in the blank now?");
-                addDialogue("teacher", "Yes. Use what we have just found to complete the expression from Step 2.");
                 stepCount.textContent = "Step 4 · Stage 5 explanation complete";
                 progressFill.style.width = "98%";
                 currentQuestion = null;
+                sequence = [
+                    () => addDialogue("teacher", "Exactly. And notice that our target is still a strict inequality: 2|x − 3| < 2δ = ε. The first inequality is strict, so the whole expression is less than ε."),
+                    () => addDialogue("student", "Why don't we use < ?"),
+                    () => addDialogue("teacher", "We can use < as well. That would give 2δ < ε, which is also enough to make 2|x − 3| < ε."),
+                    () => addDialogue("teacher", "However, the question asks for the largest convenient value of δ."),
+                    () => addDialogue("teacher", "Choosing 2δ = ε gives the largest value, δ = ε/2, while the strict inequality 2|x − 3| < 2δ still ensures that the expression is less than ε."),
+                    () => addDialogue("student", "I see."),
+                    () => addDialogue("teacher", "Therefore, choosing δ = ε/2 completes the key step of the proof."),
+                    () => addDialogue("student", "Can we fill in the blank now?"),
+                    () => addDialogue("teacher", "Yes. Let's fill in the blank in Step 2.")
+                ];
+                sequenceIndex = 0;
                 nextButton.hidden = false;
                 nextButton.textContent = "Next";
                 nextButton.focus();
@@ -2317,7 +2322,7 @@ video.addEventListener("ended", () => {
             return;
         }
         if (stepCount.textContent === "Step 4 · Stage 5 explanation complete") {
-            sequence = [() => addDialogue("teacher", "Fill in the blank in Step 2:"), () => addDeltaEpsilonBlankQuestion()];
+            sequence = [() => addDeltaEpsilonBlankQuestion()];
             sequenceIndex = 0;
             showSequenceStep();
             return;
