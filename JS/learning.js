@@ -1297,10 +1297,9 @@ video.addEventListener("ended", () => {
                 feedback.textContent = "Excellent. You have constructed the correct opening statement.";
                 sequence = [
                     () => addDialogue("student", "Given ε > 0."),
-                    () => addDialogue("teacher", "Exactly. We have stated the starting condition for the proof."),
                     () => {
+                        addDialogue("teacher", "Exactly. We have stated the starting condition for the proof.");
                         stepOneComplete = true;
-                        stepCount.textContent = "Step 1 complete · Next: Step 2";
                         progressFill.style.width = "50%";
                         nextButton.hidden = false;
                         nextButton.textContent = "Next";
