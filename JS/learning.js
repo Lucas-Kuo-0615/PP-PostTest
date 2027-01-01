@@ -2102,7 +2102,7 @@ video.addEventListener("ended", () => {
 
         if (!guidedProofCalculator || !window.Desmos) return;
         guidedProofCalculator.setExpressions([
-            { id: "epsilon", latex: \`\\varepsilon=\${epsilon}\`, hidden: true },
+            { id: "epsilon", latex: `\\varepsilon=${epsilon}`, hidden: true },
             { id: "delta", latex: "\\delta=\\varepsilon/2", hidden: true },
             { id: "function", latex: "y=2x-1", color: "#3478F6", lineWidth: 4, label: "f(x)", showLabel: true, labelSize: "1.2" },
             { id: "tolerance-region", latex: "polygon((3-\\delta,5-\\varepsilon),(3+\\delta,5-\\varepsilon),(3+\\delta,5+\\varepsilon),(3-\\delta,5+\\varepsilon))", color: "#3478F6", fillOpacity: 0.12, lineOpacity: 0 },
