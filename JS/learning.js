@@ -1065,9 +1065,11 @@ video.addEventListener("ended", () => {
                 retry.textContent = "Try again";
                 retry.addEventListener("click", () => {
                     retry.disabled = true;
+                    const remainingSteps = sequence.slice(sequenceIndex);
                     sequence = [
                         () => addDialogue("teacher", "Let’s look at the idea again. Here is the same question."),
-                        () => addChoiceQuestion(promptText, options, correctValue, explanation)
+                        () => addChoiceQuestion(promptText, options, correctValue, explanation),
+                        ...remainingSteps
                     ];
                     sequenceIndex = 0;
                     beginSequence();
