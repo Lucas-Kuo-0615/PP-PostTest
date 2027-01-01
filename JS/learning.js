@@ -1304,6 +1304,7 @@ video.addEventListener("ended", () => {
                         progressFill.style.width = "50%";
                         nextButton.hidden = false;
                         nextButton.textContent = "Next";
+                        nextButton.focus();
                     }
                 ];
                 sequenceIndex = 0;
@@ -1339,6 +1340,10 @@ video.addEventListener("ended", () => {
         stepCount.textContent = "Step 2 · Choose δ";
         progressFill.style.width = "50%";
         sequence = [
+            () => addDialogue(
+                "teacher",
+                "After Player A gives us ε, what should we do next?"
+            ),
             () => addChoiceQuestion(
                 "After Player A gives us ε, what should we do next?",
                 [
@@ -1361,8 +1366,7 @@ video.addEventListener("ended", () => {
             ),
             () => addDialogue(
                 "teacher",
-                "Step 2: Choose delta = ______ (in terms of epsilon).",
-                "\\text{Step 2: Choose }\\delta = \\underline{\\qquad\\qquad}\\quad\\text{(in terms of }\\varepsilon\\text{).}"
+                "Step 2: Choose δ = ______ (in terms of ε)."
             )
         ];
         sequenceIndex = 0;
