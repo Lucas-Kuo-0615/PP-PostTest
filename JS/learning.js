@@ -1713,7 +1713,7 @@ video.addEventListener("ended", () => {
 
         // When the retry prompt is the active step, Enter should activate
         // its button even if the user has not moved keyboard focus onto it.
-        const retryButton = section.querySelector(".guided-retry-button:not([disabled])");
+        const retryButton = section.querySelector(".guided-retry-button:not([hidden]):not([disabled])");
         if (retryButton && !currentQuestion) {
             event.preventDefault();
             retryButton.click();
