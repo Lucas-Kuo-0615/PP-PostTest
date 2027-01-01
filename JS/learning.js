@@ -1692,31 +1692,22 @@ video.addEventListener("ended", () => {
         const check = document.createElement("button");
         check.type = "button";
         check.textContent = "Check my Answer";
-        const retry = document.createElement("button");
-        retry.type = "button";
-        retry.className = "guided-retry-button";
-        retry.textContent = "Let me try again";
-        retry.hidden = true;
-        retry.addEventListener("click", () => {
-            retry.hidden = true;
-            addDialogue("teacher", "Try once more in this new question.");
-            addCommonFactorQuestion();
-        });
 
         check.addEventListener("click", () => {
             const answer = input.value.trim();
-            if (!/^[+-]?\d+$/.test(answer)) {
+            if (!/^[+-]?\\d+$/.test(answer)) {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback incorrect";
                 feedback.textContent = "Please enter an integer.";
                 input.focus();
                 return;
             }
-            input.disabled = true;
-            check.disabled = true;
-            check.hidden = true;
+
             feedback.hidden = false;
             if (Number(answer) === 2) {
+                input.disabled = true;
+                check.disabled = true;
+                check.hidden = true;
                 feedback.className = "guided-feedback correct";
                 feedback.textContent = "Correct!";
                 addDialogue("student", "2.");
@@ -1729,8 +1720,10 @@ video.addEventListener("ended", () => {
             } else {
                 feedback.className = "guided-feedback incorrect";
                 feedback.textContent = "Incorrect.";
-                retry.hidden = false;
-                chat.appendChild(retry);
+                commonFactorAttempt += 1;
+                attemptLabel.textContent = `Attempt ${commonFactorAttempt}`;
+                input.focus();
+                input.select();
                 scrollToLatest();
             }
         });
@@ -1833,11 +1826,14 @@ video.addEventListener("ended", () => {
             } else {
                 feedback.className = "guided-feedback incorrect";
                 if (!factorCorrect && !insideCorrect) {
-                    feedback.textContent = "The factor outside the absolute value and the expression inside both need another look.";
+                    feedback.textContent = "Both the factor outside and the expression inside need another look.";
+                    addDialogue("teacher", "Start with the common factor. What number divides both 2x and −6? Then divide each term by that number to find what remains inside the absolute value.");
                 } else if (!factorCorrect) {
                     feedback.textContent = "The expression inside the absolute value is correct, but the factor outside is not.";
+                    addDialogue("teacher", "Look at the coefficients of both terms, 2x and −6. What is the greatest number that divides both 2 and 6?");
                 } else {
                     feedback.textContent = "The factor outside the absolute value is correct, but the expression inside is not.";
+                    addDialogue("teacher", "The common factor is correct. Now divide each term by it: what is 2x divided by 2, and what is −6 divided by 2?");
                 }
                 retry.hidden = false;
                 chat.appendChild(retry);
