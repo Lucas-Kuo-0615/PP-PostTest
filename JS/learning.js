@@ -992,7 +992,11 @@ video.addEventListener("ended", () => {
         }
         const action = sequence[sequenceIndex++];
         action();
-        if (sequenceIndex < sequence.length) {
+        // A question must be answered correctly before Next can appear,
+        // even when more dialogue/questions remain in the sequence.
+        if (currentQuestion) {
+            nextButton.hidden = true;
+        } else if (sequenceIndex < sequence.length) {
             nextButton.hidden = false;
             nextButton.textContent = "Next";
         } else {
@@ -1071,9 +1075,13 @@ video.addEventListener("ended", () => {
     }
 
     function addRetryPrompt() {
+        // Show the teacher's instruction and the new form together;
+        // no extra Next click is needed between them.
         sequence = [
-            () => addDialogue("teacher", "Of course. The previous choices are locked. Build a new first line using the four menus below."),
-            () => addWritingTask()
+            () => {
+                addDialogue("teacher", "Of course. The previous choices are locked. Build a new first line using the four menus below.");
+                addWritingTask();
+            }
         ];
         sequenceIndex = 0;
         beginSequence();
@@ -1258,6 +1266,17 @@ video.addEventListener("ended", () => {
                 return;
             }
 
+            // The fourth field must contain a valid number before an attempt
+            // can be submitted or locked.
+            const numericValue = Number(values.number);
+            if (!Number.isFinite(numericValue)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please enter a valid number in the fourth field.";
+                numberInput.focus();
+                return;
+            }
+
             Object.values(selects).forEach(select => select.disabled = true);
             numberInput.disabled = true;
             check.disabled = true;
@@ -1310,25 +1329,19 @@ video.addEventListener("ended", () => {
         showSequenceStep();
     }
 
-    section.addEventListener("keydown", event => {
-        if (event.key !== "Enter" || event.repeat) return;
+    // Use document-level capture so Enter also works when focus is on the
+    // page body rather than inside the chat section (e.g. the first Next).
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || event.repeat || section.hidden) return;
         const target = event.target;
 
-        // Explicitly activate focused buttons so Enter works consistently
-        // even when focus has moved between dynamically-created controls.
-        if (target instanceof HTMLButtonElement) {
+        if (target instanceof HTMLButtonElement && section.contains(target)) {
             event.preventDefault();
             target.click();
             return;
         }
 
-        if (target instanceof HTMLSelectElement) {
-            // Let the browser commit the selected option first. The keyup
-            // handler below checks the answer after the selection is applied.
-            return;
-        }
-
-        if (target instanceof HTMLInputElement) {
+        if (target instanceof HTMLInputElement && section.contains(target)) {
             const card = target.closest(".guided-chat-question");
             const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
             if (check && !check.disabled) {
@@ -1338,14 +1351,18 @@ video.addEventListener("ended", () => {
             return;
         }
 
-        if (!nextButton.hidden) {
+        // Native select controls commit their highlighted option on keyup.
+        if (target instanceof HTMLSelectElement && section.contains(target)) return;
+
+        if (!nextButton.hidden && !currentQuestion) {
             event.preventDefault();
             nextButton.click();
         }
     }, true);
 
-    section.addEventListener("keyup", event => {
+    document.addEventListener("keyup", event => {
         if (event.key !== "Enter" || !(event.target instanceof HTMLSelectElement)) return;
+        if (!section.contains(event.target) || section.hidden) return;
         const card = event.target.closest(".guided-chat-question");
         const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
         if (check && !check.disabled) check.click();
