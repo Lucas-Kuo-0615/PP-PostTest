@@ -556,6 +556,20 @@
                         <p>Work through the proof step by step, identifying the relationship between ε and δ and justifying each step.</p>
                     </div>
                     <div class="guided-chat" id="guidedProvingChat" aria-live="polite"></div>
+                    <div class="guided-proof-visual" id="guidedProofVisual" hidden>
+                        <h2>Visualize the relationship between ε and δ</h2>
+                        <p>Adjust ε and observe the corresponding horizontal and vertical tolerances.</p>
+                        <div class="guided-epsilon-control">
+                            <label for="guidedEpsilonSlider"><strong>ε</strong><output id="guidedEpsilonValue">2.5</output></label>
+                            <input type="range" id="guidedEpsilonSlider" min="0.2" max="5" step="0.1" value="2.5">
+                        </div>
+                        <div class="guided-tolerance-values">
+                            <div><span>Vertical tolerance</span><strong id="guidedVerticalTolerance">2.5</strong><small>ε</small></div>
+                            <div><span>Horizontal tolerance</span><strong id="guidedHorizontalTolerance">1.25</strong><small>δ = ε/2</small></div>
+                        </div>
+                        <div class="guided-proof-desmos" id="guidedProofDesmos" aria-label="Interactive Desmos graph showing epsilon and delta"></div>
+                        <p class="guided-proof-caption">For f(x) = 2x − 1, changing ε changes δ proportionally: δ = ε/2.</p>
+                    </div>
                     <div class="guided-actions">
                         <button type="button" id="guidedProvingNextButton">Next</button>
                     </div>
