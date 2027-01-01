@@ -1589,9 +1589,9 @@ video.addEventListener("ended", () => {
         });
 
         check.addEventListener("click", () => {
-            const answer = input.value.replace(/\\s+/g, "").replace(/−/g, "-");
+            const answer = input.value.replace(/\s+/g, "").replace(/−/g, "-");
             // Require a linear expression ax+b or ax-b with integer coefficients.
-            const match = answer.match(/^([+-]?\\d*)x([+-])(\\d+)$/i);
+            const match = answer.match(/^([+-]?\d*)x([+-])(\d+)$/i);
             if (!match) {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback incorrect";
@@ -1619,11 +1619,10 @@ video.addEventListener("ended", () => {
                 feedback.textContent = "Correct! (2x − 1) − 5 simplifies to 2x − 6.";
                 addDialogue("student", "2x − 6.");
                 addDialogue("teacher", "Exactly! We have simplified the expression. Now we can rewrite it by factoring out 2.");
-                stepCount.textContent = "Step 4 · Find δ";
+                stepCount.textContent = "Step 4 · Stage 2 complete";
                 progressFill.style.width = "80%";
-                nextButton.hidden = false;
-                nextButton.textContent = "Next";
-                nextButton.focus();
+                currentQuestion = null;
+                nextButton.hidden = true;
             } else {
                 feedback.className = "guided-feedback incorrect";
                 if (!coefficientCorrect && !constantCorrect) {
