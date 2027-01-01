@@ -2195,54 +2195,56 @@ video.addEventListener("ended", () => {
         visual.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    let proofSummaryStep = 1;
+    const proofNoteEntries = [
+        "Given ε > 0",
+        "Choose δ = ε/2",
+        "Suppose 0 < |x − 3| < δ",
+        "|2x − 1 − 5| = 2|x − 3| < 2δ = ε",
+        "The limit approaches 5."
+    ];
+    let proofNoteCount = 0;
 
-    function animateSummaryStep(step) {
-        const block = document.querySelector(`.guided-summary-step-block[data-summary-step="${step}"]`);
-        if (!block) return false;
-        block.hidden = false;
-        const text = block.querySelector(".guided-summary-written");
-        text.classList.remove("is-revealing");
-        void text.offsetWidth;
-        text.classList.add("is-revealing");
-        return true;
+    function addProofNoteEntry(index) {
+        const content = document.getElementById("guidedNoteContent");
+        if (!content || index <= proofNoteCount) return;
+        const placeholder = content.querySelector(".guided-note-placeholder");
+        if (placeholder) placeholder.remove();
+        const entry = document.createElement("p");
+        entry.className = "guided-note-entry";
+        entry.textContent = proofNoteEntries[index - 1];
+        content.appendChild(entry);
+        requestAnimationFrame(() => entry.classList.add("is-arrived"));
+        proofNoteCount = index;
     }
 
-    function advanceProofSummary() {
-        if (proofSummaryStep >= 5) {
-            nextButton.hidden = true;
-            stepCount.textContent = "Proof Summary · Complete";
-            return;
-        }
-        proofSummaryStep += 1;
-        animateSummaryStep(proofSummaryStep);
-        stepCount.textContent = `Proof Summary · Step ${proofSummaryStep}`;
-        if (proofSummaryStep === 5) nextButton.textContent = "Finish";
+    function openProofNote() {
+        document.getElementById("guidedNoteBackdrop").hidden = false;
+        document.getElementById("guidedNoteModal").hidden = false;
     }
+
+    function closeProofNote() {
+        document.getElementById("guidedNoteBackdrop").hidden = true;
+        document.getElementById("guidedNoteModal").hidden = true;
+    }
+
+    document.getElementById("guidedNoteTab").addEventListener("click", openProofNote);
+    document.getElementById("guidedNoteClose").addEventListener("click", closeProofNote);
+    document.getElementById("guidedNoteBackdrop").addEventListener("click", closeProofNote);
 
     function startProofSummaryDemo() {
-        const visual = document.getElementById("guidedProofVisual");
-        const summary = document.getElementById("guidedProofSummary");
-        visual.hidden = true;
-        summary.hidden = false;
-        stepCount.textContent = "Proof Summary · Demo";
+        document.getElementById("guidedProofVisual").hidden = true;
+        document.getElementById("guidedProofNote").classList.add("is-active");
+        stepCount.textContent = "Visualize complete";
         nextButton.hidden = true;
-        const paper = document.getElementById("guidedSummaryPaper");
-        paper.classList.remove("is-writing");
-        void paper.offsetWidth;
-        paper.classList.remove("is-writing");
-        void paper.offsetWidth;
-        paper.classList.add("is-writing");
-        proofSummaryStep = 1;
-        nextButton.hidden = false;
-        nextButton.textContent = "Next";
-        summary.scrollIntoView({ behavior: "smooth", block: "start" });
+        proofNoteCount = 0;
+        document.getElementById("guidedNoteContent").innerHTML =
+            '<p class="guided-note-placeholder">Your proof will be collected here as you complete each step.</p>';
+        [1, 2, 3, 4, 5].forEach((n, i) => setTimeout(() => addProofNoteEntry(n), 500 + i * 500));
     }
 
     // Console demo hook: jump directly to the Part 7 visualization.
     window.addEventListener("pp:demo-proof-visualize", () => {
         document.dispatchEvent(new CustomEvent("guidedprovingrequested"));
-        document.getElementById("guidedProofSummary").hidden = true;
         startGuidedProofVisualization();
     });
 
