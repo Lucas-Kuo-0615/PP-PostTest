@@ -1536,7 +1536,7 @@ video.addEventListener("ended", () => {
         sequence = [
             () => addDialogue(
                 "teacher",
-                "We have established that 0 < |x−3| < δ. But remember, our goal is to prove that |(2x−1)−5| < ε."
+                "We have established that 0 < |x−3| < δ. But remember, our goal is to prove that |(2x−1)+4| < ε."
             ),
             () => addDialogue(
                 "teacher",
@@ -1547,13 +1547,22 @@ video.addEventListener("ended", () => {
         showSequenceStep();
     }
 
+    let linearExpressionAttempt = 0;
+
     function addLinearExpressionTask() {
         const card = document.createElement("div");
         card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+        linearExpressionAttempt += 1;
         const heading = document.createElement("h2");
         heading.textContent = "Your turn — simplify the expression";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${linearExpressionAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
         const prompt = document.createElement("p");
-        prompt.textContent = "Simplify (2x − 1) − 5 and enter your answer in the form ax+b or ax−b, where a and b are integers.";
+        prompt.textContent = "Simplify (2x − 1) + 4 and enter your answer in the form ax+b or ax−b, where a is an integer and b is a nonnegative integer.";
         const expression = document.createElement("div");
         expression.className = "guided-fill-equation";
         expression.textContent = "|(2x − 1) − 5| = |";
@@ -1561,13 +1570,13 @@ video.addEventListener("ended", () => {
         input.type = "text";
         input.autocomplete = "off";
         input.spellcheck = false;
-        input.placeholder = "e.g. 2x-6";
+        input.placeholder = "e.g. 2x+3";
         input.setAttribute("aria-label", "Simplified linear expression");
         expression.append(input, document.createTextNode("|"));
 
         const formatHint = document.createElement("p");
         formatHint.className = "guided-key-hint";
-        formatHint.textContent = "Use a form such as 2x-6 or 3x+4. Spaces are ignored.";
+        formatHint.textContent = "Use a form such as 2x+3 or 3x+4. Spaces are ignored.";
         const feedback = document.createElement("p");
         feedback.className = "guided-feedback";
         feedback.hidden = true;
@@ -1595,7 +1604,7 @@ video.addEventListener("ended", () => {
             if (!match) {
                 feedback.hidden = false;
                 feedback.className = "guided-feedback incorrect";
-                feedback.textContent = "Please use the form ax+b or ax−b, with integer values for a and b. For example: 2x-6.";
+                feedback.textContent = "Please use the form ax+b or ax−b, where a is an integer and b is a nonnegative integer. For example: 2x+3.";
                 input.focus();
                 return;
             }
@@ -1611,13 +1620,13 @@ video.addEventListener("ended", () => {
             check.hidden = true;
 
             const coefficientCorrect = coefficient === 2;
-            const constantCorrect = constant === -6;
+            const constantCorrect = constant === 3;
 
             feedback.hidden = false;
             if (coefficientCorrect && constantCorrect) {
                 feedback.className = "guided-feedback correct";
-                feedback.textContent = "Correct! (2x − 1) − 5 simplifies to 2x − 6.";
-                addDialogue("student", "2x − 6.");
+                feedback.textContent = "Correct! (2x − 1) + 4 simplifies to 2x + 3.";
+                addDialogue("student", "2x + 3.");
                 addDialogue("teacher", "Exactly! We have simplified the expression. Now we can rewrite it by factoring out 2.");
                 stepCount.textContent = "Step 4 · Stage 2 complete";
                 progressFill.style.width = "80%";
@@ -1632,8 +1641,8 @@ video.addEventListener("ended", () => {
                     feedback.textContent = "The coefficient of x is not correct. Check the coefficient when you remove the parentheses.";
                     addDialogue("teacher", "The coefficient of x needs another look. What happens to 2x when we simplify (2x − 1) − 5?");
                 } else {
-                    feedback.textContent = "The coefficient of x is correct, but the constant term is not. Check how −1 and −5 combine.";
-                    addDialogue("teacher", "The coefficient of x is correct. Now focus on the constants: what is −1 − 5?");
+                    feedback.textContent = "The coefficient of x is correct, but the constant term is not. Check how −1 and +4 combine.";
+                    addDialogue("teacher", "The coefficient of x is correct. Now focus on the constants: what is −1 + 4?");
                 }
                 retry.hidden = false;
                 scrollToLatest();
@@ -1641,7 +1650,7 @@ video.addEventListener("ended", () => {
             scrollToLatest();
         });
 
-        card.append(heading, prompt, expression, formatHint, feedback, check, retry);
+        card.append(headingRow, prompt, expression, formatHint, feedback, check, retry);
         chat.appendChild(card);
         currentQuestion = card;
         nextButton.hidden = true;
@@ -1653,7 +1662,7 @@ video.addEventListener("ended", () => {
         sequence = [
             () => addDialogue(
                 "teacher",
-                "Now simplify (2x−1)−5. Enter your answer in the textbox. Remember, your expression should be in the form ax+b or ax−b."
+                "Now simplify (2x−1)+4. Enter your answer in the textbox. Remember, your expression should be in the form ax+b or ax−b."
             ),
             () => addLinearExpressionTask()
         ];
