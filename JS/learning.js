@@ -1300,6 +1300,7 @@ video.addEventListener("ended", () => {
                     () => {
                         addDialogue("teacher", "Exactly. We have stated the starting condition for the proof.");
                         stepOneComplete = true;
+                        addProofNoteEntry(1);
                         progressFill.style.width = "50%";
                         nextButton.hidden = false;
                         nextButton.textContent = "Next";
@@ -1441,6 +1442,7 @@ video.addEventListener("ended", () => {
                 addDialogue("student", "0 < |x−a| < δ.");
                 addDialogue("teacher", "Exactly! We have established the condition on x.");
                 stepCount.textContent = "Step 3 · Condition on x";
+                addProofNoteEntry(3);
                 progressFill.style.width = "100%";
                 nextButton.hidden = false;
                 nextButton.textContent = "Next";
@@ -2045,6 +2047,7 @@ video.addEventListener("ended", () => {
                 check.hidden = true;
                 addDialogue("student", "2δ = ε, so δ = ε/2.");
                 stepCount.textContent = "Step 4 · Stage 5 explanation complete";
+                addProofNoteEntry(2);
                 progressFill.style.width = "98%";
                 currentQuestion = null;
                 sequence = [
@@ -2199,8 +2202,8 @@ video.addEventListener("ended", () => {
         "Given ε > 0",
         "Choose δ = ε/2",
         "Suppose 0 < |x − 3| < δ",
-        "|2x − 1 − 5| = 2|x − 3| < 2δ = ε",
-        "The limit approaches 5."
+        "Check |2x − 1 − 5| = 2|x − 3| < 2δ = ε",
+        "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, \\(\\lim_{x\\to 3}(2x-1)=5\\)."
     ];
     let proofNoteCount = 0;
 
@@ -2211,8 +2214,14 @@ video.addEventListener("ended", () => {
         if (placeholder) placeholder.remove();
         const entry = document.createElement("p");
         entry.className = "guided-note-entry";
+        const row = document.createElement("div");
+        row.className = "guided-note-row";
+        const circle = document.createElement("span");
+        circle.className = "guided-note-circle";
+        circle.textContent = `Circle ${index}`;
         entry.textContent = proofNoteEntries[index - 1];
-        content.appendChild(entry);
+        row.append(circle, entry);
+        content.appendChild(row);
         requestAnimationFrame(() => entry.classList.add("is-arrived"));
         proofNoteCount = index;
     }
@@ -2236,12 +2245,6 @@ video.addEventListener("ended", () => {
         document.getElementById("guidedProofNote").classList.add("is-active");
         stepCount.textContent = "Visualize complete";
         nextButton.hidden = true;
-        proofNoteCount = 0;
-        document.getElementById("guidedNoteContent").innerHTML =
-            '<p class="guided-note-placeholder">Your proof will be collected here as you complete each step.</p>';
-        addProofNoteEntry(1);
-        nextButton.hidden = false;
-        nextButton.textContent = "Next";
     }
 
     // Console demo hook: jump directly to the Part 7 visualization.
