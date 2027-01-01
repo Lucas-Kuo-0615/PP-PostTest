@@ -2219,7 +2219,7 @@ video.addEventListener("ended", () => {
         row.className = "guided-note-row";
         const circle = document.createElement("span");
         circle.className = "guided-note-circle";
-        circle.textContent = `Circle ${index}`;
+        circle.textContent = String(index);
         entry.textContent = proofNoteEntries[index - 1];
         row.append(circle, entry);
         content.appendChild(row);
