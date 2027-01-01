@@ -2047,13 +2047,13 @@ video.addEventListener("ended", () => {
 
             if (relationCorrect && coefficientCorrect) {
                 feedback.className = "guided-feedback correct";
-                feedback.textContent = "Correct! The largest convenient choice is 2δ = ε, so δ = ε/2.";
+                feedback.textContent = "Correct! The largest convenient choice is 2δ = ε.";
                 relation.disabled = true;
                 coefficient.disabled = true;
                 check.disabled = true;
                 check.hidden = true;
-                const answerRow = addDialogue("student", "2δ = ε, so δ = ε/2.");
-                updateProofNoteEntry(2, "Choose δ = ε/2", answerRow.querySelector(".guided-chat-bubble"));
+                const answerRow = addDialogue("student", "2δ = ε.");
+                updateProofNoteEntry(2, "Choose δ = 1/2 ε", answerRow.querySelector(".guided-chat-bubble"));
                 stepCount.textContent = "Step 4 · Stage 5 explanation complete";
                 progressFill.style.width = "98%";
                 currentQuestion = null;
@@ -2288,6 +2288,44 @@ video.addEventListener("ended", () => {
     document.getElementById("guidedNoteClose").addEventListener("click", closeProofNote);
     document.getElementById("guidedNoteBackdrop").addEventListener("click", closeProofNote);
 
+    function revealCompletedProofBelowGraph() {
+        const target = document.getElementById("guidedCompletedProof");
+        const note = document.getElementById("guidedProofNote");
+        const content = document.getElementById("guidedCompletedProofContent");
+        if (!target || !content) return;
+        target.hidden = false;
+        content.innerHTML = "";
+        const rows = [...document.querySelectorAll("#guidedNoteContent .guided-note-row")];
+        rows.forEach((row, index) => {
+            const clone = row.cloneNode(true);
+            clone.classList.add("guided-final-proof-row");
+            clone.querySelector(".guided-note-entry")?.classList.remove("is-arrived");
+            content.appendChild(clone);
+            const sourceRect = row.getBoundingClientRect();
+            const destinationRect = clone.getBoundingClientRect();
+            const flyer = document.createElement("div");
+            flyer.className = "guided-note-flying-text";
+            flyer.textContent = row.querySelector(".guided-note-entry")?.textContent || "";
+            flyer.style.left = `${sourceRect.left}px`;
+            flyer.style.top = `${sourceRect.top}px`;
+            document.body.appendChild(flyer);
+            const dx = destinationRect.left - sourceRect.left;
+            const dy = destinationRect.top - sourceRect.top;
+            flyer.animate([
+                { transform: "translate(0,0) scale(1)", opacity: 1 },
+                { transform: `translate(${dx}px,${dy}px) scale(.85)`, opacity: .1 }
+            ], { duration: 900 + index * 100, delay: index * 130, easing: "cubic-bezier(.18,.78,.22,1)", fill: "forwards" })
+            .onfinish = () => {
+                flyer.remove();
+                clone.querySelector(".guided-note-entry")?.classList.add("is-arrived");
+            };
+        });
+        note?.classList.remove("is-active");
+        stepCount.textContent = "Proof Summary · Complete";
+        nextButton.hidden = true;
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function startProofSummaryDemo() {
         document.getElementById("guidedProofVisual").hidden = true;
         document.getElementById("guidedProofNote").classList.add("is-active");
@@ -2378,7 +2416,10 @@ video.addEventListener("ended", () => {
                 progressFill.style.width = "100%";
                 currentQuestion = null;
                 sequence = [
-                    () => addDialogue("student", "δ = 1/2 ε."),
+                    () => {
+                        const row = addDialogue("student", "δ = 1/2 ε.");
+                        updateProofNoteEntry(2, "Choose δ = 1/2 ε", row.querySelector(".guided-chat-bubble"));
+                    },
                     () => addDialogue("teacher", "Exactly. You have found the value of δ in terms of ε."),
                     () => addDialogue("teacher", "Now substitute δ = ε/2 into the inequality we established:"),
                     () => {
@@ -2562,7 +2603,7 @@ video.addEventListener("ended", () => {
             return;
         }
         if (stepCount.textContent === "Visualize complete") {
-            startProofSummaryDemo();
+            revealCompletedProofBelowGraph();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
