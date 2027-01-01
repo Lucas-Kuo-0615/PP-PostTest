@@ -1490,6 +1490,3 @@ body {
 .guided-summary-written.is-revealing {
     animation: guidedWriteText 2.8s ease-in-out forwards;
 }
-.guided-summary-step-block .guided-summary-pen {
-    animation: guidedPenMove 2.8s ease-in-out forwards;
-}
