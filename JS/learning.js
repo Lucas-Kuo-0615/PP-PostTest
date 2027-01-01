@@ -1065,8 +1065,12 @@ video.addEventListener("ended", () => {
                 retry.textContent = "Try again";
                 retry.addEventListener("click", () => {
                     retry.disabled = true;
-                    addDialogue("teacher", "Let’s look at the idea again. Here is the same question.");
-                    addChoiceQuestion(promptText, options, correctValue, explanation);
+                    sequence = [
+                        () => addDialogue("teacher", "Let’s look at the idea again. Here is the same question."),
+                        () => addChoiceQuestion(promptText, options, correctValue, explanation)
+                    ];
+                    sequenceIndex = 0;
+                    beginSequence();
                 });
                 card.appendChild(retry);
             }
@@ -1089,7 +1093,14 @@ video.addEventListener("ended", () => {
         sequence = [];
         sequenceIndex = 0;
 
+        let problemCount = 0;
+        const startProblem = () => {
+            if (problemCount > 0) queueDialogue("teacher", "Let’s see the next problem.");
+            problemCount += 1;
+        };
+
         if (errors.includes("command")) {
+            startProblem();
             queueDialogue("teacher", "Let’s think about the first word. Are we calculating a value, or stating the condition we start with?");
             queueChoice(
                 "At the beginning of an ε–δ proof, what does the command term do?",
@@ -1103,6 +1114,7 @@ video.addEventListener("ended", () => {
         }
 
         if (errors.includes("variable")) {
+            startProblem();
             queueDialogue("teacher", "Think back to the ε–δ game. Which player sets the error tolerance?");
             queueChoice(
                 "Which quantity does Player A choose as the error tolerance?",
@@ -1117,6 +1129,7 @@ video.addEventListener("ended", () => {
         }
 
         if (errors.includes("sign") && ["<", "≤", "≥"].includes(selectedValues.sign)) {
+            startProblem();
             queueDialogue("teacher", "Let’s think about what an error tolerance can represent.");
             queueChoice(
                 "Should epsilon be positive or negative?",
@@ -1137,6 +1150,7 @@ video.addEventListener("ended", () => {
         }
 
         if (errors.includes("number") && selectedValues.sign === ">") {
+            startProblem();
             queueDialogue("teacher", "The inequality direction is correct. Now think about what the number tells us about epsilon.");
             queueChoice(
                 "What should be true about epsilon at the start of the proof?",
@@ -1150,11 +1164,7 @@ video.addEventListener("ended", () => {
         }
 
         sequence.push(() => {
-            addDialogue("teacher", "Let’s see the next problem.");
-            nextButton.hidden = false;
-            nextButton.textContent = "Next";
-            sequence.push(() => {
-                addDialogue("teacher", "Good thinking. Now use what you have worked out and try constructing the line again.");
+            addDialogue("teacher", "Good thinking. Now use what you have worked out and try constructing the line again.");
                 const retry = document.createElement("button");
                 retry.type = "button";
                 retry.className = "guided-retry-button";
