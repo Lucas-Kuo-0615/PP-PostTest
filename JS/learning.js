@@ -2239,7 +2239,9 @@ video.addEventListener("ended", () => {
         proofNoteCount = 0;
         document.getElementById("guidedNoteContent").innerHTML =
             '<p class="guided-note-placeholder">Your proof will be collected here as you complete each step.</p>';
-        [1, 2, 3, 4, 5].forEach((n, i) => setTimeout(() => addProofNoteEntry(n), 500 + i * 500));
+        addProofNoteEntry(1);
+        nextButton.hidden = false;
+        nextButton.textContent = "Next";
     }
 
     // Console demo hook: jump directly to the Part 7 visualization.
@@ -2455,6 +2457,16 @@ video.addEventListener("ended", () => {
         if (section.hidden) return;
         if (!document.getElementById("guidedProofSummary").hidden) {
             advanceProofSummary();
+            return;
+        }
+        if (document.getElementById("guidedProofNote").classList.contains("is-active")) {
+            if (proofNoteCount < proofNoteEntries.length) {
+                addProofNoteEntry(proofNoteCount + 1);
+                if (proofNoteCount >= proofNoteEntries.length) {
+                    nextButton.hidden = true;
+                    stepCount.textContent = "Proof Notes · Complete";
+                }
+            }
             return;
         }
         if (sequence.length && sequenceIndex < sequence.length) {
