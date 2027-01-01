@@ -1822,7 +1822,9 @@ video.addEventListener("ended", () => {
                 stepCount.textContent = "Step 4 · Stage 3 complete";
                 progressFill.style.width = "90%";
                 currentQuestion = null;
-                nextButton.hidden = true;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
             } else {
                 feedback.className = "guided-feedback incorrect";
                 if (!factorCorrect && !insideCorrect) {
@@ -1847,6 +1849,124 @@ video.addEventListener("ended", () => {
         nextButton.hidden = true;
         scrollToLatest();
         outside.focus();
+    }
+
+    let inequalityBoundAttempt = 0;
+
+    function addInequalityBoundQuestion() {
+        inequalityBoundAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — connect the inequalities";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${inequalityBoundAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "We know that |x − 3| < δ. Complete the inequality below.";
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+
+        const expression = document.createElement("span");
+        expression.textContent = "2|x − 3|";
+        const sign = document.createElement("select");
+        sign.setAttribute("aria-label", "Inequality sign");
+        ["<", "≤", ">", "≥"].forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            sign.appendChild(option);
+        });
+        const multiplier = document.createElement("input");
+        multiplier.type = "text";
+        multiplier.inputMode = "decimal";
+        multiplier.autocomplete = "off";
+        multiplier.placeholder = "number";
+        multiplier.setAttribute("aria-label", "Number multiplying delta");
+        multiplier.style.width = "100px";
+        const delta = document.createElement("span");
+        delta.textContent = "δ";
+        equation.append(expression, sign, multiplier, delta);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        check.addEventListener("click", () => {
+            const rawNumber = multiplier.value.trim();
+            const number = Number(rawNumber);
+            if (!rawNumber || !Number.isFinite(number)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Enter a number multiplying δ.";
+                multiplier.focus();
+                return;
+            }
+
+            const signCorrect = sign.value === "<";
+            const numberCorrect = number === 2;
+            feedback.hidden = false;
+
+            if (signCorrect && numberCorrect) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! Since |x − 3| < δ, multiplying both sides by 2 gives 2|x − 3| < 2δ.";
+                sign.disabled = true;
+                multiplier.disabled = true;
+                check.disabled = true;
+                check.hidden = true;
+                addDialogue("student", "2|x − 3| < 2δ.");
+                addDialogue("teacher", "Exactly! We have connected the expression to the condition on x. Next, we can choose δ so that 2δ is less than ε.");
+                stepCount.textContent = "Step 4 · Stage 4 complete";
+                progressFill.style.width = "100%";
+                currentQuestion = null;
+                nextButton.hidden = true;
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                if (!signCorrect && !numberCorrect) {
+                    feedback.textContent = "Check both the inequality sign and the number multiplying δ.";
+                } else if (!signCorrect) {
+                    feedback.textContent = "The number is correct. Since multiplying by 2 keeps the inequality direction, check the sign.";
+                } else {
+                    feedback.textContent = "The inequality sign is correct. Multiply the δ bound by the same factor as |x − 3|.";
+                }
+                inequalityBoundAttempt += 1;
+                attemptLabel.textContent = `Attempt ${inequalityBoundAttempt}`;
+                scrollToLatest();
+                if (!signCorrect) sign.focus();
+                else multiplier.focus();
+            }
+            scrollToLatest();
+        });
+
+        card.append(headingRow, prompt, equation, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        sign.focus();
+    }
+
+    function startStepFourStageFour() {
+        stepCount.textContent = "Step 4 · Stage 4";
+        progressFill.style.width = "95%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "We have rewritten the expression as 2|x − 3|. Since |x − 3| < δ, what upper bound can we write for 2|x − 3|?"
+            ),
+            () => addInequalityBoundQuestion()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
     }
 
     function startStepFourStageThree() {
@@ -1954,6 +2074,10 @@ video.addEventListener("ended", () => {
             sequence = [() => addDialogue("teacher", "Now use that common factor to rewrite the expression in the form a|x−b|.") , () => addFactoredFormQuestion()];
             sequenceIndex = 0;
             showSequenceStep();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 3 complete") {
+            startStepFourStageFour();
             return;
         }
         if (stepCount.textContent.startsWith("Step 4")) {
