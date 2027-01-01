@@ -1298,6 +1298,25 @@ video.addEventListener("ended", () => {
         showSequenceStep();
     }
 
+    section.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || event.repeat) return;
+        const target = event.target;
+        if (target instanceof HTMLButtonElement) return;
+        if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) {
+            const card = target.closest(".guided-chat-question");
+            const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
+            if (check) {
+                event.preventDefault();
+                check.click();
+            }
+            return;
+        }
+        if (!nextButton.hidden) {
+            event.preventDefault();
+            nextButton.click();
+        }
+    });
+
     nextButton.addEventListener("click", () => {
         if (section.hidden) return;
         if (sequence.length && sequenceIndex < sequence.length) {
