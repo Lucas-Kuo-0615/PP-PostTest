@@ -2112,18 +2112,30 @@ video.addEventListener("ended", () => {
             { id: "lower-bound", latex: "y=5-\\varepsilon", color: "#E0A04B", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
             { id: "epsilon-length", latex: "segment((3,5),(3,5+\\varepsilon))", color: "#E09A32", lineWidth: 5 },
             { id: "delta-length", latex: "segment((3,5),(3+\\delta,5))", color: "#244A73", lineWidth: 5 },
-            { id: "epsilon-label", latex: "(3,5+\\varepsilon/2)", color: "#B66A08", pointSize: 1, showLabel: true, label: "ε", labelSize: "1.2", labelPlacement: "left" },
-            { id: "delta-label", latex: "(3+\\delta/2,5)", color: "#244A73", pointSize: 1, showLabel: true, label: "δ", labelSize: "1.2", labelPlacement: "below" },
+            { id: "epsilon-length-value", latex: `(3, ${5 + epsilon / 2})`, color: "#B66A08", pointSize: 1, showLabel: true, label: epsilon.toFixed(1), labelSize: "1.5", labelPlacement: "left" },
+            { id: "delta-length-value", latex: `(${3 + delta / 2}, 5)`, color: "#244A73", pointSize: 1, showLabel: true, label: delta.toFixed(2), labelSize: "1.5", labelPlacement: "below" },
             { id: "limit-point", latex: "(3,5)", color: "#244A73", pointSize: 9, showLabel: true, label: "(3, 5)", labelSize: "1.2", labelPlacement: "above" },
             { id: "center-x", latex: "x=3", color: "#244A73", lineOpacity: 0.35 }
         ]);
-        guidedProofCalculator.setMathBounds({
-            left: 3 - delta - 1.2,
-            right: 3 + delta + 1.2,
-            bottom: 5 - epsilon - 1.5,
-            top: 5 + epsilon + 1.5
-        });
+        applyGuidedProofZoom();
         guidedProofCalculator.resize();
+    }
+
+    let guidedProofZoom = 1;
+
+    function applyGuidedProofZoom() {
+        if (!guidedProofCalculator) return;
+        const slider = document.getElementById("guidedEpsilonSlider");
+        const epsilon = Number(slider.value);
+        const delta = epsilon / 2;
+        const halfWidth = (delta + 1.2) / guidedProofZoom;
+        const halfHeight = (epsilon + 1.5) / guidedProofZoom;
+        guidedProofCalculator.setMathBounds({
+            left: 3 - halfWidth,
+            right: 3 + halfWidth,
+            bottom: 5 - halfHeight,
+            top: 5 + halfHeight
+        });
     }
 
     function startGuidedProofVisualization() {
@@ -2135,7 +2147,8 @@ video.addEventListener("ended", () => {
                 {
                     expressions: false,
                     settingsMenu: false,
-                    zoomButtons: true,
+                    zoomButtons: false,
+                    lockViewport: true,
                     showResetButtonOnGraphpaper: true,
                     projectorMode: true,
                     expressionsCollapsed: true,
@@ -2148,7 +2161,18 @@ video.addEventListener("ended", () => {
             );
         }
         updateGuidedProofVisualization();
-        document.getElementById("guidedEpsilonSlider").addEventListener("input", updateGuidedProofVisualization);
+        document.getElementById("guidedEpsilonSlider").addEventListener("input", () => {
+            guidedProofZoom = 1;
+            updateGuidedProofVisualization();
+        });
+        document.getElementById("guidedProofZoomIn").addEventListener("click", () => {
+            guidedProofZoom = Math.min(guidedProofZoom * 1.25, 4);
+            applyGuidedProofZoom();
+        });
+        document.getElementById("guidedProofZoomOut").addEventListener("click", () => {
+            guidedProofZoom = Math.max(guidedProofZoom / 1.25, 0.6);
+            applyGuidedProofZoom();
+        });
         nextButton.hidden = true;
         visual.scrollIntoView({ behavior: "smooth", block: "start" });
     }
