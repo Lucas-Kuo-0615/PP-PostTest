@@ -2253,6 +2253,7 @@ video.addEventListener("ended", () => {
         entry.className = "guided-note-entry";
         const row = document.createElement("div");
         row.className = "guided-note-row";
+        row.dataset.proofIndex = String(index);
         const circle = document.createElement("span");
         circle.className = "guided-note-circle";
         circle.textContent = String(index);
@@ -2265,7 +2266,7 @@ video.addEventListener("ended", () => {
     }
 
     function updateProofNoteEntry(index, newText, sourceElement = null) {
-        const entry = document.querySelector(`.guided-note-row:nth-child(${index}) .guided-note-entry`);
+        const entry = document.querySelector(`.guided-note-row[data-proof-index="${index}"] .guided-note-entry`);
         if (!entry) return;
         proofNoteEntries[index - 1] = newText;
         entry.textContent = newText;
@@ -2293,37 +2294,58 @@ video.addEventListener("ended", () => {
         const note = document.getElementById("guidedProofNote");
         const content = document.getElementById("guidedCompletedProofContent");
         if (!target || !content) return;
+
+        // Reveal and lay out the destination before calculating any flight paths.
         target.hidden = false;
         content.innerHTML = "";
-        const rows = [...document.querySelectorAll("#guidedNoteContent .guided-note-row")];
-        rows.forEach((row, index) => {
-            const clone = row.cloneNode(true);
-            clone.classList.add("guided-final-proof-row");
-            clone.querySelector(".guided-note-entry")?.classList.remove("is-arrived");
-            content.appendChild(clone);
-            const sourceRect = row.getBoundingClientRect();
-            const destinationRect = clone.getBoundingClientRect();
-            const flyer = document.createElement("div");
-            flyer.className = "guided-note-flying-text";
-            flyer.textContent = row.querySelector(".guided-note-entry")?.textContent || "";
-            flyer.style.left = `${sourceRect.left}px`;
-            flyer.style.top = `${sourceRect.top}px`;
-            document.body.appendChild(flyer);
-            const dx = destinationRect.left - sourceRect.left;
-            const dy = destinationRect.top - sourceRect.top;
-            flyer.animate([
-                { transform: "translate(0,0) scale(1)", opacity: 1 },
-                { transform: `translate(${dx}px,${dy}px) scale(.85)`, opacity: .1 }
-            ], { duration: 900 + index * 100, delay: index * 130, easing: "cubic-bezier(.18,.78,.22,1)", fill: "forwards" })
-            .onfinish = () => {
-                flyer.remove();
-                clone.querySelector(".guided-note-entry")?.classList.add("is-arrived");
-            };
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        const rows = proofNoteEntries.map((text, index) => {
+            const row = document.createElement("div");
+            row.className = "guided-note-row guided-final-proof-row";
+            row.dataset.proofIndex = String(index + 1);
+            const circle = document.createElement("span");
+            circle.className = "guided-note-circle";
+            circle.textContent = String(index + 1);
+            const entry = document.createElement("p");
+            entry.className = "guided-note-entry";
+            entry.textContent = text;
+            row.append(circle, entry);
+            content.appendChild(row);
+            return { row, entry, text };
         });
+
+        requestAnimationFrame(() => {
+            rows.forEach(({ row, entry, text }, index) => {
+                const destination = entry.getBoundingClientRect();
+                const noteTab = document.getElementById("guidedNoteTab");
+                const source = noteTab.getBoundingClientRect();
+                const flyer = document.createElement("div");
+                flyer.className = "guided-note-flying-text";
+                flyer.textContent = text;
+                flyer.style.left = source.left + "px";
+                flyer.style.top = source.top + "px";
+                document.body.appendChild(flyer);
+                const dx = destination.left - source.left;
+                const dy = destination.top - source.top;
+                flyer.animate([
+                    { transform: "translate(0,0) scale(.72)", opacity: 1 },
+                    { transform: `translate(${dx}px,${dy}px) scale(.9)`, opacity: 1 }
+                ], {
+                    duration: 950,
+                    delay: index * 180,
+                    easing: "cubic-bezier(.18,.78,.22,1)",
+                    fill: "forwards"
+                }).onfinish = () => {
+                    flyer.remove();
+                    entry.classList.add("is-arrived");
+                };
+            });
+        });
+
         note?.classList.remove("is-active");
         stepCount.textContent = "Proof Summary · Complete";
         nextButton.hidden = true;
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function startProofSummaryDemo() {
