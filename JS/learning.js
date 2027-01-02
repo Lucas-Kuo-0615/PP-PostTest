@@ -2213,7 +2213,7 @@ video.addEventListener("ended", () => {
     ];
     let proofNoteCount = 0;
 
-    function flyTextIntoProofNote(sourceElement, text) {
+    function flyTextIntoProofNote(sourceElement, text, landedEntry = null) {
         const note = document.getElementById("guidedNoteTab");
         if (!note) return;
         const from = sourceElement?.getBoundingClientRect();
@@ -2234,7 +2234,6 @@ video.addEventListener("ended", () => {
         ], { duration: 850, easing: "cubic-bezier(.18,.78,.22,1)", fill: "forwards" })
         .onfinish = () => {
             flyer.remove();
-            const landedEntry = document.querySelector(".guided-note-row:last-child .guided-note-entry");
             if (landedEntry) landedEntry.classList.add("is-arrived");
         };
         note.classList.remove("is-catching");
@@ -2259,7 +2258,7 @@ video.addEventListener("ended", () => {
         entry.textContent = proofNoteEntries[index - 1];
         row.append(circle, entry);
         content.appendChild(row);
-        if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText);
+        if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText, entry);
         else requestAnimationFrame(() => entry.classList.add("is-arrived"));
         proofNoteCount = Math.max(proofNoteCount, index);
     }
@@ -2270,7 +2269,7 @@ video.addEventListener("ended", () => {
         proofNoteEntries[index - 1] = newText;
         entry.textContent = newText;
         entry.classList.remove("is-arrived");
-        if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText);
+        if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText, entry);
         requestAnimationFrame(() => entry.classList.add("is-arrived"));
     }
 
