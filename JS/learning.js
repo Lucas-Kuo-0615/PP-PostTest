@@ -2246,7 +2246,7 @@ video.addEventListener("ended", () => {
 
     function addProofNoteEntry(index, sourceElement = null, flyingText = proofNoteEntries[index - 1]) {
         const content = document.getElementById("guidedNoteContent");
-        if (!content || index <= proofNoteCount) return;
+        if (!content || content.querySelector(`.guided-note-row[data-proof-index="${index}"]`)) return;
         const placeholder = content.querySelector(".guided-note-placeholder");
         if (placeholder) placeholder.remove();
         const entry = document.createElement("p");
@@ -2262,16 +2262,16 @@ video.addEventListener("ended", () => {
         content.appendChild(row);
         if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText);
         else requestAnimationFrame(() => entry.classList.add("is-arrived"));
-        proofNoteCount = index;
+        proofNoteCount = Math.max(proofNoteCount, index);
     }
 
-    function updateProofNoteEntry(index, newText, sourceElement = null) {
+    function updateProofNoteEntry(index, newText, sourceElement = null, flyingText = newText) {
         const entry = document.querySelector(`.guided-note-row[data-proof-index="${index}"] .guided-note-entry`);
         if (!entry) return;
         proofNoteEntries[index - 1] = newText;
         entry.textContent = newText;
         entry.classList.remove("is-arrived");
-        if (sourceElement) flyTextIntoProofNote(sourceElement, "2δ = ε, so δ = ε/2.");
+        if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText);
         requestAnimationFrame(() => entry.classList.add("is-arrived"));
     }
 
@@ -2440,7 +2440,7 @@ video.addEventListener("ended", () => {
                 sequence = [
                     () => {
                         const row = addDialogue("student", "δ = 1/2 ε.");
-                        updateProofNoteEntry(2, "Choose δ = 1/2 ε", row.querySelector(".guided-chat-bubble"));
+                        updateProofNoteEntry(2, "Choose δ = 1/2 ε", row.querySelector(".guided-chat-bubble"), "δ = 1/2 ε.");
                     },
                     () => addDialogue("teacher", "Exactly. You have found the value of δ in terms of ε."),
                     () => addDialogue("teacher", "Now substitute δ = ε/2 into the inequality we established:"),
