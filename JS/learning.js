@@ -906,6 +906,7 @@ document.addEventListener("guidedprovingrequested", () => {
     part3GraphSection.hidden = true;
     document.getElementById("guidedSolvingSection").hidden = true;
     document.getElementById("guidedProvingSection").hidden = false;
+    document.getElementById("guidedProofNote").classList.add("is-active");
 
     document.getElementById("section-title").textContent = "Guided Proving Limit";
     document.getElementById("guidedProvingSection").scrollIntoView({
@@ -934,7 +935,1721 @@ video.addEventListener("ended", () => {
     enterCheckpoint("p6End");
 });
 
-document.addEventListener("part3requested", async () => {
+// Part 7: Guided Proving Limit — student-led, one prompt at a time
+(() => {
+    const section = document.getElementById("guidedProvingSection");
+    const chat = document.getElementById("guidedProvingChat");
+    const stepCount = document.getElementById("guidedProvingStepCount");
+    const progressFill = document.getElementById("guidedProvingProgressFill");
+    const nextButton = document.getElementById("guidedProvingNextButton");
+    if (!section || !chat || !stepCount || !progressFill || !nextButton) return;
+
+    let roundNumber = 0;
+    let sequence = [];
+    let sequenceIndex = 0;
+    let currentQuestion = null;
+    let stepOneComplete = false;
+    let stepTwoStarted = false;
+
+    function scrollToLatest() {
+        requestAnimationFrame(() => {
+            chat.scrollTop = chat.scrollHeight;
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        });
+    }
+
+    function addDialogue(role, message, math) {
+        const row = document.createElement("div");
+        row.className = "guided-chat-row " + role;
+        const avatar = document.createElement("div");
+        avatar.className = "guided-chat-avatar";
+        avatar.textContent = role === "teacher" ? "T" : "S";
+        avatar.setAttribute("aria-hidden", "true");
+        const bubble = document.createElement("div");
+        bubble.className = "guided-chat-bubble";
+        const name = document.createElement("span");
+        name.className = "guided-chat-name";
+        name.textContent = role === "teacher" ? "Teacher" : "Student";
+        const text = document.createElement("p");
+        text.className = "guided-chat-text";
+        text.textContent = message;
+        bubble.append(name, text);
+        if (math) {
+            const equation = document.createElement("div");
+            equation.className = "guided-chat-math";
+            equation.textContent = "\\(" + math + "\\)";
+            bubble.appendChild(equation);
+        }
+        row.append(avatar, bubble);
+        chat.appendChild(row);
+        if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([bubble]);
+        scrollToLatest();
+        return row;
+    }
+
+    function showSequenceStep() {
+        if (sequenceIndex >= sequence.length) {
+            sequence = [];
+            sequenceIndex = 0;
+            nextButton.hidden = true;
+            return;
+        }
+        const action = sequence[sequenceIndex++];
+        action();
+        // A question must be answered correctly before Next can appear,
+        // even when more dialogue/questions remain in the sequence.
+        if (currentQuestion) {
+            nextButton.hidden = true;
+        } else if (sequenceIndex < sequence.length) {
+            nextButton.hidden = false;
+            nextButton.textContent = "Next";
+        }
+        // When the final action intentionally exposes Next (for example,
+        // after completing Step 1), preserve that state. Actions that need
+        // to keep Next hidden already hide it themselves.
+    }
+
+    function queueDialogue(role, message, math) {
+        sequence.push(() => addDialogue(role, message, math));
+    }
+
+    function queueChoice(promptText, options, correctValue, explanation) {
+        sequence.push(() => addChoiceQuestion(promptText, options, correctValue, explanation));
+    }
+
+    function beginSequence() {
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function addChoiceQuestion(promptText, options, correctValue, explanation) {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Think it through";
+        const prompt = document.createElement("p");
+        prompt.textContent = promptText;
+        card.append(heading, prompt);
+
+        const groupName = "part7Guide" + roundNumber + "_" + chat.children.length;
+        options.forEach(option => {
+            const label = document.createElement("label");
+            label.className = "guided-option";
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = groupName;
+            radio.value = option.value;
+            label.append(radio, document.createTextNode(" " + option.label));
+            card.appendChild(label);
+        });
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check Answer";
+        check.addEventListener("click", () => {
+            const selected = card.querySelector('input[name="' + groupName + '"]:checked');
+            if (!selected) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Choose an answer first.";
+                return;
+            }
+            feedback.hidden = false;
+            if (selected.value === correctValue) {
+                card.querySelectorAll("input").forEach(input => input.disabled = true);
+                check.hidden = true;
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = explanation;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                currentQuestion = null;
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Change your selection and check again.";
+            }
+            scrollToLatest();
+        });
+        card.append(feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+    }
+
+    function addRetryPrompt() {
+        // Show the teacher's instruction and the new form together;
+        // no extra Next click is needed between them.
+        sequence = [
+            () => {
+                addDialogue("teacher", "Of course. The previous choices are locked. Build a new first line using the four menus below.");
+                addWritingTask();
+            }
+        ];
+        sequenceIndex = 0;
+        beginSequence();
+    }
+
+    function runGuidedFeedback(errors, selectedValues) {
+        sequence = [() => addDialogue("student", "I’m not completely sure about my choices.")];
+        sequenceIndex = 0;
+
+        let problemCount = 0;
+        const startProblem = () => {
+            if (problemCount > 0) queueDialogue("teacher", "Let’s see the next problem.");
+            problemCount += 1;
+        };
+
+        if (errors.includes("command")) {
+            startProblem();
+            queueDialogue("teacher", "Let’s think about the first word. Are we calculating a value, or stating the condition we start with?");
+            queueChoice(
+                "At the beginning of an ε–δ proof, what does the command term do?",
+                [
+                    { value: "choose", label: "Choose a particular value." },
+                    { value: "given", label: "State what has been given." },
+                    { value: "check", label: "Check the final result." }
+                ],
+                "given", "Right. “Given” introduces the arbitrary positive tolerance that the proof must handle."
+            );
+        }
+
+        if (errors.includes("variable")) {
+            startProblem();
+            queueDialogue("teacher", "Think back to the ε–δ game. Which player sets the error tolerance?");
+            queueChoice(
+                "In the ε–δ game, which player chooses the error tolerance?",
+                [
+                    { value: "A", label: "Player A" },
+                    { value: "B", label: "Player B" }
+                ],
+                "A", "Correct. Player A chooses the error tolerance."
+            );
+            queueChoice(
+                "Which quantity does Player A choose as the error tolerance?",
+                [
+                    { value: "epsilon", label: "Epsilon" },
+                    { value: "delta", label: "Delta" },
+                    { value: "a", label: "a" },
+                    { value: "L", label: "L" }
+                ],
+                "epsilon", "Exactly. Player A chooses epsilon as the error tolerance."
+            );
+        }
+
+        if (errors.includes("sign") && ["<", "≤", "≥"].includes(selectedValues.sign)) {
+            startProblem();
+            queueDialogue("teacher", "Let’s think about what an error tolerance can represent.");
+            queueChoice(
+                "Should epsilon be positive or negative?",
+                [
+                    { value: "positive", label: "Positive" },
+                    { value: "negative", label: "Negative" }
+                ],
+                "positive", "Good. An error tolerance is positive."
+            );
+            queueChoice(
+                "Can epsilon = 0?",
+                [
+                    { value: "yes", label: "Yes" },
+                    { value: "no", label: "No" }
+                ],
+                "no", "Correct. Epsilon must be strictly greater than zero."
+            );
+        }
+
+        if (errors.includes("number") && selectedValues.sign === ">") {
+            startProblem();
+            queueDialogue("teacher", "The inequality direction is correct. Now think about what the number tells us about epsilon.");
+            queueChoice(
+                "What should be true about epsilon at the start of the proof?",
+                [
+                    { value: "positive", label: "Epsilon should be positive." },
+                    { value: "negative", label: "Epsilon should be negative." },
+                    { value: "zero", label: "Epsilon should equal zero." }
+                ],
+                "positive", "Exactly. The opening condition needs epsilon to be positive."
+            );
+        }
+
+        sequence.push(() => {
+            addDialogue("teacher", "Good thinking. Now use what you have worked out and try constructing the line again.");
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "guided-retry-button";
+            retry.textContent = "Let me try again";
+            retry.addEventListener("click", () => {
+                retry.disabled = true;
+                addRetryPrompt();
+            });
+            chat.appendChild(retry);
+            scrollToLatest();
+            nextButton.hidden = true;
+        });
+
+        beginSequence();
+    }
+
+    function addWritingTask() {
+        roundNumber += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question";
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — build the first line (Attempt " + roundNumber + ")";
+        const prompt = document.createElement("p");
+        prompt.textContent = "Choose a command term, a symbol, an inequality sign, and enter the number.";
+
+        const fields = [
+            { key: "command", label: "Command term", options: [
+                ["Choose", "Choose"], ["Check", "Check"], ["Given", "Given"], ["Suppose", "Suppose"]
+            ]},
+            { key: "variable", label: "Symbol", options: [
+                ["epsilon", "ε"], ["delta", "δ"]
+            ]},
+            { key: "sign", label: "Inequality sign", options: [
+                [">", ">"], ["≤", "≤"], ["<", "<"], ["≥", "≥"]
+            ]}
+        ];
+
+        const selects = {};
+        fields.forEach(field => {
+            const wrapper = document.createElement("label");
+            wrapper.className = "guided-part7-field";
+            const label = document.createElement("span");
+            label.textContent = field.label;
+            const select = document.createElement("select");
+            select.setAttribute("aria-label", field.label);
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Select…";
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+            field.options.forEach(([value, text]) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = text;
+                select.appendChild(option);
+            });
+            selects[field.key] = select;
+            wrapper.append(label, select);
+            card.appendChild(wrapper);
+        });
+
+        const numberWrapper = document.createElement("label");
+        numberWrapper.className = "guided-part7-field";
+        const numberLabel = document.createElement("span");
+        numberLabel.textContent = "Number";
+        const numberInput = document.createElement("input");
+        numberInput.type = "text";
+        numberInput.inputMode = "decimal";
+        numberInput.placeholder = "Enter a number";
+        numberInput.setAttribute("aria-label", "Number");
+        numberWrapper.append(numberLabel, numberInput);
+        card.appendChild(numberWrapper);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check Answer";
+        check.addEventListener("click", () => {
+            const values = {
+                command: selects.command.value,
+                variable: selects.variable.value,
+                sign: selects.sign.value,
+                number: numberInput.value.trim()
+            };
+            if (!values.command || !values.variable || !values.sign || !values.number) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please complete all four parts before checking.";
+                return;
+            }
+
+            // The fourth field must contain a valid number before an attempt
+            // can be submitted or locked.
+            const numericValue = Number(values.number);
+            if (!Number.isFinite(numericValue)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please enter a valid number in the fourth field.";
+                numberInput.focus();
+                return;
+            }
+
+            Object.values(selects).forEach(select => select.disabled = true);
+            numberInput.disabled = true;
+            check.disabled = true;
+            check.hidden = true;
+
+            const errors = [];
+            if (values.command !== "Given") errors.push("command");
+            if (values.variable !== "epsilon") errors.push("variable");
+            if (values.sign !== ">") errors.push("sign");
+            if (values.number !== "0") errors.push("number");
+
+            if (errors.length === 0) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Excellent. You have constructed the correct opening statement.";
+                sequence = [
+                    () => {
+                        const row = addDialogue("student", "Given ε > 0.");
+                        addProofNoteEntry(1, row.querySelector(".guided-chat-bubble"));
+                    },
+                    () => {
+                        addDialogue("teacher", "Exactly. We have stated the starting condition for the proof.");
+                        stepOneComplete = true;
+                        progressFill.style.width = "50%";
+                        nextButton.hidden = false;
+                        nextButton.textContent = "Next";
+                        nextButton.focus();
+                    }
+                ];
+                sequenceIndex = 0;
+                beginSequence();
+                return;
+            }
+
+            feedback.hidden = false;
+            feedback.className = "guided-feedback incorrect";
+            feedback.textContent = "Some parts need another look. Your selections are now locked.";
+            runGuidedFeedback(errors, values);
+        });
+
+        card.append(heading, prompt, feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        scrollToLatest();
+    }
+
+    function startStepOne() {
+        sequence = [
+            () => addDialogue("student", "I’m ready to begin. What should I write first?"),
+            () => addDialogue("teacher", "We want to prove that the limit of the function is 5 as x approaches 3."),
+            () => addDialogue("teacher", "This is an ε–δ proof. Let’s build its opening line together.", "\\lim_{x\\to 3}(2x-1)=5"),
+            () => addWritingTask()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function startStepTwo() {
+        stepTwoStarted = true;
+        stepCount.textContent = "Step 2 · Choose δ";
+        progressFill.style.width = "50%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "After Player A gives us ε, what should we do next?"
+            ),
+            () => addChoiceQuestion(
+                "After Player A gives us ε, what should we do next?",
+                [
+                    { value: "delta", label: "Choose δ" },
+                    { value: "epsilon", label: "Choose another ε" },
+                    { value: "limit", label: "Choose the limit L" }
+                ],
+                "delta",
+                "Correct. We need to choose δ in response to the given ε."
+            ),
+            () => addChoiceQuestion(
+                "δ should be expressed in terms of which quantity?",
+                [
+                    { value: "epsilon", label: "ε" },
+                    { value: "a", label: "a" },
+                    { value: "L", label: "L" }
+                ],
+                "epsilon",
+                "Exactly. We choose δ as a function of ε."
+            ),
+            () => {
+                const row = addDialogue(
+                    "teacher",
+                    "Step 2: Choose δ = ______ (in terms of ε)."
+                );
+                addProofNoteEntry(2, row.querySelector(".guided-chat-bubble"), "Step 2: Choose δ = ______ (in terms of ε).");
+            }
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function addInequalityBuilder() {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-inequality-builder";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — complete the condition on x";
+        const prompt = document.createElement("p");
+        prompt.textContent = "Choose the correct expression for each blank.";
+        card.append(heading, prompt);
+
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+        equation.setAttribute("aria-label", "Complete the inequality: blank is less than the absolute value of x minus a, which is less than blank.");
+
+        const left = document.createElement("select");
+        left.setAttribute("aria-label", "Left-hand value");
+        const right = document.createElement("select");
+        right.setAttribute("aria-label", "Right-hand value");
+
+        [left, right].forEach(select => {
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "?";
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+            [
+                ["0", "0"],
+                ["delta", "δ"],
+                ["epsilon", "ε"]
+            ].forEach(([value, label]) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = label;
+                select.appendChild(option);
+            });
+        });
+
+        const middle = document.createElement("span");
+        middle.textContent = "< |x−a| <";
+        equation.append(left, middle, right);
+        card.appendChild(equation);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check Answer";
+        check.addEventListener("click", () => {
+            if (!left.value || !right.value) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Choose a value for both blanks before checking.";
+                return;
+            }
+
+            if (left.value === "0" && right.value === "delta") {
+                left.disabled = true;
+                right.disabled = true;
+                check.hidden = true;
+                feedback.hidden = false;
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Excellent! The condition is 0 < |x−a| < δ. This means x is within δ of a, but x is not equal to a.";
+                const conditionRow = addDialogue("student", "0 < |x−a| < δ.");
+                addProofNoteEntry(3, conditionRow.querySelector(".guided-chat-bubble"));
+                addDialogue("teacher", "Exactly! We have established the condition on x.");
+                stepCount.textContent = "Step 3 · Condition on x";
+                progressFill.style.width = "100%";
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
+                scrollToLatest();
+            } else {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. Think about the distance from x to a, and remember that x must not equal a.";
+            }
+            scrollToLatest();
+        });
+
+        card.append(feedback, check);
+        chat.appendChild(card);
+        nextButton.hidden = true;
+        scrollToLatest();
+    }
+
+    function startStepThree() {
+        stepCount.textContent = "Step 3 · Condition on x";
+        progressFill.style.width = "70%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "We have already been given ε > 0. Now, what do we need to control in order to prove the limit?"
+            ),
+            () => addChoiceQuestion(
+                "In an ε–δ proof, what does δ control?",
+                [
+                    { value: "function", label: "The distance between f(x) and L." },
+                    { value: "x", label: "The distance between x and a." },
+                    { value: "limit", label: "The value of L." }
+                ],
+                "x",
+                "Exactly! δ controls how close x must be to a."
+            ),
+            () => addDialogue(
+                "teacher",
+                "Since δ controls the distance between x and a, how can we express this distance mathematically?"
+            ),
+            () => addChoiceQuestion(
+                "Which expression represents the distance between x and a?",
+                [
+                    { value: "difference", label: "x − a" },
+                    { value: "absolute", label: "|x − a|" },
+                    { value: "sum", label: "x + a" }
+                ],
+                "absolute",
+                "Correct! Absolute value represents the distance between x and a, whether x is greater or smaller than a."
+            ),
+            () => addDialogue(
+                "teacher",
+                "We want x to stay within a distance δ from a. How should we express this condition?"
+            ),
+            () => addChoiceQuestion(
+                "Which inequality says that the distance from x to a is less than δ?",
+                [
+                    { value: "greater", label: "|x − a| > δ" },
+                    { value: "equal", label: "|x − a| = δ" },
+                    { value: "less", label: "|x − a| < δ" }
+                ],
+                "less",
+                "Exactly! This means x is less than δ units away from a."
+            ),
+            () => addDialogue(
+                "teacher",
+                "There is one more condition in the formal definition. Why do we also require 0 < |x−a|?"
+            ),
+            () => addChoiceQuestion(
+                "What does 0 < |x−a| tell us?",
+                [
+                    { value: "equal", label: "x must equal a." },
+                    { value: "not-equal", label: "x must not equal a." },
+                    { value: "greater", label: "x must be greater than a." }
+                ],
+                "not-equal",
+                "Exactly! We consider x-values approaching a, but exclude x = a itself."
+            ),
+            () => addDialogue(
+                "teacher",
+                "Now, put the two conditions together. Can you complete the inequality?"
+            ),
+            () => addInequalityBuilder()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function startStepFourStageOne() {
+        stepCount.textContent = "Step 4 · Find δ";
+        progressFill.style.width = "75%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "We have established that 0 < |x−3| < δ. But remember, our goal is to prove that |(2x−1)−5| < ε."
+            ),
+            () => addDialogue(
+                "teacher",
+                "How can we connect these two inequalities? Let’s start by simplifying the expression inside the absolute value."
+            )
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    let linearExpressionAttempt = 0;
+
+    function addLinearExpressionTask() {
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+        linearExpressionAttempt += 1;
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — simplify the expression";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${linearExpressionAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+        const prompt = document.createElement("p");
+        prompt.textContent = "Simplify (2x − 1) − 5 and enter your answer in the form ax+b or ax−b, where a is an integer and b is a nonnegative integer.";
+        const expression = document.createElement("div");
+        expression.className = "guided-fill-equation";
+        expression.textContent = "|(2x − 1) − 5| = |";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.placeholder = "e.g. 2x+3";
+        input.setAttribute("aria-label", "Simplified linear expression");
+        expression.append(input, document.createTextNode("|"));
+
+        const formatHint = document.createElement("p");
+        formatHint.className = "guided-key-hint";
+        formatHint.textContent = "Use a form such as 2x+3 or 3x-4. Spaces are ignored.";
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "guided-retry-button";
+        retry.textContent = "Let me try again";
+        retry.hidden = true;
+        retry.addEventListener("click", () => {
+            retry.hidden = true;
+            addDialogue("teacher", "Of course. The previous attempt will stay here. Try the expression again in a new question.");
+            addLinearExpressionTask();
+        });
+
+        check.addEventListener("click", () => {
+            const answer = input.value.replace(/\s+/g, "").replace(/−/g, "-");
+            // Require a linear expression ax+b or ax-b with integer coefficients.
+            const match = answer.match(/^([+-]?\d*)x([+-])(\d+)$/i);
+            if (!match) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please use the form ax+b or ax−b, where a is an integer and b is a nonnegative integer. For example: 2x+3.";
+                input.focus();
+                return;
+            }
+
+            let coefficientText = match[1];
+            if (coefficientText === "" || coefficientText === "+") coefficientText = "1";
+            if (coefficientText === "-") coefficientText = "-1";
+            const coefficient = Number(coefficientText);
+            const constant = Number(match[3]) * (match[2] === "-" ? -1 : 1);
+
+            input.disabled = true;
+            check.disabled = true;
+            check.hidden = true;
+
+            const coefficientCorrect = coefficient === 2;
+            const constantCorrect = constant === -6;
+
+            feedback.hidden = false;
+            if (coefficientCorrect && constantCorrect) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! (2x − 1) − 5 simplifies to 2x − 6.";
+                addDialogue("student", "2x − 6.");
+                addDialogue("teacher", "Exactly! We have simplified the expression. Now we can rewrite it by factoring out the common factor.");
+                stepCount.textContent = "Step 4 · Stage 2 complete";
+                progressFill.style.width = "80%";
+                currentQuestion = null;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                if (!coefficientCorrect && !constantCorrect) {
+                    feedback.textContent = "Both the coefficient of x and the constant term need another look.";
+                    addDialogue("teacher", "Let’s check both parts. First, look at the coefficient of x. Then check the constant terms.");
+                } else if (!coefficientCorrect) {
+                    feedback.textContent = "The coefficient of x is not correct. Check the coefficient when you remove the parentheses.";
+                    addDialogue("teacher", "The coefficient of x needs another look. What happens to 2x when we simplify (2x − 1) − 5?");
+                } else {
+                    feedback.textContent = "The coefficient of x is correct, but the constant term is not. Check how −1 and −5 combine.";
+                    addDialogue("teacher", "The coefficient of x is correct. Now focus on the constants: what is −1 − 5?");
+                }
+                retry.hidden = false;
+                chat.appendChild(retry);
+                scrollToLatest();
+            }
+            scrollToLatest();
+        });
+
+        card.append(headingRow, prompt, expression, formatHint, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        input.focus();
+    }
+
+    let commonFactorAttempt = 0;
+    let factoredFormAttempt = 0;
+
+    function addCommonFactorQuestion() {
+        commonFactorAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — identify the common factor";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${commonFactorAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "What is the common factor of 2x − 6?";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.autocomplete = "off";
+        input.placeholder = "Enter the common factor";
+        input.setAttribute("aria-label", "Common factor");
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+
+        check.addEventListener("click", () => {
+            const answer = input.value.trim();
+            if (!/^[+-]?\d+$/.test(answer)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please enter an integer.";
+                input.focus();
+                return;
+            }
+
+            feedback.hidden = false;
+            if (Number(answer) === 2) {
+                input.disabled = true;
+                check.disabled = true;
+                check.hidden = true;
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct!";
+                addDialogue("student", "2.");
+                addDialogue("teacher", "Exactly. The common factor is 2.");
+                currentQuestion = null;
+                stepCount.textContent = "Step 4 · Stage 3 · Common factor";
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Incorrect.";
+                commonFactorAttempt += 1;
+                attemptLabel.textContent = `Attempt ${commonFactorAttempt}`;
+                input.focus();
+                input.select();
+                scrollToLatest();
+            }
+        });
+
+        card.append(headingRow, prompt, input, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        input.focus();
+    }
+
+    function addFactoredFormQuestion() {
+        factoredFormAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — rewrite the expression";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${factoredFormAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "Rewrite the expression by factoring out the common factor.";
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+        const leftText = document.createElement("span");
+        leftText.textContent = "|2x − 6| =";
+        const outside = document.createElement("input");
+        outside.type = "text";
+        outside.inputMode = "numeric";
+        outside.placeholder = "number";
+        outside.setAttribute("aria-label", "Factor outside the absolute value");
+        outside.style.width = "90px";
+        const absOpen = document.createElement("span");
+        absOpen.textContent = "|";
+        const inside = document.createElement("input");
+        inside.type = "text";
+        inside.placeholder = "x − a";
+        inside.setAttribute("aria-label", "Expression inside the absolute value");
+        inside.style.width = "130px";
+        const absClose = document.createElement("span");
+        absClose.textContent = "|";
+        equation.append(leftText, outside, absOpen, inside, absClose);
+
+        const hint = document.createElement("p");
+        hint.className = "guided-key-hint";
+        hint.textContent = "Enter a number outside the absolute value and an expression in the form x+a or x−a inside.";
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "guided-retry-button";
+        retry.textContent = "Let me try again";
+        retry.hidden = true;
+        retry.addEventListener("click", () => {
+            retry.hidden = true;
+            addDialogue("teacher", "Try rewriting the expression again in a new question.");
+            addFactoredFormQuestion();
+        });
+
+        check.addEventListener("click", () => {
+            const factorText = outside.value.replace(/\s+/g, "");
+            const insideText = inside.value.replace(/\s+/g, "").replace(/−/g, "-");
+            const insideMatch = insideText.match(/^x([+-])(\d+)$/i);
+            if (!/^\d+$/.test(factorText) || !insideMatch) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Check the format: enter a number outside and x+a or x−a inside the absolute value.";
+                return;
+            }
+
+            const factor = Number(factorText);
+            const constant = Number(insideMatch[2]) * (insideMatch[1] === "-" ? -1 : 1);
+            outside.disabled = true;
+            inside.disabled = true;
+            check.disabled = true;
+            check.hidden = true;
+            feedback.hidden = false;
+
+            const factorCorrect = factor === 2;
+            const insideCorrect = constant === -3;
+            if (factorCorrect && insideCorrect) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! |2x − 6| = 2|x − 3|.";
+                addDialogue("student", "2|x − 3|.");
+                addDialogue("teacher", "Exactly. We have rewritten the expression by factoring out the common factor.");
+                stepCount.textContent = "Step 4 · Stage 3 complete";
+                progressFill.style.width = "90%";
+                currentQuestion = null;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                if (!factorCorrect && !insideCorrect) {
+                    feedback.textContent = "Both the factor outside and the expression inside need another look.";
+                    addDialogue("teacher", "Start with the common factor. What number divides both 2x and −6? Then divide each term by that number to find what remains inside the absolute value.");
+                } else if (!factorCorrect) {
+                    feedback.textContent = "The expression inside the absolute value is correct, but the factor outside is not.";
+                    addDialogue("teacher", "Look at the coefficients of both terms, 2x and −6. What is the greatest number that divides both 2 and 6?");
+                } else {
+                    feedback.textContent = "The factor outside the absolute value is correct, but the expression inside is not.";
+                    addDialogue("teacher", "The common factor is correct. Now divide each term by it: what is 2x divided by 2, and what is −6 divided by 2?");
+                }
+                retry.hidden = false;
+                chat.appendChild(retry);
+                scrollToLatest();
+            }
+        });
+
+        card.append(headingRow, prompt, equation, hint, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        outside.focus();
+    }
+
+    let inequalityBoundAttempt = 0;
+
+    function addInequalityBoundQuestion() {
+        inequalityBoundAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — connect the inequalities";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${inequalityBoundAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "We know that |x − 3| < δ. Complete the inequality below.";
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+
+        const expression = document.createElement("span");
+        expression.textContent = "2|x − 3|";
+        const sign = document.createElement("select");
+        sign.setAttribute("aria-label", "Inequality sign");
+        ["<", "≤", ">", "≥"].forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            sign.appendChild(option);
+        });
+        const multiplier = document.createElement("input");
+        multiplier.type = "text";
+        multiplier.inputMode = "decimal";
+        multiplier.autocomplete = "off";
+        multiplier.placeholder = "number";
+        multiplier.setAttribute("aria-label", "Number multiplying delta");
+        multiplier.style.width = "100px";
+        const delta = document.createElement("span");
+        delta.textContent = "δ";
+        equation.append(expression, sign, multiplier, delta);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        check.addEventListener("click", () => {
+            const rawNumber = multiplier.value.trim();
+            const number = Number(rawNumber);
+            if (!rawNumber || !Number.isFinite(number)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Enter a number multiplying δ.";
+                multiplier.focus();
+                return;
+            }
+
+            const signCorrect = sign.value === "<";
+            const numberCorrect = number === 2;
+            feedback.hidden = false;
+
+            if (signCorrect && numberCorrect) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! Since |x − 3| < δ, multiplying both sides by 2 gives 2|x − 3| < 2δ.";
+                sign.disabled = true;
+                multiplier.disabled = true;
+                check.disabled = true;
+                check.hidden = true;
+                addDialogue("student", "2|x − 3| < 2δ.");
+                addDialogue("teacher", "Exactly! We have connected the expression to the condition on x. Next, we can choose δ so that 2δ is no greater than ε.");
+                stepCount.textContent = "Step 4 · Stage 4 complete";
+                progressFill.style.width = "95%";
+                currentQuestion = null;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                if (!signCorrect && !numberCorrect) {
+                    feedback.textContent = "Check both the inequality sign and the number multiplying δ.";
+                } else if (!signCorrect) {
+                    feedback.textContent = "The number is correct. Since multiplying by 2 keeps the inequality direction, check the sign.";
+                } else {
+                    feedback.textContent = "The inequality sign is correct. Multiply the δ bound by the same factor as |x − 3|.";
+                }
+                inequalityBoundAttempt += 1;
+                attemptLabel.textContent = `Attempt ${inequalityBoundAttempt}`;
+                scrollToLatest();
+                if (!signCorrect) sign.focus();
+                else multiplier.focus();
+            }
+            scrollToLatest();
+        });
+
+        card.append(headingRow, prompt, equation, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        sign.focus();
+    }
+
+    function startStepFourStageFour() {
+        stepCount.textContent = "Step 4 · Stage 4";
+        progressFill.style.width = "95%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "We have rewritten the expression as 2|x − 3|. Since |x − 3| < δ, what upper bound can we write for 2|x − 3|?"
+            ),
+            () => addInequalityBoundQuestion()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    let deltaChoiceAttempt = 0;
+
+    function addDeltaChoiceQuestion() {
+        deltaChoiceAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Your turn — choose δ";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${deltaChoiceAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "We want 2δ to be no greater than ε. What is the largest convenient value of δ?";
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+
+        const left = document.createElement("span");
+        left.textContent = "2δ";
+        const relation = document.createElement("select");
+        relation.setAttribute("aria-label", "Relationship between 2 delta and epsilon");
+        ["=", ">"].forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            relation.appendChild(option);
+        });
+        const coefficient = document.createElement("input");
+        coefficient.type = "text";
+        coefficient.inputMode = "decimal";
+        coefficient.autocomplete = "off";
+        coefficient.placeholder = "number";
+        coefficient.setAttribute("aria-label", "Coefficient of epsilon");
+        coefficient.style.width = "100px";
+        const epsilon = document.createElement("span");
+        epsilon.textContent = "ε";
+        equation.append(left, relation, coefficient, epsilon);
+
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        check.addEventListener("click", () => {
+            const rawCoefficient = coefficient.value.trim();
+            const value = Number(rawCoefficient);
+            if (!rawCoefficient || !Number.isFinite(value)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Enter the number multiplying ε.";
+                coefficient.focus();
+                return;
+            }
+
+            const relationCorrect = relation.value === "=";
+            const coefficientCorrect = value === 1;
+            feedback.hidden = false;
+
+            if (relationCorrect && coefficientCorrect) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! The largest convenient choice is 2δ = ε.";
+                relation.disabled = true;
+                coefficient.disabled = true;
+                check.disabled = true;
+                check.hidden = true;
+                addDialogue("student", "2δ = ε.");
+                stepCount.textContent = "Step 4 · Stage 5 explanation complete";
+                progressFill.style.width = "98%";
+                currentQuestion = null;
+                sequence = [
+                    () => addDialogue("teacher", "Exactly. And notice that our target is still a strict inequality: 2|x − 3| < 2δ = ε. The first inequality is strict, so the whole expression is less than ε."),
+                    () => addDialogue("student", "Why don't we use < ?"),
+                    () => addDialogue("teacher", "We can use < as well. That would give 2δ < ε, which is also enough to make 2|x − 3| < ε."),
+                    () => addDialogue("teacher", "However, the question asks for the largest convenient value of δ."),
+                    () => addDialogue("teacher", "Choosing 2δ = ε gives the largest value, δ = ε/2, while the strict inequality 2|x − 3| < 2δ still ensures that the expression is less than ε."),
+                    () => addDialogue("student", "I see."),
+                    () => addDialogue("teacher", "Therefore, choosing δ = ε/2 completes the key step of the proof."),
+                    () => addDialogue("student", "Can we fill in the blank now?"),
+                    () => addDialogue("teacher", "Yes. Let's fill in the blank in Step 2.")
+                ];
+                sequenceIndex = 0;
+                nextButton.hidden = false;
+                nextButton.textContent = "Next";
+                nextButton.focus();
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                if (!relationCorrect && !coefficientCorrect) {
+                    feedback.textContent = "Check both the relationship and the coefficient of ε.";
+                } else if (!relationCorrect) {
+                    feedback.textContent = "The coefficient is correct. To choose the largest convenient value, make 2δ reach the ε bound exactly.";
+                } else {
+                    feedback.textContent = "The equality is correct. What number multiplying ε makes the right-hand side equal to ε itself?";
+                }
+                deltaChoiceAttempt += 1;
+                attemptLabel.textContent = `Attempt ${deltaChoiceAttempt}`;
+                scrollToLatest();
+                if (!relationCorrect) relation.focus();
+                else coefficient.focus();
+            }
+            scrollToLatest();
+        });
+
+        card.append(headingRow, prompt, equation, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        relation.focus();
+    }
+
+    let deltaEpsilonBlankAttempt = 0;
+
+    let guidedProofCalculator = null;
+
+    function updateGuidedProofVisualization() {
+        const slider = document.getElementById("guidedEpsilonSlider");
+        const epsilon = Number(slider.value);
+        const delta = epsilon / 2;
+        document.getElementById("guidedEpsilonValue").textContent = epsilon.toFixed(1);
+        document.getElementById("guidedVerticalTolerance").textContent = epsilon.toFixed(1);
+        document.getElementById("guidedHorizontalTolerance").textContent = delta.toFixed(2);
+
+        if (!guidedProofCalculator || !window.Desmos) return;
+        guidedProofCalculator.setExpressions([
+            { id: "epsilon", latex: `\\varepsilon=${epsilon}`, hidden: true },
+            { id: "delta", latex: "\\delta=\\varepsilon/2", hidden: true },
+            { id: "function", latex: "y=2x-1", color: "#3478F6", lineWidth: 4, label: "f(x)", showLabel: true, labelSize: "1.2" },
+            { id: "tolerance-region", latex: "polygon((3-\\delta,5-\\varepsilon),(3+\\delta,5-\\varepsilon),(3+\\delta,5+\\varepsilon),(3-\\delta,5+\\varepsilon))", color: "#3478F6", fillOpacity: 0.12, lineOpacity: 0 },
+            { id: "left-bound", latex: "x=3-\\delta", color: "#16A394", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
+            { id: "right-bound", latex: "x=3+\\delta", color: "#16A394", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
+            { id: "upper-bound", latex: "y=5+\\varepsilon", color: "#E0A04B", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
+            { id: "lower-bound", latex: "y=5-\\varepsilon", color: "#E0A04B", lineStyle: Desmos.Styles.DASHED, lineWidth: 2 },
+            { id: "epsilon-length", latex: "segment((3,5),(3,5+\\varepsilon))", color: "#E09A32", lineWidth: 5 },
+            { id: "delta-length", latex: "segment((3,5),(3+\\delta,5))", color: "#244A73", lineWidth: 5 },
+            { id: "limit-point", latex: "(3,5)", color: "#244A73", pointSize: 9, showLabel: true, label: "(3, 5)", labelSize: "1.2", labelPlacement: "above" },
+            { id: "center-x", latex: "x=3", color: "#244A73", lineOpacity: 0.35 }
+        ]);
+        updateGuidedProofOverlayLabels();
+        applyGuidedProofZoom();
+        guidedProofCalculator.resize();
+    }
+
+    function updateGuidedProofOverlayLabels() {
+        if (!guidedProofCalculator) return;
+        const epsilon = Number(document.getElementById("guidedEpsilonSlider").value);
+        const delta = epsilon / 2;
+        const epsilonLabel = document.getElementById("guidedEpsilonGraphLabel");
+        const deltaLabel = document.getElementById("guidedDeltaGraphLabel");
+        const epsilonPoint = guidedProofCalculator.mathToPixels({ x: 3, y: 5 + epsilon });
+        const deltaPoint = guidedProofCalculator.mathToPixels({ x: 3 - delta, y: 5 });
+        epsilonLabel.textContent = epsilon.toFixed(1);
+        epsilonLabel.style.left = `${epsilonPoint.x}px`;
+        epsilonLabel.style.top = `${epsilonPoint.y - 12}px`;
+        deltaLabel.textContent = delta.toFixed(2);
+        deltaLabel.style.left = `${deltaPoint.x - 12}px`;
+        deltaLabel.style.top = `${deltaPoint.y}px`;
+    }
+
+    let guidedProofZoom = 1;
+
+    function applyGuidedProofZoom() {
+        if (!guidedProofCalculator) return;
+        const slider = document.getElementById("guidedEpsilonSlider");
+        const epsilon = Number(slider.value);
+        const delta = epsilon / 2;
+        const halfWidth = (delta + 1.2) / guidedProofZoom;
+        const halfHeight = (epsilon + 1.5) / guidedProofZoom;
+        guidedProofCalculator.setMathBounds({
+            left: 3 - halfWidth,
+            right: 3 + halfWidth,
+            bottom: 5 - halfHeight,
+            top: 5 + halfHeight
+        });
+    }
+
+    function startGuidedProofVisualization() {
+        const visual = document.getElementById("guidedProofVisual");
+        visual.hidden = false;
+        if (!guidedProofCalculator && window.Desmos) {
+            guidedProofCalculator = Desmos.GraphingCalculator(
+                document.getElementById("guidedProofDesmos"),
+                {
+                    expressions: false,
+                    settingsMenu: false,
+                    zoomButtons: false,
+                    lockViewport: false,
+                    showResetButtonOnGraphpaper: true,
+                    projectorMode: true,
+                    expressionsCollapsed: true,
+                    pointsOfInterest: false,
+                    trace: false,
+                    fontSize: 16,
+                    xAxisLabel: "x",
+                    yAxisLabel: "y"
+                }
+            );
+            guidedProofCalculator.observe("graphpaperBounds", updateGuidedProofOverlayLabels);
+        }
+        updateGuidedProofVisualization();
+        document.getElementById("guidedEpsilonSlider").addEventListener("input", () => {
+            guidedProofZoom = 1;
+            updateGuidedProofVisualization();
+        });
+        document.getElementById("guidedProofZoomIn").addEventListener("click", () => {
+            guidedProofZoom = Math.min(guidedProofZoom * 1.25, 4);
+            applyGuidedProofZoom();
+        });
+        document.getElementById("guidedProofZoomOut").addEventListener("click", () => {
+            guidedProofZoom = Math.max(guidedProofZoom / 1.25, 0.6);
+            applyGuidedProofZoom();
+        });
+        stepCount.textContent = "Visualize complete";
+        nextButton.hidden = false;
+        nextButton.textContent = "Next";
+        visual.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const proofNoteEntries = [
+        "Given ε > 0",
+        "Step 2: Choose δ = ______ (in terms of ε).",
+        "Suppose 0 < |x − 3| < δ",
+        "Check |2x − 1 − 5| = 2|x − 3| < 2δ = ε",
+        "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, the limit of 2x − 1 as x approaches 3 equals 5."
+    ];
+    let proofNoteCount = 0;
+
+    function flyTextIntoProofNote(sourceElement, text, landedEntry = null) {
+        const note = document.getElementById("guidedNoteTab");
+        if (!note) return;
+        const from = sourceElement?.getBoundingClientRect();
+        const to = note.getBoundingClientRect();
+        const flyer = document.createElement("div");
+        flyer.className = "guided-note-flying-text";
+        flyer.textContent = text;
+        flyer.style.left = `${from ? from.left : window.innerWidth * 0.5}px`;
+        flyer.style.top = `${from ? from.top : window.innerHeight * 0.5}px`;
+        document.body.appendChild(flyer);
+        const startX = from ? from.left : window.innerWidth * 0.5;
+        const startY = from ? from.top : window.innerHeight * 0.5;
+        const endX = to.left + to.width / 2 - 80;
+        const endY = to.top + to.height / 2 - 18;
+        flyer.animate([
+            { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
+            { transform: `translate(${endX-startX}px,${endY-startY}px) scale(.28) rotate(8deg)`, opacity: .15 }
+        ], { duration: 850, easing: "cubic-bezier(.18,.78,.22,1)", fill: "forwards" })
+        .onfinish = () => {
+            flyer.remove();
+            if (landedEntry) landedEntry.classList.add("is-arrived");
+        };
+        note.classList.remove("is-catching");
+        void note.offsetWidth;
+        setTimeout(() => note.classList.add("is-catching"), 620);
+        setTimeout(() => note.classList.remove("is-catching"), 1150);
+    }
+
+    function addProofNoteEntry(index, sourceElement = null, flyingText = proofNoteEntries[index - 1]) {
+        const content = document.getElementById("guidedNoteContent");
+        if (!content || content.querySelector(`.guided-note-row[data-proof-index="${index}"]`)) return;
+        const placeholder = content.querySelector(".guided-note-placeholder");
+        if (placeholder) placeholder.remove();
+        const entry = document.createElement("p");
+        entry.className = "guided-note-entry";
+        const row = document.createElement("div");
+        row.className = "guided-note-row";
+        row.dataset.proofIndex = String(index);
+        const circle = document.createElement("span");
+        circle.className = "guided-note-circle";
+        circle.textContent = String(index);
+        entry.textContent = proofNoteEntries[index - 1];
+        row.append(circle, entry);
+        content.appendChild(row);
+        if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText, entry);
+        else requestAnimationFrame(() => entry.classList.add("is-arrived"));
+        proofNoteCount = Math.max(proofNoteCount, index);
+    }
+
+    function updateProofNoteEntry(index, newText, sourceElement = null, flyingText = newText) {
+        const entry = document.querySelector(`.guided-note-row[data-proof-index="${index}"] .guided-note-entry`);
+        if (!entry) return;
+        proofNoteEntries[index - 1] = newText;
+        entry.textContent = newText;
+        entry.classList.remove("is-arrived");
+        if (sourceElement) flyTextIntoProofNote(sourceElement, flyingText, entry);
+        requestAnimationFrame(() => entry.classList.add("is-arrived"));
+    }
+
+    function openProofNote() {
+        document.getElementById("guidedNoteBackdrop").hidden = false;
+        document.getElementById("guidedNoteModal").hidden = false;
+    }
+
+    function closeProofNote() {
+        document.getElementById("guidedNoteBackdrop").hidden = true;
+        document.getElementById("guidedNoteModal").hidden = true;
+    }
+
+    document.getElementById("guidedNoteTab").addEventListener("click", openProofNote);
+    document.getElementById("guidedNoteClose").addEventListener("click", closeProofNote);
+    document.getElementById("guidedNoteBackdrop").addEventListener("click", closeProofNote);
+
+    function revealCompletedProofBelowGraph() {
+        const target = document.getElementById("guidedCompletedProof");
+        const note = document.getElementById("guidedProofNote");
+        const content = document.getElementById("guidedCompletedProofContent");
+        if (!target || !content) return;
+
+        // Reveal and lay out the destination before calculating any flight paths.
+        target.hidden = false;
+        content.innerHTML = "";
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        const rows = proofNoteEntries.map((text, index) => {
+            const row = document.createElement("div");
+            row.className = "guided-note-row guided-final-proof-row";
+            row.dataset.proofIndex = String(index + 1);
+            const circle = document.createElement("span");
+            circle.className = "guided-note-circle";
+            circle.textContent = String(index + 1);
+            const entry = document.createElement("p");
+            entry.className = "guided-note-entry";
+            entry.textContent = text;
+            row.append(circle, entry);
+            content.appendChild(row);
+            return { row, entry, text };
+        });
+
+        requestAnimationFrame(() => {
+            rows.forEach(({ row, entry, text }, index) => {
+                const destination = entry.getBoundingClientRect();
+                const noteTab = document.getElementById("guidedNoteTab");
+                const source = noteTab.getBoundingClientRect();
+                const flyer = document.createElement("div");
+                flyer.className = "guided-note-flying-text";
+                flyer.textContent = text;
+                flyer.style.left = source.left + "px";
+                flyer.style.top = source.top + "px";
+                document.body.appendChild(flyer);
+                const dx = destination.left - source.left;
+                const dy = destination.top - source.top;
+                flyer.animate([
+                    { transform: "translate(0,0) scale(.72)", opacity: 1 },
+                    { transform: `translate(${dx}px,${dy}px) scale(.9)`, opacity: 1 }
+                ], {
+                    duration: 950,
+                    delay: index * 180,
+                    easing: "cubic-bezier(.18,.78,.22,1)",
+                    fill: "forwards"
+                }).onfinish = () => {
+                    flyer.remove();
+                    entry.classList.add("is-arrived");
+                };
+            });
+        });
+
+        note?.classList.remove("is-active");
+        stepCount.textContent = "Proof Summary · Complete";
+        nextButton.hidden = true;
+    }
+
+    function startProofSummaryDemo() {
+        document.getElementById("guidedProofVisual").hidden = true;
+        document.getElementById("guidedProofNote").classList.add("is-active");
+        stepCount.textContent = "Visualize complete";
+        nextButton.hidden = true;
+    }
+
+    // Console demo hook: jump directly to the Part 7 visualization.
+    window.addEventListener("pp:demo-proof-visualize", () => {
+        document.dispatchEvent(new CustomEvent("guidedprovingrequested"));
+        startGuidedProofVisualization();
+    });
+
+    function addDeltaEpsilonBlankQuestion() {
+        deltaEpsilonBlankAttempt += 1;
+        const card = document.createElement("div");
+        card.className = "guided-chat-question guided-single-fill-question guided-linear-expression-task";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Fill in the blank";
+        const attemptLabel = document.createElement("span");
+        attemptLabel.className = "guided-attempt-label";
+        attemptLabel.textContent = `Attempt ${deltaEpsilonBlankAttempt}`;
+        const headingRow = document.createElement("div");
+        headingRow.className = "guided-question-heading";
+        headingRow.append(heading, attemptLabel);
+
+        const prompt = document.createElement("p");
+        prompt.textContent = "Fill in the blank in Step 2:";
+        const equation = document.createElement("div");
+        equation.className = "guided-fill-equation";
+        const delta = document.createElement("span");
+        delta.textContent = "δ =";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.autocomplete = "off";
+        input.spellcheck = false;
+        input.placeholder = "fraction or decimal";
+        input.setAttribute("aria-label", "Coefficient multiplying epsilon");
+        input.style.width = "150px";
+        const epsilon = document.createElement("span");
+        epsilon.textContent = "ε";
+        equation.append(delta, input, epsilon);
+
+        const hint = document.createElement("p");
+        hint.className = "guided-key-hint";
+        hint.textContent = "Enter a fraction such as 1/2 or its decimal equivalent.";
+        const feedback = document.createElement("p");
+        feedback.className = "guided-feedback";
+        feedback.hidden = true;
+        feedback.setAttribute("aria-live", "polite");
+
+        const check = document.createElement("button");
+        check.type = "button";
+        check.textContent = "Check my Answer";
+        check.addEventListener("click", () => {
+            const raw = input.value.trim().replace(/\s+/g, "");
+            let value = NaN;
+            const fractionMatch = raw.match(/^([+-]?\d+)\/(\d+)$/);
+            const decimalMatch = raw.match(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/);
+
+            if (fractionMatch) {
+                const numerator = Number(fractionMatch[1]);
+                const denominator = Number(fractionMatch[2]);
+                if (denominator !== 0) value = numerator / denominator;
+            } else if (decimalMatch) {
+                value = Number(raw);
+            }
+
+            if (!Number.isFinite(value)) {
+                feedback.hidden = false;
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Please enter a valid fraction or decimal, such as 1/2 or 0.5. The denominator cannot be zero.";
+                input.focus();
+                return;
+            }
+
+            feedback.hidden = false;
+            if (Math.abs(value - 0.5) < 1e-10) {
+                feedback.className = "guided-feedback correct";
+                feedback.textContent = "Correct! δ = 1/2 ε, which is the same as δ = ε/2.";
+                input.disabled = true;
+                check.disabled = true;
+                check.hidden = true;
+                hint.hidden = true;
+                stepCount.textContent = "Step 5 · Finalize the proof";
+                progressFill.style.width = "100%";
+                currentQuestion = null;
+                sequence = [
+                    () => {
+                        const row = addDialogue("student", "δ = 1/2 ε.");
+                        updateProofNoteEntry(2, "Choose δ = 1/2 ε", row.querySelector(".guided-chat-bubble"), "δ = 1/2 ε.");
+                    },
+                    () => addDialogue("teacher", "Exactly. You have found the value of δ in terms of ε."),
+                    () => addDialogue("teacher", "Now substitute δ = ε/2 into the inequality we established:"),
+                    () => {
+                        const row = addDialogue("teacher", "This gives us the required bound:", String.raw`|2x-1-5| < 2\delta = 2(\frac{\varepsilon}{2}) = \varepsilon.`);
+                        addProofNoteEntry(4, row.querySelector(".guided-chat-bubble"));
+                    },
+                    () => {
+                        const row = addDialogue(
+                            "teacher",
+                            "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:",
+                            String.raw`\lim_{x\to 3}(2x-1)=5.`
+                        );
+                        addProofNoteEntry(5, row.querySelector(".guided-chat-bubble"), "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, the limit of 2x − 1 as x approaches 3 equals 5.");
+                    },
+                     () => {
+                        stepCount.textContent = "Step 5 · Proof complete";
+                        nextButton.hidden = false;
+                        nextButton.textContent = "Visualize";
+                        if (keyHint) keyHint.textContent = "Select Visualize to explore how ε and δ are related.";
+                    }
+                ];
+                sequenceIndex = 0;
+                showSequenceStep();
+            } else {
+                feedback.className = "guided-feedback incorrect";
+                feedback.textContent = "Not quite. δ should be half of ε. Check the coefficient and try again.";
+                deltaEpsilonBlankAttempt += 1;
+                attemptLabel.textContent = `Attempt ${deltaEpsilonBlankAttempt}`;
+                input.focus();
+                input.select();
+            }
+            scrollToLatest();
+        });
+
+        card.append(headingRow, prompt, equation, hint, feedback, check);
+        chat.appendChild(card);
+        currentQuestion = card;
+        nextButton.hidden = true;
+        scrollToLatest();
+        input.focus();
+    }
+
+    function startStepFourStageFive() {
+        stepCount.textContent = "Step 4 · Stage 5";
+        progressFill.style.width = "97%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "We have shown that |(2x − 1) − 5| = 2|x − 3| < 2δ. Now we need this expression to be less than ε."
+            ),
+            () => addDialogue(
+                "teacher",
+                "What is the largest convenient value of δ that makes 2δ no greater than ε?"
+            ),
+            () => addDeltaChoiceQuestion()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function startStepFourStageThree() {
+        stepCount.textContent = "Step 4 · Stage 3";
+        progressFill.style.width = "85%";
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "Now that we have simplified the expression, let’s rewrite it by factoring out the common factor."
+            ),
+            () => addCommonFactorQuestion()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    function startStepFourStageTwo() {
+        sequence = [
+            () => addDialogue(
+                "teacher",
+                "Now simplify (2x−1)−5. Enter your answer in the textbox. Remember, your expression should be in the form ax+b or ax−b."
+            ),
+            () => addLinearExpressionTask()
+        ];
+        sequenceIndex = 0;
+        showSequenceStep();
+    }
+
+    // Use document-level capture so Enter also works when focus is on the
+    // page body rather than inside the chat section (e.g. the first Next).
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || event.repeat || section.hidden) return;
+        const target = event.target;
+
+        // The final Visualize action must be activated by an intentional mouse/touch click.
+        if (nextButton.textContent.trim() === "Visualize" && !nextButton.hidden) {
+            event.preventDefault();
+            return;
+        }
+
+        if (target instanceof HTMLButtonElement && section.contains(target)) {
+            event.preventDefault();
+            target.click();
+            return;
+        }
+
+        // When a retry prompt is visible, Enter starts a fresh attempt
+        // even if focus is still on the previously locked textbox.
+        const retryButton = section.querySelector(".guided-retry-button:not([hidden]):not([disabled])");
+        if (retryButton) {
+            event.preventDefault();
+            retryButton.click();
+            return;
+        }
+
+        if (target instanceof HTMLInputElement && section.contains(target)) {
+            const card = target.closest(".guided-chat-question");
+            const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
+            if (check && !check.disabled) {
+                event.preventDefault();
+                check.click();
+            }
+            return;
+        }
+
+        // Native select controls commit their highlighted option on keyup.
+        if (target instanceof HTMLSelectElement && section.contains(target)) return;
+
+        if (!nextButton.hidden && !currentQuestion) {
+            event.preventDefault();
+            nextButton.click();
+        }
+    }, true);
+
+    document.addEventListener("keyup", event => {
+        if (event.key !== "Enter" || !(event.target instanceof HTMLSelectElement)) return;
+        if (!section.contains(event.target) || section.hidden) return;
+        const card = event.target.closest(".guided-chat-question");
+        const check = card?.querySelector('button:not([hidden]):not(.guided-retry-button)');
+        if (check && !check.disabled) check.click();
+    }, true);
+
+    nextButton.addEventListener("click", () => {
+        if (section.hidden) return;
+        if (sequence.length && sequenceIndex < sequence.length) {
+            showSequenceStep();
+            return;
+        }
+        if (currentQuestion) return;
+        if (nextButton.textContent === "Start") {
+            startStepOne();
+            return;
+        }
+        if (stepOneComplete && !stepTwoStarted) {
+            startStepTwo();
+            return;
+        }
+        if (stepTwoStarted && stepCount.textContent.startsWith("Step 2")) {
+            startStepThree();
+            return;
+        }
+        if (stepCount.textContent.startsWith("Step 3")) {
+            startStepFourStageOne();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 2 complete") {
+            startStepFourStageThree();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 3 · Common factor") {
+            sequence = [() => addDialogue("teacher", "Now use that common factor to rewrite the expression in the form a|x−b|.") , () => addFactoredFormQuestion()];
+            sequenceIndex = 0;
+            showSequenceStep();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 3 complete") {
+            startStepFourStageFour();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 4 complete") {
+            startStepFourStageFive();
+            return;
+        }
+        if (stepCount.textContent === "Step 4 · Stage 5 explanation complete") {
+            sequence = [() => addDeltaEpsilonBlankQuestion()];
+            sequenceIndex = 0;
+            showSequenceStep();
+            return;
+        }
+        if (stepCount.textContent === "Step 5 · Proof complete") {
+            startGuidedProofVisualization();
+            return;
+        }
+        if (stepCount.textContent === "Visualize complete") {
+            revealCompletedProofBelowGraph();
+            return;
+        }
+        if (stepCount.textContent.startsWith("Step 4")) {
+            startStepFourStageTwo();
+        }
+    });
+
+    chat.innerHTML = "";
+    roundNumber = 0;
+    sequence = [];
+    sequenceIndex = 0;
+    currentQuestion = null;
+    stepCount.textContent = "Ready to begin · Step 1";
+    progressFill.style.width = "0%";
+    nextButton.hidden = false;
+    nextButton.textContent = "Start";
+})();document.addEventListener("part3requested", async () => {
     currentPart = "part3";
 
     checkpoints = checkpointSets.part3;

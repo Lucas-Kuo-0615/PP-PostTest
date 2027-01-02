@@ -552,18 +552,57 @@
                     <div class="guided-background">
                         <h2>Background</h2>
                         <p>In this mission, you will use the formal ε–δ definition to prove the limit of a linear function.</p>
-                        <div class="guided-background-equation">\\(\\lim_{x\\to 3}(2x-1)=5\\)</div>
+                        <div class="guided-background-equation">\(\lim_{x\to 3}(2x-1)=5\)</div>
                         <p>Work through the proof step by step, identifying the relationship between ε and δ and justifying each step.</p>
                     </div>
-                    <div class="guided-chat" id="guidedProvingChat" aria-live="polite">
-                        <div class="guided-chat-row teacher">
-                            <div class="guided-chat-avatar" aria-hidden="true">T</div>
-                            <div class="guided-chat-bubble">
-                                <span class="guided-chat-name">Teacher</span>
-                                <p class="guided-chat-text">Welcome to Guided Proving Limit. Your proof walkthrough will begin here.</p>
+                    <div class="guided-chat" id="guidedProvingChat" aria-live="polite"></div>
+                    <div class="guided-proof-visual" id="guidedProofVisual" hidden>
+                        <h2>Visualize the relationship between ε and δ</h2>
+                        <p>Adjust ε and observe the corresponding horizontal and vertical tolerances.</p>
+                        <div class="guided-epsilon-control">
+                            <label for="guidedEpsilonSlider"><strong>ε</strong><output id="guidedEpsilonValue">2.5</output></label>
+                            <input type="range" id="guidedEpsilonSlider" min="0.2" max="5" step="0.1" value="2.5">
+                        </div>
+                        <div class="guided-tolerance-values">
+                            <div><span>Vertical tolerance</span><strong id="guidedVerticalTolerance">2.5</strong><small>ε</small></div>
+                            <div><span>Horizontal tolerance</span><strong id="guidedHorizontalTolerance">1.25</strong><small>δ = ε/2</small></div>
+                        </div>
+                        <div class="guided-proof-graph-wrap">
+                            <div class="guided-proof-zoom-controls" aria-label="Graph zoom controls">
+                                <button type="button" id="guidedProofZoomIn" aria-label="Zoom in">+</button>
+                                <button type="button" id="guidedProofZoomOut" aria-label="Zoom out">−</button>
+                            </div>
+                            <div class="guided-proof-desmos" id="guidedProofDesmos" aria-label="Interactive Desmos graph showing tolerance lengths"></div>
+                            <div class="guided-proof-label-layer" aria-hidden="true">
+                                <span id="guidedEpsilonGraphLabel" class="guided-proof-graph-label guided-proof-epsilon-label"></span>
+                                <span id="guidedDeltaGraphLabel" class="guided-proof-graph-label guided-proof-delta-label"></span>
                             </div>
                         </div>
+                        <p class="guided-proof-caption">For f(x) = 2x − 1, changing ε changes δ proportionally: δ = ε/2.</p>
+                        <section class="guided-completed-proof" id="guidedCompletedProof" hidden>
+                            <h2>Completed Proof</h2>
+                            <div id="guidedCompletedProofContent"></div>
+                        </section>
                     </div>
+                    <div class="guided-proof-note" id="guidedProofNote">
+                        <button type="button" class="guided-note-tab" id="guidedNoteTab" aria-label="Open proof notes">
+                            <span class="guided-note-fold"></span>
+                            <span>Notes</span>
+                        </button>
+                    </div>
+                    <div class="guided-note-backdrop" id="guidedNoteBackdrop" hidden></div>
+                    <section class="guided-note-modal" id="guidedNoteModal" role="dialog" aria-modal="true" aria-label="Proof notes" hidden>
+                        <button type="button" class="guided-note-close" id="guidedNoteClose" aria-label="Close notes">×</button>
+                        <h2>Proof Notes</h2>
+                        <div class="guided-note-content" id="guidedNoteContent">
+                            <p class="guided-note-placeholder">Your completed proof steps will appear here.</p>
+                        </div>
+                    </section>
+
+                    <div class="guided-actions">
+                        <button type="button" id="guidedProvingNextButton">Next</button>
+                    </div>
+                    <p class="guided-key-hint">Tip: Press Enter to continue.</p>
                 </div>
             </section>
         </main>
