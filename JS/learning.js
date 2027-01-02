@@ -2052,8 +2052,7 @@ video.addEventListener("ended", () => {
                 coefficient.disabled = true;
                 check.disabled = true;
                 check.hidden = true;
-                const answerRow = addDialogue("student", "2δ = ε.");
-                updateProofNoteEntry(2, "Choose δ = 1/2 ε", answerRow.querySelector(".guided-chat-bubble"));
+                addDialogue("student", "2δ = ε.");
                 stepCount.textContent = "Step 4 · Stage 5 explanation complete";
                 progressFill.style.width = "98%";
                 currentQuestion = null;
@@ -2173,7 +2172,7 @@ video.addEventListener("ended", () => {
                     expressions: false,
                     settingsMenu: false,
                     zoomButtons: false,
-                    lockViewport: true,
+                    lockViewport: false,
                     showResetButtonOnGraphpaper: true,
                     projectorMode: true,
                     expressionsCollapsed: true,
@@ -2210,7 +2209,7 @@ video.addEventListener("ended", () => {
         "Step 2: Choose δ = ______ (in terms of ε).",
         "Suppose 0 < |x − 3| < δ",
         "Check |2x − 1 − 5| = 2|x − 3| < 2δ = ε",
-        "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, limₓ→₃ (2x − 1) = 5."
+        "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, the limit of 2x − 1 as x approaches 3 equals 5."
     ];
     let proofNoteCount = 0;
 
@@ -2449,11 +2448,14 @@ video.addEventListener("ended", () => {
                         addProofNoteEntry(4, row.querySelector(".guided-chat-bubble"));
                     },
                     () => {
-                        const row = addDialogue("teacher", "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:");
-                        addProofNoteEntry(5, row.querySelector(".guided-chat-bubble"), "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:");
+                        const row = addDialogue(
+                            "teacher",
+                            "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, we can conclude that:",
+                            String.raw`\lim_{x\to 3}(2x-1)=5.`
+                        );
+                        addProofNoteEntry(5, row.querySelector(".guided-chat-bubble"), "Since ε is arbitrary, the ε–δ definition is satisfied. Therefore, the limit of 2x − 1 as x approaches 3 equals 5.");
                     },
-                    () => addDialogue("teacher", "The limit is proved.", String.raw`\lim_{x\to 3}(2x-1)=5.`),
-                    () => {
+                     () => {
                         stepCount.textContent = "Step 5 · Proof complete";
                         nextButton.hidden = false;
                         nextButton.textContent = "Visualize";
