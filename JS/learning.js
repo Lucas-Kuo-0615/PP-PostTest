@@ -2532,6 +2532,12 @@ video.addEventListener("ended", () => {
         if (event.key !== "Enter" || event.repeat || section.hidden) return;
         const target = event.target;
 
+        // The final Visualize action must be activated by an intentional mouse/touch click.
+        if (nextButton.textContent.trim() === "Visualize" && !nextButton.hidden) {
+            event.preventDefault();
+            return;
+        }
+
         if (target instanceof HTMLButtonElement && section.contains(target)) {
             event.preventDefault();
             target.click();
