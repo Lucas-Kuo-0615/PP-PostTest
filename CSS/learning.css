@@ -1743,8 +1743,12 @@ body {
     color: #183B60;
 }
 .guided-final-proof-row {
+    opacity: 1;
+    transform: none;
+}
+.guided-final-proof-row .guided-note-entry {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
 }
 .guided-final-proof-row .guided-note-circle {
     flex: 0 0 auto;
